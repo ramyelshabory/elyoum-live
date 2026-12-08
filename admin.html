@@ -6,8 +6,9 @@
   <title>لوحة تحكم اليوم مباشر | Elyoum Live Admin</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
   <style>
-    :root { --bg: #070B19; --surface: #0F172A; --gold: #F59E0B; --border: rgba(245,158,11,0.25); --text: #fff; --muted: #94A3B8; }
+    :root { --bg: #070B19; --surface: #0F172A; --gold: #F59E0B; --border: rgba(245,158,11,0.25); --text: #fff; --muted: #94A3B8; --red: #EF4444; }
     * { box-sizing: border-box; }
     body {
       margin: 0;
@@ -42,6 +43,7 @@
       font-weight: 700;
       cursor: pointer;
     }
+    .gold-btn[disabled] { opacity: 0.5; cursor: not-allowed; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
     .card {
       background: rgba(255,255,255,0.04);
@@ -63,98 +65,207 @@
       font-size: 14px;
     }
     .status { margin-top: 12px; font-size: 13px; color: #10B981; font-weight: 600; min-height: 20px; }
+    .status.error { color: var(--red); }
+
+    /* Login gate */
+    #loginGate { max-width: 380px; margin: 14vh auto 0; text-align: center; }
+    #loginGate .card { text-align: start; }
+    #adminBody { display: none; }
+    .config-warning {
+      background: rgba(239,68,68,0.12);
+      border: 1px solid rgba(239,68,68,0.35);
+      color: #FCA5A5;
+      padding: 14px 16px;
+      border-radius: 14px;
+      font-size: 13px;
+      line-height: 1.7;
+      margin-bottom: 20px;
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <div class="topbar">
-      <div>
-        <div class="title" id="adminTitle">لوحة تحكم اليوم مباشر — Elyoum Live</div>
-        <div style="font-size:12px;color:var(--muted);">elyoum.live • Bilingual Admin Panel</div>
+
+    <div id="loginGate">
+      <div style="margin-bottom:18px;">
+        <div class="title">لوحة تحكم اليوم مباشر</div>
+        <div style="font-size:12px;color:var(--muted);">سجّل دخولك بحساب المدير على Supabase</div>
       </div>
-      <div style="display:flex;gap:8px;">
-        <a class="btn" href="/index.html" id="viewAppBtn">فتح التطبيق ↗</a>
-        <button class="btn" id="langBtn" onclick="toggleLang()">EN</button>
+      <div class="card">
+        <label>البريد الإلكتروني</label>
+        <input type="email" id="loginEmail" autocomplete="username">
+        <label>كلمة المرور</label>
+        <input type="password" id="loginPassword" autocomplete="current-password">
+        <div style="margin-top:16px;">
+          <button class="gold-btn" style="width:100%;" onclick="login()" id="loginBtn">دخول</button>
+        </div>
+        <div class="status" id="loginStatus"></div>
+        <p style="font-size:12px;color:var(--muted);margin-top:16px;line-height:1.7;">
+          محتاج تنشئ المستخدم ده مرة واحدة من <strong>Supabase → Authentication → Users → Add user</strong>، باستخدام بريدك وكلمة مرور قوية.
+        </p>
       </div>
     </div>
 
-    <div class="grid">
-      <div class="card">
-        <h2 id="secPrices">تحديث أسعار السوق المباشرة</h2>
-        <label>الذهب عيار 24 / 24K Gold</label>
-        <input type="number" id="pGold24">
-        <label>الذهب عيار 21 / 21K Gold</label>
-        <input type="number" id="pGold21">
-        <label>الذهب عيار 18 / 18K Gold</label>
-        <input type="number" id="pGold18">
-        <label>جنيه ذهب / Gold Pound</label>
-        <input type="number" id="pGoldPound">
-        <label>الفضة 999 / Silver 999</label>
-        <input type="number" id="pSilver">
-        <label>الدولار USD / EGP</label>
-        <input type="number" step="0.01" id="pUsd">
-        <label>اليورو EUR / EGP</label>
-        <input type="number" step="0.01" id="pEur">
-        <label>الريال SAR / EGP</label>
-        <input type="number" step="0.01" id="pSar">
-        <div style="margin-top:16px;">
-          <button class="gold-btn" onclick="savePrices()" id="savePricesBtn">حفظ وتحديث التطبيق</button>
+    <div id="adminBody">
+      <div class="topbar">
+        <div>
+          <div class="title" id="adminTitle">لوحة تحكم اليوم مباشر — Elyoum Live</div>
+          <div style="font-size:12px;color:var(--muted);">elyoum.live • Bilingual Admin Panel</div>
         </div>
-        <div class="status" id="priceStatus"></div>
+        <div style="display:flex;gap:8px;">
+          <a class="btn" href="/index.html" id="viewAppBtn">فتح التطبيق ↗</a>
+          <button class="btn" id="langBtn" onclick="toggleLang()">EN</button>
+          <button class="btn" onclick="logout()" id="logoutBtn" style="color:var(--red);border-color:rgba(239,68,68,0.35);">خروج</button>
+        </div>
       </div>
 
-      <div class="card">
-        <h2 id="secSupabase">إعدادات الربط السحابي (Supabase)</h2>
-        <p style="font-size:13px;color:var(--muted);line-height:1.6;">
-          أدخل بيانات مشروعك من Supabase (Project Settings → API) لتفعيل المزامنة السحابية الحية على <strong>elyoum.live</strong>.
-        </p>
-        <label>Supabase Project URL</label>
-        <input type="url" id="sbUrl" placeholder="https://xxxxx.supabase.co">
-        <label>Supabase Anon Key</label>
-        <input type="password" id="sbKey" placeholder="eyJhbGciOi...">
-        <div style="margin-top:16px;">
-          <button class="gold-btn" onclick="saveSupabase()" id="saveSbBtn">حفظ بيانات الاتصال</button>
+      <div id="configWarning" class="config-warning" style="display:none;">
+        لازم تملأ SUPABASE_URL و SUPABASE_ANON_KEY في أعلى كود هذا الملف (admin.html) وفي index.html بنفس القيم من Supabase → Project Settings → API، عشان الحفظ يشتغل فعليًا.
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h2 id="secPrices">تحديث أسعار السوق المباشرة</h2>
+          <label>الذهب عيار 24 / 24K Gold</label>
+          <input type="number" id="pGold24">
+          <label>الذهب عيار 21 / 21K Gold</label>
+          <input type="number" id="pGold21">
+          <label>الذهب عيار 18 / 18K Gold</label>
+          <input type="number" id="pGold18">
+          <label>جنيه ذهب / Gold Pound</label>
+          <input type="number" id="pGoldPound">
+          <label>الفضة 999 / Silver 999</label>
+          <input type="number" id="pSilver">
+          <label>الدولار USD / EGP</label>
+          <input type="number" step="0.01" id="pUsd">
+          <label>اليورو EUR / EGP</label>
+          <input type="number" step="0.01" id="pEur">
+          <label>الريال SAR / EGP</label>
+          <input type="number" step="0.01" id="pSar">
+          <div style="margin-top:16px;">
+            <button class="gold-btn" onclick="savePrices()" id="savePricesBtn">حفظ ونشر على elyoum.live</button>
+          </div>
+          <div class="status" id="priceStatus"></div>
         </div>
-        <div class="status" id="sbStatus"></div>
+
+        <div class="card">
+          <h2 id="secAbout">عن الحفظ المباشر</h2>
+          <p style="font-size:13px;color:var(--muted);line-height:1.7;">
+            الأسعار دي بتتسجل مباشرة في جدول <code>market_prices</code> على Supabase، والموقع العام (elyoum.live) بيقرأها لحظيًا من نفس الجدول — مفيش تخزين محلي في المتصفح بعد دلوقتي.
+          </p>
+          <p style="font-size:13px;color:var(--muted);line-height:1.7;">
+            الوصول للحفظ محمي بتسجيل الدخول اللي عملته فوق (Supabase Auth)، وقواعد الأمان (RLS) في <code>supabase_schema.sql</code> ما بتسمحش لحد غير مسجّل دخول إنه يعدّل أي جدول.
+          </p>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
+    // Same values as index.html's CONFIG — fill both in together.
+    const SUPABASE_URL = '';
+    const SUPABASE_ANON_KEY = '';
+    const sb = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
     let lang = localStorage.getItem('elyoum_lang') || 'ar';
     const defaults = { gold24: 4285, gold21: 3750, gold18: 3214, goldPound: 30000, silver999: 52, usd: 49.20, eur: 52.10, sar: 13.10 };
-    const saved = JSON.parse(localStorage.getItem('elyoum_prices') || 'null') || defaults;
 
-    document.getElementById('pGold24').value = saved.gold24;
-    document.getElementById('pGold21').value = saved.gold21;
-    document.getElementById('pGold18').value = saved.gold18;
-    document.getElementById('pGoldPound').value = saved.goldPound;
-    document.getElementById('pSilver').value = saved.silver999;
-    document.getElementById('pUsd').value = saved.usd;
-    document.getElementById('pEur').value = saved.eur;
-    document.getElementById('pSar').value = saved.sar;
-    document.getElementById('sbUrl').value = localStorage.getItem('elyoum_sb_url') || '';
-    document.getElementById('sbKey').value = localStorage.getItem('elyoum_sb_key') || '';
+    const fieldByKey = {
+      gold24: 'pGold24', gold21: 'pGold21', gold18: 'pGold18', goldPound: 'pGoldPound',
+      silver999: 'pSilver', usd: 'pUsd', eur: 'pEur', sar: 'pSar'
+    };
+    const namesAr = { gold24: 'عيار 24', gold21: 'عيار 21', gold18: 'عيار 18', goldPound: 'جنيه ذهب', silver999: 'فضة 999', usd: 'الدولار', eur: 'اليورو', sar: 'الريال السعودي' };
+    const namesEn = { gold24: '24K Gold', gold21: '21K Gold', gold18: '18K Gold', goldPound: 'Gold Pound', silver999: '999 Silver', usd: 'US Dollar', eur: 'Euro', sar: 'Saudi Riyal' };
+    const categoryByKey = { gold24: 'gold', gold21: 'gold', gold18: 'gold', goldPound: 'gold', silver999: 'silver', usd: 'currency', eur: 'currency', sar: 'currency' };
 
-    function savePrices() {
-      const updated = {
-        gold24: Number(document.getElementById('pGold24').value),
-        gold21: Number(document.getElementById('pGold21').value),
-        gold18: Number(document.getElementById('pGold18').value),
-        goldPound: Number(document.getElementById('pGoldPound').value),
-        silver999: Number(document.getElementById('pSilver').value),
-        usd: Number(document.getElementById('pUsd').value),
-        eur: Number(document.getElementById('pEur').value),
-        sar: Number(document.getElementById('pSar').value)
-      };
-      localStorage.setItem('elyoum_prices', JSON.stringify(updated));
-      document.getElementById('priceStatus').textContent = lang === 'ar' ? '✓ تم تحديث الأسعار في التطبيق بنجاح!' : '✓ Prices updated successfully!';
+    async function loadCurrentPrices() {
+      let values = defaults;
+      if (sb) {
+        try {
+          const { data } = await sb.from('market_prices').select('item_key, buy_price');
+          if (data && data.length) {
+            const byKey = Object.fromEntries(data.map((r) => [r.item_key, Number(r.buy_price)]));
+            values = { ...defaults, ...byKey };
+          }
+        } catch (e) {
+          console.warn('Could not load live prices, showing defaults:', e);
+        }
+      }
+      Object.keys(fieldByKey).forEach((k) => {
+        document.getElementById(fieldByKey[k]).value = values[k];
+      });
     }
 
-    function saveSupabase() {
-      localStorage.setItem('elyoum_sb_url', document.getElementById('sbUrl').value.trim());
-      localStorage.setItem('elyoum_sb_key', document.getElementById('sbKey').value.trim());
-      document.getElementById('sbStatus').textContent = lang === 'ar' ? '✓ تم حفظ إعدادات Supabase.' : '✓ Supabase settings saved.';
+    async function savePrices() {
+      const btn = document.getElementById('savePricesBtn');
+      const statusEl = document.getElementById('priceStatus');
+      statusEl.className = 'status';
+      if (!sb) {
+        statusEl.classList.add('error');
+        statusEl.textContent = lang === 'ar'
+          ? '✗ لسه مفيش اتصال بـ Supabase — املأ SUPABASE_URL/ANON_KEY في أعلى الملف.'
+          : '✗ Not connected to Supabase — fill in SUPABASE_URL/ANON_KEY at the top of this file.';
+        return;
+      }
+      btn.disabled = true;
+      const now = new Date().toISOString();
+      const rows = Object.keys(fieldByKey).map((key) => ({
+        item_key: key,
+        category: categoryByKey[key],
+        item_name_ar: namesAr[key],
+        item_name_en: namesEn[key],
+        buy_price: Number(document.getElementById(fieldByKey[key]).value),
+        sell_price: Number(document.getElementById(fieldByKey[key]).value),
+        source_name: 'Admin panel',
+        updated_at: now
+      }));
+      try {
+        const { error } = await sb.from('market_prices').upsert(rows, { onConflict: 'item_key' });
+        if (error) throw error;
+        statusEl.textContent = lang === 'ar' ? '✓ تم الحفظ والنشر على elyoum.live بنجاح!' : '✓ Saved and published to elyoum.live!';
+      } catch (e) {
+        statusEl.classList.add('error');
+        statusEl.textContent = (lang === 'ar' ? '✗ فشل الحفظ: ' : '✗ Save failed: ') + (e.message || e);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function login() {
+      const statusEl = document.getElementById('loginStatus');
+      statusEl.className = 'status';
+      if (!sb) {
+        statusEl.classList.add('error');
+        statusEl.textContent = 'SUPABASE_URL/ANON_KEY غير مضبوطة في أعلى هذا الملف.';
+        return;
+      }
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const btn = document.getElementById('loginBtn');
+      btn.disabled = true;
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      btn.disabled = false;
+      if (error) {
+        statusEl.classList.add('error');
+        statusEl.textContent = error.message;
+        return;
+      }
+      showAdmin();
+    }
+
+    async function logout() {
+      if (sb) await sb.auth.signOut();
+      document.getElementById('adminBody').style.display = 'none';
+      document.getElementById('loginGate').style.display = 'block';
+    }
+
+    async function showAdmin() {
+      document.getElementById('loginGate').style.display = 'none';
+      document.getElementById('adminBody').style.display = 'block';
+      document.getElementById('configWarning').style.display = sb ? 'none' : 'block';
+      await loadCurrentPrices();
     }
 
     function applyLang() {
@@ -164,9 +275,9 @@
       document.getElementById('langBtn').textContent = isAr ? 'EN' : 'عربي';
       document.getElementById('viewAppBtn').textContent = isAr ? 'فتح التطبيق ↗' : 'Open App ↗';
       document.getElementById('secPrices').textContent = isAr ? 'تحديث أسعار السوق المباشرة' : 'Update Live Market Prices';
-      document.getElementById('secSupabase').textContent = isAr ? 'إعدادات الربط السحابي (Supabase)' : 'Supabase Cloud Settings';
-      document.getElementById('savePricesBtn').textContent = isAr ? 'حفظ وتحديث التطبيق' : 'Save & Update App';
-      document.getElementById('saveSbBtn').textContent = isAr ? 'حفظ بيانات الاتصال' : 'Save Connection';
+      document.getElementById('secAbout').textContent = isAr ? 'عن الحفظ المباشر' : 'About Live Saving';
+      document.getElementById('savePricesBtn').textContent = isAr ? 'حفظ ونشر على elyoum.live' : 'Save & publish to elyoum.live';
+      document.getElementById('logoutBtn').textContent = isAr ? 'خروج' : 'Log out';
     }
     function toggleLang() {
       lang = lang === 'ar' ? 'en' : 'ar';
@@ -174,6 +285,15 @@
       applyLang();
     }
     applyLang();
+
+    // If already signed in (session persisted by supabase-js), skip the login gate.
+    (async () => {
+      if (sb) {
+        const { data } = await sb.auth.getSession();
+        if (data && data.session) { showAdmin(); return; }
+      }
+      document.getElementById('configWarning').style.display = sb ? 'none' : 'block';
+    })();
   </script>
 </body>
 </html>

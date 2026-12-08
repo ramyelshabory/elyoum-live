@@ -78,3 +78,52 @@ CREATE POLICY "Public Read Daily" ON public.daily_content FOR SELECT USING (true
 CREATE POLICY "Public Read Horoscopes" ON public.horoscopes FOR SELECT USING (true);
 CREATE POLICY "Public Read Astronomy" ON public.astronomy_daily FOR SELECT USING (true);
 CREATE POLICY "Public Read Polls" ON public.daily_polls FOR SELECT USING (true);
+
+-- =====================================================================
+-- Admin write access (added): only a signed-in Supabase Auth user
+-- (created once by you in Supabase → Authentication → Users) can
+-- insert/update/delete. The anon key used by the public site can still
+-- only ever read these tables — the policies above are unchanged.
+-- Run this block after creating your admin user, or any time after.
+-- =====================================================================
+
+CREATE POLICY "Authenticated Write Markets" ON public.market_prices
+  FOR ALL USING (auth.role() = 'authenticated') WITH CHECK (auth.role() = 'authenticated');
+
+CREATE POLICY "Authenticated Write Daily" ON public.daily_content
+  FOR ALL USING (auth.role() = 'authenticated') WITH CHECK (auth.role() = 'authenticated');
+
+CREATE POLICY "Authenticated Write Horoscopes" ON public.horoscopes
+  FOR ALL USING (auth.role() = 'authenticated') WITH CHECK (auth.role() = 'authenticated');
+
+CREATE POLICY "Authenticated Write Astronomy" ON public.astronomy_daily
+  FOR ALL USING (auth.role() = 'authenticated') WITH CHECK (auth.role() = 'authenticated');
+
+CREATE POLICY "Authenticated Write Polls" ON public.daily_polls
+  FOR ALL USING (auth.role() = 'authenticated') WITH CHECK (auth.role() = 'authenticated');
+
+-- Public voting: anonymous visitors may cast a poll vote, but only
+-- through this narrow function — never with a direct UPDATE, so nobody
+-- can rewrite a poll's question or inflate counts beyond +1 per call.
+CREATE OR REPLACE FUNCTION public.vote_daily_poll(p_date DATE, p_choice TEXT)
+RETURNS TABLE (option_yes_count INT, option_no_count INT)
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  IF p_choice NOT IN ('yes', 'no') THEN
+    RAISE EXCEPTION 'invalid choice';
+  END IF;
+
+  IF p_choice = 'yes' THEN
+    UPDATE public.daily_polls p SET option_yes_count = p.option_yes_count + 1 WHERE p.publish_date = p_date;
+  ELSE
+    UPDATE public.daily_polls p SET option_no_count = p.option_no_count + 1 WHERE p.publish_date = p_date;
+  END IF;
+
+  RETURN QUERY SELECT p.option_yes_count, p.option_no_count FROM public.daily_polls p WHERE p.publish_date = p_date;
+END;
+$$;
+
+GRANT EXECUTE ON FUNCTION public.vote_daily_poll(DATE, TEXT) TO anon, authenticated;

@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>اليوم مباشر - Elyoum Live</title>
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#070B19">
@@ -11,6 +11,7 @@
   <link rel="apple-touch-icon" href="/icon-512.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
   <style>
     :root {
       --bg: #070B19;
@@ -356,7 +357,7 @@
           <div>
             <div class="date-main" id="gregDate"></div>
             <div class="date-hijri" id="hijriDate"></div>
-            <span class="pill-badge">● <span data-i18n="liveCairo">القاهرة • تحديث فوري</span></span>
+            <span class="pill-badge">● <span data-i18n="cairoLabel">القاهرة</span> • <span id="lastUpdated"></span></span>
           </div>
           <div class="weather-box">
             <div style="font-size:34px;">☀️</div>
@@ -371,7 +372,7 @@
           <div>
             <div class="card-label">🪙 <span data-i18n="gold21">الذهب عيار 21</span></div>
             <div class="big-price" id="homeGold21">3,750</div>
-            <span class="trend-up">+0.4%</span>
+            <span class="trend-up" id="homeGold21Trend">+0.4%</span>
           </div>
           <svg class="sparkline" viewBox="0 0 160 48" fill="none">
             <defs>
@@ -380,9 +381,9 @@
                 <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
               </linearGradient>
             </defs>
-            <path d="M2 40 C30 28, 55 34, 80 22 C105 10, 130 18, 156 6 L156 48 L2 48 Z" fill="url(#gFill)"/>
-            <path d="M2 40 C30 28, 55 34, 80 22 C105 10, 130 18, 156 6" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round"/>
-            <circle cx="156" cy="6" r="4" fill="#F59E0B"/>
+            <path id="sparkFill" d="M2 40 C30 28, 55 34, 80 22 C105 10, 130 18, 156 6 L156 48 L2 48 Z" fill="url(#gFill)"/>
+            <path id="sparkLine" d="M2 40 C30 28, 55 34, 80 22 C105 10, 130 18, 156 6" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round"/>
+            <circle id="sparkDot" cx="156" cy="6" r="4" fill="#F59E0B"/>
           </svg>
         </div>
 
@@ -390,7 +391,7 @@
           <div class="glass">
             <div class="card-label">💵 <span data-i18n="usd">الدولار</span></div>
             <div class="med-price" id="homeUsd">49.20</div>
-            <span class="trend-up">+0.05</span>
+            <span class="trend-up" id="homeUsdTrend">+0.05</span>
           </div>
           <div class="glass">
             <div class="card-label">🌙 <span data-i18n="astronomyShort">الفلك</span></div>
@@ -412,8 +413,7 @@
       </div>
 
       <div class="footer-links">
-        <a href="/privacy.html" data-i18n="privacyLink">سياسة الخصوصية</a> •
-        <a href="/admin.html" data-i18n="adminLink">لوحة التحكم</a>
+        <a href="/privacy.html" data-i18n="privacyLink">سياسة الخصوصية</a>
       </div>
     </main>
 
@@ -434,8 +434,8 @@
               <div class="big-price" id="mGold21">3,750</div>
             </div>
             <div style="text-align:end;">
-              <div style="font-size:11px;color:var(--gold);" data-i18n="updatedNow">تحديث منذ دقيقة</div>
-              <span class="trend-up">+0.4%</span>
+              <div style="font-size:11px;color:var(--gold);" id="mLastUpdated"></div>
+              <span class="trend-up" id="mGold21Trend">+0.4%</span>
             </div>
           </div>
         </div>
@@ -603,26 +603,163 @@
   </div>
 
   <script>
+    // Fill these in to turn on live sync with Supabase (same project as
+    // admin.html). Anon keys are meant to be public — the tables they can
+    // read are open by design (see supabase_schema.sql); writes are
+    // blocked for anon everywhere except the one-vote poll function.
+    // Left blank, the app runs fine on its bundled sample data.
+    const SUPABASE_URL = '';
+    const SUPABASE_ANON_KEY = '';
+    const sb = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    const todayKey = new Date().toISOString().slice(0, 10);
+
     const state = {
       lang: localStorage.getItem('elyoum_lang') || 'ar',
       selectedSign: 0,
       riddlePicked: null,
-      pollVoted: null,
+      pollVoted: localStorage.getItem('elyoum_poll_voted_' + todayKey) || null,
+      pollCounts: { yes: 68, no: 32 },
+      lastUpdatedAt: null,
+      sparkPoints: null,
+      trends: { gold21Pct: '+0.4%', usdAmt: '+0.05' },
       prices: JSON.parse(localStorage.getItem('elyoum_prices') || 'null') || {
         gold24: 4285, gold21: 3750, gold18: 3214, goldPound: 30000, silver999: 52,
         usd: 49.20, eur: 52.10, sar: 13.10
       }
     };
 
+    function arabicDigits(str) {
+      const map = { '0': '٠', '1': '١', '2': '٢', '3': '٣', '4': '٤', '5': '٥', '6': '٦', '7': '٧', '8': '٨', '9': '٩' };
+      return String(str).replace(/[0-9]/g, (d) => map[d]);
+    }
+    function fmtNum(n, opts) {
+      const s = Number(n).toLocaleString('en-US', opts);
+      return state.lang === 'ar' ? arabicDigits(s) : s;
+    }
+    function relativeUpdateText(date) {
+      const t = i18n[state.lang];
+      if (!date) return t.liveNow;
+      const mins = Math.max(0, Math.round((Date.now() - date.getTime()) / 60000));
+      if (mins < 1) return t.liveNow;
+      if (mins < 60) return (state.lang === 'ar' ? 'تحديث منذ ' + fmtNum(mins) + (mins === 1 ? ' دقيقة' : ' دقائق') : 'Updated ' + mins + 'm ago');
+      const hrs = Math.round(mins / 60);
+      return (state.lang === 'ar' ? 'تحديث منذ ' + fmtNum(hrs) + (hrs === 1 ? ' ساعة' : ' ساعات') : 'Updated ' + hrs + 'h ago');
+    }
+
+    function drawSparkline() {
+      const pts = state.sparkPoints;
+      const fillEl = document.getElementById('sparkFill');
+      const lineEl = document.getElementById('sparkLine');
+      const dotEl = document.getElementById('sparkDot');
+      if (!pts || pts.length < 2) return; // keep the bundled sample curve
+      const w = 160, h = 48, pad = 4;
+      const min = Math.min(...pts), max = Math.max(...pts);
+      const span = max - min || 1;
+      const coords = pts.map((v, i) => {
+        const x = pad + (i / (pts.length - 1)) * (w - pad * 2);
+        const y = pad + (1 - (v - min) / span) * (h - pad * 2);
+        return [x, y];
+      });
+      const line = 'M' + coords.map((c) => c.join(' ')).join(' L');
+      const fill = line + ` L${coords[coords.length - 1][0]} ${h} L${coords[0][0]} ${h} Z`;
+      lineEl.setAttribute('d', line);
+      fillEl.setAttribute('d', fill);
+      dotEl.setAttribute('cx', coords[coords.length - 1][0]);
+      dotEl.setAttribute('cy', coords[coords.length - 1][1]);
+    }
+
+    async function fetchLiveData() {
+      if (!sb) return;
+      try {
+        const [{ data: prices }, { data: daily }, { data: astro }, { data: poll }] = await Promise.all([
+          sb.from('market_prices').select('*'),
+          sb.from('daily_content').select('*').eq('publish_date', todayKey).maybeSingle(),
+          sb.from('astronomy_daily').select('*').eq('publish_date', todayKey).maybeSingle(),
+          sb.from('daily_polls').select('*').eq('publish_date', todayKey).maybeSingle()
+        ]);
+
+        if (prices && prices.length) {
+          const byKey = Object.fromEntries(prices.map((r) => [r.item_key, r]));
+          const pick = (key, fallback) => byKey[key] ? Number(byKey[key].buy_price) : fallback;
+          state.prices = {
+            gold24: pick('gold24', state.prices.gold24),
+            gold21: pick('gold21', state.prices.gold21),
+            gold18: pick('gold18', state.prices.gold18),
+            goldPound: pick('goldPound', state.prices.goldPound),
+            silver999: pick('silver999', state.prices.silver999),
+            usd: pick('usd', state.prices.usd),
+            eur: pick('eur', state.prices.eur),
+            sar: pick('sar', state.prices.sar)
+          };
+          if (byKey.gold21 && Array.isArray(byKey.gold21.sparkline_points) && byKey.gold21.sparkline_points.length > 1) {
+            state.sparkPoints = byKey.gold21.sparkline_points.map(Number);
+          }
+          if (byKey.gold21 && byKey.gold21.change_percent != null) {
+            const cp = Number(byKey.gold21.change_percent);
+            state.trends.gold21Pct = (cp >= 0 ? '+' : '') + cp.toFixed(1) + '%';
+          }
+          if (byKey.usd && byKey.usd.change_amount != null) {
+            const ca = Number(byKey.usd.change_amount);
+            state.trends.usdAmt = (ca >= 0 ? '+' : '') + ca.toFixed(2);
+          }
+          const freshest = prices.map((r) => new Date(r.updated_at)).sort((a, b) => b - a)[0];
+          if (freshest) state.lastUpdatedAt = freshest;
+        }
+
+        if (daily) {
+          i18n.ar.tipText = daily.tip_text_ar || i18n.ar.tipText;
+          i18n.en.tipText = daily.tip_text_en || i18n.en.tipText;
+          i18n.ar.storyTitle = daily.story_title_ar || i18n.ar.storyTitle;
+          i18n.en.storyTitle = daily.story_title_en || i18n.en.storyTitle;
+          i18n.ar.storySummary = daily.story_summary_ar || i18n.ar.storySummary;
+          i18n.en.storySummary = daily.story_summary_en || i18n.en.storySummary;
+          i18n.ar.storyBody = daily.story_body_ar || i18n.ar.storyBody;
+          i18n.en.storyBody = daily.story_body_en || i18n.en.storyBody;
+          i18n.ar.onThisDayText = daily.on_this_day_ar || i18n.ar.onThisDayText;
+          i18n.en.onThisDayText = daily.on_this_day_en || i18n.en.onThisDayText;
+          if (daily.riddle_question_ar) i18n.ar.riddleQ = daily.riddle_question_ar;
+          if (daily.riddle_question_en) i18n.en.riddleQ = daily.riddle_question_en;
+          if (Array.isArray(daily.riddle_options_ar) && daily.riddle_options_ar.length) i18n.ar.riddleOpts = daily.riddle_options_ar;
+          if (Array.isArray(daily.riddle_options_en) && daily.riddle_options_en.length) i18n.en.riddleOpts = daily.riddle_options_en;
+          if (daily.riddle_answer_ar) i18n.ar.riddleCorrect = daily.riddle_answer_ar;
+          if (daily.riddle_answer_en) i18n.en.riddleCorrect = daily.riddle_answer_en;
+        }
+
+        if (astro) {
+          i18n.ar.moonFull = `${astro.moon_phase_ar} • الإضاءة ${arabicDigits(astro.illumination_pct)}%`;
+          i18n.en.moonFull = `${astro.moon_phase_en} • ${astro.illumination_pct}% Lit`;
+          i18n.ar.moonPhaseShort = astro.moon_phase_ar;
+          i18n.en.moonPhaseShort = astro.moon_phase_en;
+          i18n.ar.moonIllumShort = `الإضاءة ${arabicDigits(astro.illumination_pct)}%`;
+          i18n.en.moonIllumShort = `${astro.illumination_pct}% Illumination`;
+          i18n.ar.moonFact = astro.fact_text_ar || i18n.ar.moonFact;
+          i18n.en.moonFact = astro.fact_text_en || i18n.en.moonFact;
+        }
+
+        if (poll) {
+          i18n.ar.pollQ = poll.question_ar || i18n.ar.pollQ;
+          i18n.en.pollQ = poll.question_en || i18n.en.pollQ;
+          state.pollCounts = { yes: poll.option_yes_count || 0, no: poll.option_no_count || 0 };
+        }
+      } catch (e) {
+        // Live fetch failed (offline, misconfigured, or RLS not applied yet) — keep bundled sample data.
+        console.warn('Live data fetch failed, showing sample data:', e);
+      }
+      render();
+    }
+
     const i18n = {
       ar: {
-        brandName: 'اليوم مباشر', liveCairo: 'القاهرة • تحديث فوري', weatherSunny: 'مشمس',
+        brandName: 'اليوم مباشر', cairoLabel: 'القاهرة', liveNow: 'تحديث الآن', weatherSunny: 'مشمس',
         gold21: 'الذهب عيار 21', gold24: 'عيار 24', gold18: 'عيار 18', goldPound: 'جنيه ذهب', goldOunce: 'أونصة عالمية',
         usd: 'الدولار', usdFull: 'الدولار الأمريكي (USD)', eurFull: 'اليورو الأوروبي (EUR)', sarFull: 'الريال السعودي (SAR)',
         silver999: 'الفضة عيار 999', perGram: 'سعر الجرام',
         astronomyShort: 'الفلك', moonPhaseShort: 'هلال متناقص', moonIllumShort: 'الإضاءة 24%',
         tipTitle: 'نصيحة وقصة اليوم', readStory: 'اقرأ القصة', privacyLink: 'سياسة الخصوصية', adminLink: 'لوحة التحكم',
-        mGold: 'الذهب', mFx: 'العملات', mSilver: 'الفضة', mCalc: 'الحاسبة', updatedNow: 'تحديث منذ دقيقة',
+        mGold: 'الذهب', mFx: 'العملات', mSilver: 'الفضة', mCalc: 'الحاسبة',
         calcTitle: 'حاسبة الذهب والمصنعية', weightLbl: 'الوزن (جرام)', karatLbl: 'العيار', makingLbl: 'المصنعية للجرام', calcBtn: 'احسب السعر الإجمالي',
         storyTag: 'قصة نجاح اليوم', readTime: 'قراءة في دقيقتين', onThisDay: 'حدث في مثل هذا اليوم', riddleTitle: 'فزورة اليوم',
         pollTitle: 'استطلاع اليوم', yes: 'نعم', no: 'لا',
@@ -656,13 +793,13 @@
         ]
       },
       en: {
-        brandName: 'Elyoum Live', liveCairo: 'Cairo • Live Update', weatherSunny: 'Sunny',
+        brandName: 'Elyoum Live', cairoLabel: 'Cairo', liveNow: 'Updated now', weatherSunny: 'Sunny',
         gold21: '21K Gold', gold24: '24K Gold', gold18: '18K Gold', goldPound: 'Gold Pound', goldOunce: 'Global Ounce',
         usd: 'US Dollar', usdFull: 'US Dollar (USD)', eurFull: 'Euro (EUR)', sarFull: 'Saudi Riyal (SAR)',
         silver999: '999 Fine Silver', perGram: 'Price per gram',
         astronomyShort: 'Astronomy', moonPhaseShort: 'Waning Crescent', moonIllumShort: '24% Illumination',
         tipTitle: 'Daily Tip & Story', readStory: 'Read Story', privacyLink: 'Privacy Policy', adminLink: 'Admin Panel',
-        mGold: 'Gold', mFx: 'FX Rates', mSilver: 'Silver', mCalc: 'Calculator', updatedNow: 'Updated 1m ago',
+        mGold: 'Gold', mFx: 'FX Rates', mSilver: 'Silver', mCalc: 'Calculator',
         calcTitle: 'Gold & Making Calculator', weightLbl: 'Weight (grams)', karatLbl: 'Karat', makingLbl: 'Making Fee / gram', calcBtn: 'Calculate Total',
         storyTag: 'Success Story of the Day', readTime: '2 min read', onThisDay: 'On This Day', riddleTitle: 'Daily Riddle',
         pollTitle: 'Daily Poll', yes: 'Yes', no: 'No',
@@ -725,16 +862,29 @@
       // Prices
       const u = t.currencyUnit;
       const p = state.prices;
-      document.getElementById('homeGold21').textContent = `${Number(p.gold21).toLocaleString()} ${u}`;
-      document.getElementById('homeUsd').textContent = `${Number(p.usd).toFixed(2)} ${u}`;
-      document.getElementById('mGold21').textContent = `${Number(p.gold21).toLocaleString()} ${u}`;
-      document.getElementById('mGold24').textContent = `${Number(p.gold24).toLocaleString()} ${u}`;
-      document.getElementById('mGold18').textContent = `${Number(p.gold18).toLocaleString()} ${u}`;
-      document.getElementById('mGoldPound').textContent = `${Number(p.goldPound).toLocaleString()} ${u}`;
-      document.getElementById('mUsd').textContent = `${Number(p.usd).toFixed(2)} ${u}`;
-      document.getElementById('mEur').textContent = `${Number(p.eur).toFixed(2)} ${u}`;
-      document.getElementById('mSar').textContent = `${Number(p.sar).toFixed(2)} ${u}`;
-      document.getElementById('mSilver').textContent = `${Number(p.silver999)} ${u}`;
+      document.getElementById('homeGold21').textContent = `${fmtNum(p.gold21)} ${u}`;
+      document.getElementById('homeUsd').textContent = `${fmtNum(p.usd, { minimumFractionDigits: 2 })} ${u}`;
+      document.getElementById('mGold21').textContent = `${fmtNum(p.gold21)} ${u}`;
+      document.getElementById('mGold24').textContent = `${fmtNum(p.gold24)} ${u}`;
+      document.getElementById('mGold18').textContent = `${fmtNum(p.gold18)} ${u}`;
+      document.getElementById('mGoldPound').textContent = `${fmtNum(p.goldPound)} ${u}`;
+      document.getElementById('mUsd').textContent = `${fmtNum(p.usd, { minimumFractionDigits: 2 })} ${u}`;
+      document.getElementById('mEur').textContent = `${fmtNum(p.eur, { minimumFractionDigits: 2 })} ${u}`;
+      document.getElementById('mSar').textContent = `${fmtNum(p.sar, { minimumFractionDigits: 2 })} ${u}`;
+      document.getElementById('mSilver').textContent = `${fmtNum(p.silver999)} ${u}`;
+
+      // Trends
+      document.getElementById('homeGold21Trend').textContent = state.trends.gold21Pct;
+      document.getElementById('mGold21Trend').textContent = state.trends.gold21Pct;
+      document.getElementById('homeUsdTrend').textContent = state.trends.usdAmt;
+
+      // Last updated (real, computed from Supabase's updated_at when connected)
+      const updText = relativeUpdateText(state.lastUpdatedAt);
+      document.getElementById('lastUpdated').textContent = updText;
+      document.getElementById('mLastUpdated').textContent = updText;
+
+      // Sparkline — drawn from real sparkline_points when available
+      drawSparkline();
 
       // Daily Content
       document.getElementById('homeTip').textContent = t.tipText;
@@ -760,11 +910,14 @@
         riddleWrap.appendChild(btn);
       });
 
-      // Poll
+      // Poll — real counts from Supabase when connected, bundled sample otherwise
       document.getElementById('pollYes').classList.toggle('voted', state.pollVoted === 'yes');
       document.getElementById('pollNo').classList.toggle('voted', state.pollVoted === 'no');
-      document.getElementById('pollYesPct').textContent = state.pollVoted ? '68%' : '';
-      document.getElementById('pollNoPct').textContent = state.pollVoted ? '32%' : '';
+      const totalVotes = state.pollCounts.yes + state.pollCounts.no;
+      const yesPct = totalVotes ? Math.round((state.pollCounts.yes / totalVotes) * 100) : 0;
+      const noPct = totalVotes ? 100 - yesPct : 0;
+      document.getElementById('pollYesPct').textContent = state.pollVoted ? fmtNum(yesPct) + '%' : '';
+      document.getElementById('pollNoPct').textContent = state.pollVoted ? fmtNum(noPct) + '%' : '';
 
       // Zodiacs
       const zList = document.getElementById('zodiacList');
@@ -822,12 +975,26 @@
       const res = document.getElementById('calcResult');
       const u = i18n[state.lang].currencyUnit;
       res.style.display = 'block';
-      res.textContent = (state.lang === 'ar' ? 'الإجمالي: ' : 'Total: ') + Math.round(total).toLocaleString() + ' ' + u;
+      res.textContent = (state.lang === 'ar' ? 'الإجمالي: ' : 'Total: ') + fmtNum(Math.round(total)) + ' ' + u;
     }
 
-    function votePoll(choice) {
+    async function votePoll(choice) {
+      if (state.pollVoted) return;
       state.pollVoted = choice;
+      localStorage.setItem('elyoum_poll_voted_' + todayKey, choice);
+      state.pollCounts[choice]++;
       render();
+      if (sb) {
+        try {
+          const { data, error } = await sb.rpc('vote_daily_poll', { p_date: todayKey, p_choice: choice });
+          if (!error && data && data[0]) {
+            state.pollCounts = { yes: data[0].option_yes_count, no: data[0].option_no_count };
+            render();
+          }
+        } catch (e) {
+          console.warn('Vote not saved live:', e);
+        }
+      }
     }
 
     function openStoryModal() { document.getElementById('storyModal').classList.add('open'); }
@@ -852,6 +1019,9 @@
       window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
     }
     render();
+    fetchLiveData();
+    setInterval(() => { render(); }, 60000); // keep "updated X minutes ago" accurate
+    setInterval(fetchLiveData, 5 * 60000); // re-sync prices every 5 minutes
   </script>
 </body>
 </html>
