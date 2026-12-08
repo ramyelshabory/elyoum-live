@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة تحكم اليوم مباشر | Elyoum Live Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg: #070B19; --surface: #0F172A; --gold: #F59E0B; --border: rgba(245,158,11,0.25); --text: #fff; --muted: #94A3B8; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+      background: radial-gradient(circle at top right, #18213E, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 60px;
+    }
+    .wrap { max-width: 960px; margin: auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
+    .title { font-size: 22px; font-weight: 700; color: var(--gold); }
+    .btn {
+      background: rgba(245,158,11,0.14);
+      border: 1px solid var(--border);
+      color: var(--gold);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      font-size: 13px;
+    }
+    .gold-btn {
+      background: linear-gradient(135deg, #F59E0B, #D97706);
+      color: #070B19;
+      border: none;
+      padding: 11px 22px;
+      border-radius: 14px;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .card {
+      background: rgba(255,255,255,0.04);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+    }
+    h2 { margin: 0 0 14px; font-size: 17px; color: var(--gold); }
+    label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
+    input, textarea {
+      width: 100%;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 14px;
+    }
+    .status { margin-top: 12px; font-size: 13px; color: #10B981; font-weight: 600; min-height: 20px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div>
+        <div class="title" id="adminTitle">لوحة تحكم اليوم مباشر — Elyoum Live</div>
+        <div style="font-size:12px;color:var(--muted);">elyoum.live • Bilingual Admin Panel</div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <a class="btn" href="/index.html" id="viewAppBtn">فتح التطبيق ↗</a>
+        <button class="btn" id="langBtn" onclick="toggleLang()">EN</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2 id="secPrices">تحديث أسعار السوق المباشرة</h2>
+        <label>الذهب عيار 24 / 24K Gold</label>
+        <input type="number" id="pGold24">
+        <label>الذهب عيار 21 / 21K Gold</label>
+        <input type="number" id="pGold21">
+        <label>الذهب عيار 18 / 18K Gold</label>
+        <input type="number" id="pGold18">
+        <label>جنيه ذهب / Gold Pound</label>
+        <input type="number" id="pGoldPound">
+        <label>الفضة 999 / Silver 999</label>
+        <input type="number" id="pSilver">
+        <label>الدولار USD / EGP</label>
+        <input type="number" step="0.01" id="pUsd">
+        <label>اليورو EUR / EGP</label>
+        <input type="number" step="0.01" id="pEur">
+        <label>الريال SAR / EGP</label>
+        <input type="number" step="0.01" id="pSar">
+        <div style="margin-top:16px;">
+          <button class="gold-btn" onclick="savePrices()" id="savePricesBtn">حفظ وتحديث التطبيق</button>
+        </div>
+        <div class="status" id="priceStatus"></div>
+      </div>
+
+      <div class="card">
+        <h2 id="secSupabase">إعدادات الربط السحابي (Supabase)</h2>
+        <p style="font-size:13px;color:var(--muted);line-height:1.6;">
+          أدخل بيانات مشروعك من Supabase (Project Settings → API) لتفعيل المزامنة السحابية الحية على <strong>elyoum.live</strong>.
+        </p>
+        <label>Supabase Project URL</label>
+        <input type="url" id="sbUrl" placeholder="https://xxxxx.supabase.co">
+        <label>Supabase Anon Key</label>
+        <input type="password" id="sbKey" placeholder="eyJhbGciOi...">
+        <div style="margin-top:16px;">
+          <button class="gold-btn" onclick="saveSupabase()" id="saveSbBtn">حفظ بيانات الاتصال</button>
+        </div>
+        <div class="status" id="sbStatus"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let lang = localStorage.getItem('elyoum_lang') || 'ar';
+    const defaults = { gold24: 4285, gold21: 3750, gold18: 3214, goldPound: 30000, silver999: 52, usd: 49.20, eur: 52.10, sar: 13.10 };
+    const saved = JSON.parse(localStorage.getItem('elyoum_prices') || 'null') || defaults;
+
+    document.getElementById('pGold24').value = saved.gold24;
+    document.getElementById('pGold21').value = saved.gold21;
+    document.getElementById('pGold18').value = saved.gold18;
+    document.getElementById('pGoldPound').value = saved.goldPound;
+    document.getElementById('pSilver').value = saved.silver999;
+    document.getElementById('pUsd').value = saved.usd;
+    document.getElementById('pEur').value = saved.eur;
+    document.getElementById('pSar').value = saved.sar;
+    document.getElementById('sbUrl').value = localStorage.getItem('elyoum_sb_url') || '';
+    document.getElementById('sbKey').value = localStorage.getItem('elyoum_sb_key') || '';
+
+    function savePrices() {
+      const updated = {
+        gold24: Number(document.getElementById('pGold24').value),
+        gold21: Number(document.getElementById('pGold21').value),
+        gold18: Number(document.getElementById('pGold18').value),
+        goldPound: Number(document.getElementById('pGoldPound').value),
+        silver999: Number(document.getElementById('pSilver').value),
+        usd: Number(document.getElementById('pUsd').value),
+        eur: Number(document.getElementById('pEur').value),
+        sar: Number(document.getElementById('pSar').value)
+      };
+      localStorage.setItem('elyoum_prices', JSON.stringify(updated));
+      document.getElementById('priceStatus').textContent = lang === 'ar' ? '✓ تم تحديث الأسعار في التطبيق بنجاح!' : '✓ Prices updated successfully!';
+    }
+
+    function saveSupabase() {
+      localStorage.setItem('elyoum_sb_url', document.getElementById('sbUrl').value.trim());
+      localStorage.setItem('elyoum_sb_key', document.getElementById('sbKey').value.trim());
+      document.getElementById('sbStatus').textContent = lang === 'ar' ? '✓ تم حفظ إعدادات Supabase.' : '✓ Supabase settings saved.';
+    }
+
+    function applyLang() {
+      const isAr = lang === 'ar';
+      document.documentElement.lang = isAr ? 'ar' : 'en';
+      document.documentElement.dir = isAr ? 'rtl' : 'ltr';
+      document.getElementById('langBtn').textContent = isAr ? 'EN' : 'عربي';
+      document.getElementById('viewAppBtn').textContent = isAr ? 'فتح التطبيق ↗' : 'Open App ↗';
+      document.getElementById('secPrices').textContent = isAr ? 'تحديث أسعار السوق المباشرة' : 'Update Live Market Prices';
+      document.getElementById('secSupabase').textContent = isAr ? 'إعدادات الربط السحابي (Supabase)' : 'Supabase Cloud Settings';
+      document.getElementById('savePricesBtn').textContent = isAr ? 'حفظ وتحديث التطبيق' : 'Save & Update App';
+      document.getElementById('saveSbBtn').textContent = isAr ? 'حفظ بيانات الاتصال' : 'Save Connection';
+    }
+    function toggleLang() {
+      lang = lang === 'ar' ? 'en' : 'ar';
+      localStorage.setItem('elyoum_lang', lang);
+      applyLang();
+    }
+    applyLang();
+  </script>
+</body>
+</html>

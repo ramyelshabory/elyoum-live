@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>اليوم مباشر - Elyoum Live</title>
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#070B19">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="/icon-512.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #070B19;
+      --surface: #0F172A;
+      --gold: #F59E0B;
+      --gold-soft: rgba(245, 158, 11, 0.16);
+      --gold-border: rgba(245, 158, 11, 0.25);
+      --green: #10B981;
+      --red: #EF4444;
+      --text: #FFFFFF;
+      --muted: #94A3B8;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 85% 5%, rgba(245, 158, 11, 0.12), transparent 38%),
+        radial-gradient(circle at 15% 25%, rgba(30, 58, 138, 0.28), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+    .app-shell {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100vh;
+      padding: 16px 16px 110px;
+      position: relative;
+    }
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1.5px solid var(--gold);
+      display: grid;
+      place-items: center;
+      background: rgba(245, 158, 11, 0.08);
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.2);
+    }
+    .brand-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--gold);
+      line-height: 1.1;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .lang-btn, .icon-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--gold-border);
+      color: var(--gold);
+      border-radius: 999px;
+      height: 36px;
+      padding: 0 13px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.2s;
+    }
+    .icon-btn { width: 36px; padding: 0; }
+    .lang-btn:hover, .icon-btn:hover { background: var(--gold-soft); }
+
+    /* Glass Card */
+    .glass {
+      background: linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.025));
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--gold-border);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+    .section { display: none; animation: fadeIn 0.25s ease; }
+    .section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Hero */
+    .hero-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .date-main { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+    .date-hijri { font-size: 13px; color: var(--gold); font-weight: 500; margin-bottom: 12px; }
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--gold-soft);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #FDE68A;
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .weather-box { text-align: center; min-width: 90px; }
+    .weather-temp { font-size: 30px; font-weight: 700; line-height: 1.1; }
+    .weather-desc { font-size: 12px; color: var(--muted); }
+
+    /* Bento Grid */
+    .bento {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .bento-col { display: flex; flex-direction: column; gap: 12px; }
+    .card-label { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+    .big-price { font-size: 22px; font-weight: 700; }
+    .med-price { font-size: 18px; font-weight: 700; }
+    .trend-up {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--green);
+      background: rgba(16, 185, 129, 0.14);
+      padding: 2px 8px;
+      border-radius: 8px;
+    }
+    .sparkline { width: 100%; height: 48px; margin-top: 14px; }
+
+    /* Buttons & Inputs */
+    .gold-btn {
+      background: linear-gradient(135deg, #F59E0B, #D97706);
+      color: #070B19;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.15s;
+    }
+    .gold-btn:active { transform: scale(0.97); }
+    .sub-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 5px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    .sub-tab {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 12px;
+      padding: 9px 4px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .sub-tab.active { background: var(--gold); color: var(--bg); font-weight: 700; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+    .input-field {
+      width: 100%;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 14px;
+      padding: 11px 12px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      margin-top: 6px;
+    }
+    .input-field option { background: #0F172A; color: #fff; }
+    .list-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    /* Interactive Chips & Poll */
+    .chip-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .chip {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--gold-border);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--gold); color: var(--bg); }
+    .chip.correct { background: var(--green); color: #070B19; border-color: var(--green); }
+    .chip.wrong { background: var(--red); color: #fff; border-color: var(--red); }
+
+    .poll-opt {
+      width: 100%;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 14px;
+      padding: 11px 14px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .poll-opt.voted { border-color: var(--gold); background: var(--gold-soft); }
+
+    /* Zodiac scroll */
+    .zodiac-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: none;
+    }
+    .zodiac-scroll::-webkit-scrollbar { display: none; }
+
+    /* Floating Dock */
+    .dock {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 32px);
+      max-width: 428px;
+      height: 68px;
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--gold-border);
+      border-radius: 34px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      align-items: center;
+      padding: 0 8px;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+      z-index: 50;
+    }
+    .dock-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 500;
+    }
+    .dock-btn.active { color: var(--gold); font-weight: 700; }
+    .dock-icon { font-size: 20px; line-height: 1; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%;
+      max-width: 460px;
+      background: #0F172A;
+      border: 1px solid var(--gold-border);
+      border-radius: 28px 28px 0 0;
+      padding: 24px 20px 30px;
+      max-height: 82vh;
+      overflow-y: auto;
+    }
+    .footer-links {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .footer-links a { color: var(--gold); text-decoration: none; margin: 0 8px; }
+    .mt-14 { margin-top: 14px; }
+    .muted { color: var(--muted); font-size: 13px; line-height: 1.65; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="1.8">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 3a7 7 0 0 0 0 18 5 5 0 0 1 0-18z" fill="#F59E0B"/>
+            <circle cx="15" cy="12" r="3"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title" data-i18n="brandName">اليوم مباشر</div>
+          <div class="brand-sub">elyoum.live</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="lang-btn" id="langBtn" onclick="toggleLanguage()">EN</button>
+        <button class="icon-btn" title="Refresh" onclick="refreshToast()">↻</button>
+      </div>
+    </header>
+
+    <!-- TAB 1: TODAY -->
+    <main id="tab-home" class="section active">
+      <div class="glass">
+        <div class="hero-row">
+          <div>
+            <div class="date-main" id="gregDate"></div>
+            <div class="date-hijri" id="hijriDate"></div>
+            <span class="pill-badge">● <span data-i18n="liveCairo">القاهرة • تحديث فوري</span></span>
+          </div>
+          <div class="weather-box">
+            <div style="font-size:34px;">☀️</div>
+            <div class="weather-temp" id="weatherTemp">22°</div>
+            <div class="weather-desc" data-i18n="weatherSunny">مشمس</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bento">
+        <div class="glass" style="display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <div class="card-label">🪙 <span data-i18n="gold21">الذهب عيار 21</span></div>
+            <div class="big-price" id="homeGold21">3,750</div>
+            <span class="trend-up">+0.4%</span>
+          </div>
+          <svg class="sparkline" viewBox="0 0 160 48" fill="none">
+            <defs>
+              <linearGradient id="gFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path d="M2 40 C30 28, 55 34, 80 22 C105 10, 130 18, 156 6 L156 48 L2 48 Z" fill="url(#gFill)"/>
+            <path d="M2 40 C30 28, 55 34, 80 22 C105 10, 130 18, 156 6" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="156" cy="6" r="4" fill="#F59E0B"/>
+          </svg>
+        </div>
+
+        <div class="bento-col">
+          <div class="glass">
+            <div class="card-label">💵 <span data-i18n="usd">الدولار</span></div>
+            <div class="med-price" id="homeUsd">49.20</div>
+            <span class="trend-up">+0.05</span>
+          </div>
+          <div class="glass">
+            <div class="card-label">🌙 <span data-i18n="astronomyShort">الفلك</span></div>
+            <div style="font-size:14px;font-weight:700;" data-i18n="moonPhaseShort">هلال متناقص</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px;" data-i18n="moonIllumShort">الإضاءة 24%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass mt-14">
+        <div class="list-row" style="margin-bottom:8px;">
+          <div style="font-weight:700;color:var(--gold);font-size:15px;">✨ <span data-i18n="tipTitle">نصيحة وقصة اليوم</span></div>
+          <button class="icon-btn" style="width:32px;height:32px;" onclick="shareTip()">↗</button>
+        </div>
+        <p class="muted" id="homeTip" style="margin:0 0 14px;"></p>
+        <button class="gold-btn" onclick="openStoryModal()">
+          <span data-i18n="readStory">اقرأ القصة</span> ←
+        </button>
+      </div>
+
+      <div class="footer-links">
+        <a href="/privacy.html" data-i18n="privacyLink">سياسة الخصوصية</a> •
+        <a href="/admin.html" data-i18n="adminLink">لوحة التحكم</a>
+      </div>
+    </main>
+
+    <!-- TAB 2: MARKETS -->
+    <main id="tab-markets" class="section">
+      <div class="glass sub-tabs">
+        <button class="sub-tab active" onclick="switchMarketTab('gold', this)" data-i18n="mGold">الذهب</button>
+        <button class="sub-tab" onclick="switchMarketTab('fx', this)" data-i18n="mFx">العملات</button>
+        <button class="sub-tab" onclick="switchMarketTab('silver', this)" data-i18n="mSilver">الفضة</button>
+        <button class="sub-tab" onclick="switchMarketTab('calc', this)" data-i18n="mCalc">الحاسبة</button>
+      </div>
+
+      <div id="m-gold">
+        <div class="glass">
+          <div class="list-row" style="margin:0;">
+            <div>
+              <div class="card-label" data-i18n="gold21">الذهب عيار 21</div>
+              <div class="big-price" id="mGold21">3,750</div>
+            </div>
+            <div style="text-align:end;">
+              <div style="font-size:11px;color:var(--gold);" data-i18n="updatedNow">تحديث منذ دقيقة</div>
+              <span class="trend-up">+0.4%</span>
+            </div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="glass">
+            <div class="card-label" data-i18n="gold24">عيار 24</div>
+            <div class="med-price" id="mGold24">4,285</div>
+          </div>
+          <div class="glass">
+            <div class="card-label" data-i18n="gold18">عيار 18</div>
+            <div class="med-price" id="mGold18">3,214</div>
+          </div>
+          <div class="glass">
+            <div class="card-label" data-i18n="goldPound">جنيه ذهب</div>
+            <div class="med-price" id="mGoldPound">30,000</div>
+          </div>
+          <div class="glass">
+            <div class="card-label" data-i18n="goldOunce">أونصة عالمية</div>
+            <div class="med-price">$2,645</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="m-fx" style="display:none;">
+        <div class="glass list-row">
+          <span data-i18n="usdFull">الدولار الأمريكي (USD)</span>
+          <strong style="color:var(--gold);" id="mUsd">49.20</strong>
+        </div>
+        <div class="glass list-row">
+          <span data-i18n="eurFull">اليورو الأوروبي (EUR)</span>
+          <strong style="color:var(--gold);" id="mEur">52.10</strong>
+        </div>
+        <div class="glass list-row">
+          <span data-i18n="sarFull">الريال السعودي (SAR)</span>
+          <strong style="color:var(--gold);" id="mSar">13.10</strong>
+        </div>
+      </div>
+
+      <div id="m-silver" style="display:none;">
+        <div class="glass list-row">
+          <div>
+            <div style="font-weight:700;" data-i18n="silver999">الفضة عيار 999</div>
+            <div class="muted" style="font-size:12px;" data-i18n="perGram">سعر الجرام</div>
+          </div>
+          <strong style="font-size:22px;color:var(--gold);" id="mSilver">52</strong>
+        </div>
+      </div>
+
+      <div id="m-calc" style="display:none;">
+        <div class="glass">
+          <div style="font-weight:700;margin-bottom:12px;color:var(--gold);" data-i18n="calcTitle">حاسبة الذهب والمصنعية</div>
+          <div class="grid-2" style="margin-top:0;">
+            <div>
+              <label class="card-label" data-i18n="weightLbl">الوزن (جرام)</label>
+              <input id="calcWeight" type="number" value="10" class="input-field">
+            </div>
+            <div>
+              <label class="card-label" data-i18n="karatLbl">العيار</label>
+              <select id="calcKarat" class="input-field">
+                <option value="24">24K</option>
+                <option value="21" selected>21K</option>
+                <option value="18">18K</option>
+              </select>
+            </div>
+          </div>
+          <div class="mt-14">
+            <label class="card-label" data-i18n="makingLbl">المصنعية للجرام</label>
+            <input id="calcMaking" type="number" value="150" class="input-field">
+          </div>
+          <button class="gold-btn mt-14" style="width:100%;justify-content:center;" onclick="calculateGold()" data-i18n="calcBtn">احسب السعر الإجمالي</button>
+          <div id="calcResult" style="display:none;margin-top:14px;padding:12px;border-radius:14px;background:var(--gold-soft);border:1px solid var(--gold);text-align:center;font-weight:700;font-size:18px;color:var(--gold);"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- TAB 3: INSPIRATION -->
+    <main id="tab-inspire" class="section">
+      <div class="glass">
+        <div class="list-row" style="margin-bottom:10px;">
+          <span style="color:var(--gold);font-weight:700;font-size:13px;">🏆 <span data-i18n="storyTag">قصة نجاح اليوم</span></span>
+          <span class="pill-badge" data-i18n="readTime">قراءة في دقيقتين</span>
+        </div>
+        <div style="font-size:19px;font-weight:700;margin-bottom:8px;" id="storyTitle"></div>
+        <p class="muted" id="storySummary" style="margin:0 0 14px;"></p>
+        <button class="gold-btn" onclick="openStoryModal()" data-i18n="readStory">اقرأ القصة</button>
+      </div>
+
+      <div class="grid-2 mt-14">
+        <div class="glass">
+          <div style="color:var(--gold);font-weight:700;font-size:12px;margin-bottom:8px;">📅 <span data-i18n="onThisDay">حدث في مثل هذا اليوم</span></div>
+          <p class="muted" id="onThisDayText" style="margin:0;font-size:12px;"></p>
+        </div>
+        <div class="glass">
+          <div style="color:var(--gold);font-weight:700;font-size:12px;margin-bottom:8px;">💡 <span data-i18n="riddleTitle">فزورة اليوم</span></div>
+          <div id="riddleQ" style="font-size:12px;margin-bottom:8px;"></div>
+          <div class="chip-wrap" id="riddleOpts"></div>
+        </div>
+      </div>
+
+      <div class="glass mt-14">
+        <div style="color:var(--gold);font-weight:700;font-size:13px;margin-bottom:6px;">📊 <span data-i18n="pollTitle">استطلاع اليوم</span></div>
+        <div id="pollQuestion" style="font-size:14px;font-weight:600;margin-bottom:6px;"></div>
+        <button class="poll-opt" id="pollYes" onclick="votePoll('yes')"><span data-i18n="yes">نعم</span><span id="pollYesPct"></span></button>
+        <button class="poll-opt" id="pollNo" onclick="votePoll('no')"><span data-i18n="no">لا</span><span id="pollNoPct"></span></button>
+      </div>
+    </main>
+
+    <!-- TAB 4: ASTRONOMY & MAPS -->
+    <main id="tab-astro" class="section">
+      <div class="glass">
+        <div class="hero-row">
+          <div style="font-size:44px;">🌘</div>
+          <div style="flex:1;">
+            <div style="font-size:12px;color:var(--gold);" data-i18n="moonTitle">طور القمر اليوم</div>
+            <div style="font-size:16px;font-weight:700;margin:4px 0;" data-i18n="moonFull">هلال متناقص • الإضاءة 24%</div>
+            <div class="muted" style="font-size:12px;" data-i18n="moonFact">يقترب القمر من نهاية الدورة القمرية وبداية شهر هجري جديد.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass mt-14">
+        <div style="color:var(--gold);font-weight:700;font-size:14px;margin-bottom:10px;">✨ <span data-i18n="horoscopesTitle">الأبراج اليومية</span></div>
+        <div class="zodiac-scroll" id="zodiacList"></div>
+        <p class="muted" id="zodiacTip" style="margin:12px 0 0;"></p>
+      </div>
+
+      <div class="glass mt-14">
+        <div style="font-weight:700;font-size:14px;margin-bottom:6px;">📍 <span data-i18n="nearbyTitle">حولك الآن • خرائط جوجل</span></div>
+        <div class="muted" style="font-size:12px;" data-i18n="nearbyDesc">اضغط على أي خدمة لفتح أقرب مكان لك مباشرة عبر خرائط جوجل:</div>
+        <div class="chip-wrap" id="mapChips"></div>
+      </div>
+    </main>
+
+    <!-- Floating Bottom Dock -->
+    <nav class="dock">
+      <button class="dock-btn active" onclick="switchTab('home', this)">
+        <span class="dock-icon">☀️</span>
+        <span data-i18n="navHome">اليوم</span>
+      </button>
+      <button class="dock-btn" onclick="switchTab('markets', this)">
+        <span class="dock-icon">📈</span>
+        <span data-i18n="navMarkets">الأسعار</span>
+      </button>
+      <button class="dock-btn" onclick="switchTab('inspire', this)">
+        <span class="dock-icon">✨</span>
+        <span data-i18n="navInspire">إلهام</span>
+      </button>
+      <button class="dock-btn" onclick="switchTab('astro', this)">
+        <span class="dock-icon">🌙</span>
+        <span data-i18n="navAstro">الفلك</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Story Modal -->
+  <div class="modal-backdrop" id="storyModal" onclick="if(event.target===this) closeStoryModal()">
+    <div class="modal-sheet">
+      <div class="list-row">
+        <h3 style="margin:0;color:var(--gold);" id="modalStoryTitle"></h3>
+        <button class="icon-btn" onclick="closeStoryModal()">✕</button>
+      </div>
+      <p class="muted" id="modalStoryBody" style="white-space:pre-line;font-size:14px;"></p>
+      <button class="gold-btn mt-14" style="width:100%;justify-content:center;" onclick="shareTip()" data-i18n="shareBtn">مشاركة</button>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      lang: localStorage.getItem('elyoum_lang') || 'ar',
+      selectedSign: 0,
+      riddlePicked: null,
+      pollVoted: null,
+      prices: JSON.parse(localStorage.getItem('elyoum_prices') || 'null') || {
+        gold24: 4285, gold21: 3750, gold18: 3214, goldPound: 30000, silver999: 52,
+        usd: 49.20, eur: 52.10, sar: 13.10
+      }
+    };
+
+    const i18n = {
+      ar: {
+        brandName: 'اليوم مباشر', liveCairo: 'القاهرة • تحديث فوري', weatherSunny: 'مشمس',
+        gold21: 'الذهب عيار 21', gold24: 'عيار 24', gold18: 'عيار 18', goldPound: 'جنيه ذهب', goldOunce: 'أونصة عالمية',
+        usd: 'الدولار', usdFull: 'الدولار الأمريكي (USD)', eurFull: 'اليورو الأوروبي (EUR)', sarFull: 'الريال السعودي (SAR)',
+        silver999: 'الفضة عيار 999', perGram: 'سعر الجرام',
+        astronomyShort: 'الفلك', moonPhaseShort: 'هلال متناقص', moonIllumShort: 'الإضاءة 24%',
+        tipTitle: 'نصيحة وقصة اليوم', readStory: 'اقرأ القصة', privacyLink: 'سياسة الخصوصية', adminLink: 'لوحة التحكم',
+        mGold: 'الذهب', mFx: 'العملات', mSilver: 'الفضة', mCalc: 'الحاسبة', updatedNow: 'تحديث منذ دقيقة',
+        calcTitle: 'حاسبة الذهب والمصنعية', weightLbl: 'الوزن (جرام)', karatLbl: 'العيار', makingLbl: 'المصنعية للجرام', calcBtn: 'احسب السعر الإجمالي',
+        storyTag: 'قصة نجاح اليوم', readTime: 'قراءة في دقيقتين', onThisDay: 'حدث في مثل هذا اليوم', riddleTitle: 'فزورة اليوم',
+        pollTitle: 'استطلاع اليوم', yes: 'نعم', no: 'لا',
+        moonTitle: 'طور القمر اليوم', moonFull: 'هلال متناقص • الإضاءة 24%', moonFact: 'يقترب القمر من نهاية الدورة القمرية وبداية شهر هجري جديد.',
+        horoscopesTitle: 'الأبراج اليومية', nearbyTitle: 'حولك الآن • خرائط جوجل', nearbyDesc: 'اضغط على أي خدمة لفتح أقرب مكان لك مباشرة عبر خرائط جوجل:',
+        navHome: 'اليوم', navMarkets: 'الأسعار', navInspire: 'إلهام', navAstro: 'الفلك', shareBtn: 'مشاركة',
+        currencyUnit: 'ج.م',
+        tipText: '«ابدأ يومك بشغف، فكل عقبة تجاوزتها بالأمس هي حجر أساس لقصة نجاحك اليوم.»',
+        storyTitle: 'من فكرة بسيطة إلى شركة رائدة',
+        storySummary: 'رحلة ملهمة لمهندس عربي حوّل ورشة متواضعة إلى مؤسسة تخدم الآلاف يومياً.',
+        storyBody: 'بدأت القصة بورشة صغيرة لا تتجاوز مساحتها عشرين متراً، وإيمان حقيقي بأن الجودة والاستمرارية هما مفتاح الثقة.\n\nخلال خمس سنوات من التطوير المستمر والاستماع لاحتياجات السوق، تحولت الفكرة المتواضعة إلى مؤسسة تخدم آلاف العملاء يومياً.\n\nالدرس المستفاد: لا تنتظر الظروف المثالية، ابدأ بما تملك وطور خطوة بخطوة.',
+        onThisDayText: 'افتتاح أول مجمع علمي عربي وبداية نهضة ثقافية وعلمية في المنطقة.',
+        riddleQ: 'ما هو الشيء الذي يتكلم جميع اللغات؟',
+        riddleOpts: ['الصدى', 'الكتاب'],
+        riddleCorrect: 'الصدى',
+        pollQ: 'هل تتوقع ارتفاع أسعار الذهب هذا الأسبوع؟',
+        zodiacs: [
+          { name: 'الحمل', tip: 'يوم مثالي للمبادرة والتركيز على خطوة عملية جديدة.' },
+          { name: 'الثور', tip: 'الهدوء المالي والترتيب يمنحانك راحة كبيرة اليوم.' },
+          { name: 'الجوزاء', tip: 'تواصل مثمر يفتح لك باباً لفكرة أو شراكة مميزة.' },
+          { name: 'السرطان', tip: 'اهتم بتوازنك الشخصي وخصص وقتاً للراحة.' },
+          { name: 'الأسد', tip: 'حضورك القيادي لافت اليوم، استثمره بحكمة.' },
+          { name: 'العذراء', tip: 'التفاصيل الصغيرة تصنع فرقاً كبيراً في عملك اليوم.' }
+        ],
+        maps: [
+          { label: '💊 صيدلية', q: 'صيدلية قريبة' },
+          { label: '🏧 ATM', q: 'ماكينة ATM قريبة' },
+          { label: '⛽ بنزينة', q: 'محطة بنزين قريبة' },
+          { label: '🕌 مسجد', q: 'مسجد قريب' },
+          { label: '🏥 مستشفى', q: 'مستشفى قريب' }
+        ]
+      },
+      en: {
+        brandName: 'Elyoum Live', liveCairo: 'Cairo • Live Update', weatherSunny: 'Sunny',
+        gold21: '21K Gold', gold24: '24K Gold', gold18: '18K Gold', goldPound: 'Gold Pound', goldOunce: 'Global Ounce',
+        usd: 'US Dollar', usdFull: 'US Dollar (USD)', eurFull: 'Euro (EUR)', sarFull: 'Saudi Riyal (SAR)',
+        silver999: '999 Fine Silver', perGram: 'Price per gram',
+        astronomyShort: 'Astronomy', moonPhaseShort: 'Waning Crescent', moonIllumShort: '24% Illumination',
+        tipTitle: 'Daily Tip & Story', readStory: 'Read Story', privacyLink: 'Privacy Policy', adminLink: 'Admin Panel',
+        mGold: 'Gold', mFx: 'FX Rates', mSilver: 'Silver', mCalc: 'Calculator', updatedNow: 'Updated 1m ago',
+        calcTitle: 'Gold & Making Calculator', weightLbl: 'Weight (grams)', karatLbl: 'Karat', makingLbl: 'Making Fee / gram', calcBtn: 'Calculate Total',
+        storyTag: 'Success Story of the Day', readTime: '2 min read', onThisDay: 'On This Day', riddleTitle: 'Daily Riddle',
+        pollTitle: 'Daily Poll', yes: 'Yes', no: 'No',
+        moonTitle: "Today's Moon Phase", moonFull: 'Waning Crescent • 24% Lit', moonFact: 'The Moon is nearing the end of its lunar cycle ahead of a new Hijri month.',
+        horoscopesTitle: 'Daily Horoscopes', nearbyTitle: 'Nearby • Google Maps', nearbyDesc: 'Tap any service to open the nearest location directly in Google Maps:',
+        navHome: 'Today', navMarkets: 'Markets', navInspire: 'Inspire', navAstro: 'Astro', shareBtn: 'Share',
+        currencyUnit: 'EGP',
+        tipText: '"Start your day with passion; every obstacle you overcame yesterday is a stepping stone to today’s success."',
+        storyTitle: 'From a Small Idea to a Leading Company',
+        storySummary: 'An inspiring journey of an Arab engineer who turned a modest workshop into an enterprise serving thousands.',
+        storyBody: 'The journey began in a tiny 20-square-meter workshop with a firm belief that quality and consistency build lasting trust.\n\nOver five years of continuous iteration and listening to customers, the humble idea grew into a thriving business serving thousands daily.\n\nKey takeaway: Do not wait for perfect conditions—start with what you have and improve step by step.',
+        onThisDayText: 'Founding of one of the earliest modern scientific academies in the Arab region, sparking a wave of research.',
+        riddleQ: 'What speaks every language in the world?',
+        riddleOpts: ['An Echo', 'A Book'],
+        riddleCorrect: 'An Echo',
+        pollQ: 'Do you expect gold prices to rise this week?',
+        zodiacs: [
+          { name: 'Aries', tip: 'A great day to take initiative and focus on a practical milestone.' },
+          { name: 'Taurus', tip: 'Calm financial planning brings strong peace of mind today.' },
+          { name: 'Gemini', tip: 'A productive conversation opens the door to a promising idea.' },
+          { name: 'Cancer', tip: 'Prioritize personal balance and set aside time to recharge.' },
+          { name: 'Leo', tip: 'Your leadership shines today—channel it with clarity.' },
+          { name: 'Virgo', tip: 'Small details will make a remarkable difference in your work.' }
+        ],
+        maps: [
+          { label: '💊 Pharmacy', q: 'pharmacy near me' },
+          { label: '🏧 ATM', q: 'ATM near me' },
+          { label: '⛽ Gas Station', q: 'gas station near me' },
+          { label: '🕌 Mosque', q: 'mosque near me' },
+          { label: '🏥 Hospital', q: 'hospital near me' }
+        ]
+      }
+    };
+
+    function render() {
+      const t = i18n[state.lang];
+      const isAr = state.lang === 'ar';
+      document.documentElement.lang = isAr ? 'ar' : 'en';
+      document.documentElement.dir = isAr ? 'rtl' : 'ltr';
+      document.getElementById('langBtn').textContent = isAr ? 'EN' : 'عربي';
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (t[key]) el.textContent = t[key];
+      });
+
+      // Live Dates
+      const now = new Date();
+      document.getElementById('gregDate').textContent = new Intl.DateTimeFormat(isAr ? 'ar-EG' : 'en-US', {
+        weekday: 'long', day: 'numeric', month: 'long'
+      }).format(now);
+      try {
+        document.getElementById('hijriDate').textContent = new Intl.DateTimeFormat(isAr ? 'ar-SA-u-ca-islamic' : 'en-US-u-ca-islamic', {
+          day: 'numeric', month: 'long', year: 'numeric'
+        }).format(now);
+      } catch {
+        document.getElementById('hijriDate').textContent = isAr ? '٢٨ جمادى الآخرة ١٤٤٨ هـ' : '28 Jumada II 1448 AH';
+      }
+
+      // Prices
+      const u = t.currencyUnit;
+      const p = state.prices;
+      document.getElementById('homeGold21').textContent = `${Number(p.gold21).toLocaleString()} ${u}`;
+      document.getElementById('homeUsd').textContent = `${Number(p.usd).toFixed(2)} ${u}`;
+      document.getElementById('mGold21').textContent = `${Number(p.gold21).toLocaleString()} ${u}`;
+      document.getElementById('mGold24').textContent = `${Number(p.gold24).toLocaleString()} ${u}`;
+      document.getElementById('mGold18').textContent = `${Number(p.gold18).toLocaleString()} ${u}`;
+      document.getElementById('mGoldPound').textContent = `${Number(p.goldPound).toLocaleString()} ${u}`;
+      document.getElementById('mUsd').textContent = `${Number(p.usd).toFixed(2)} ${u}`;
+      document.getElementById('mEur').textContent = `${Number(p.eur).toFixed(2)} ${u}`;
+      document.getElementById('mSar').textContent = `${Number(p.sar).toFixed(2)} ${u}`;
+      document.getElementById('mSilver').textContent = `${Number(p.silver999)} ${u}`;
+
+      // Daily Content
+      document.getElementById('homeTip').textContent = t.tipText;
+      document.getElementById('storyTitle').textContent = t.storyTitle;
+      document.getElementById('storySummary').textContent = t.storySummary;
+      document.getElementById('modalStoryTitle').textContent = t.storyTitle;
+      document.getElementById('modalStoryBody').textContent = t.storyBody;
+      document.getElementById('onThisDayText').textContent = t.onThisDayText;
+      document.getElementById('riddleQ').textContent = t.riddleQ;
+      document.getElementById('pollQuestion').textContent = t.pollQ;
+
+      // Riddle options
+      const riddleWrap = document.getElementById('riddleOpts');
+      riddleWrap.innerHTML = '';
+      t.riddleOpts.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'chip';
+        if (state.riddlePicked === idx) {
+          btn.classList.add(opt === t.riddleCorrect ? 'correct' : 'wrong');
+        }
+        btn.textContent = opt;
+        btn.onclick = () => { state.riddlePicked = idx; render(); };
+        riddleWrap.appendChild(btn);
+      });
+
+      // Poll
+      document.getElementById('pollYes').classList.toggle('voted', state.pollVoted === 'yes');
+      document.getElementById('pollNo').classList.toggle('voted', state.pollVoted === 'no');
+      document.getElementById('pollYesPct').textContent = state.pollVoted ? '68%' : '';
+      document.getElementById('pollNoPct').textContent = state.pollVoted ? '32%' : '';
+
+      // Zodiacs
+      const zList = document.getElementById('zodiacList');
+      zList.innerHTML = '';
+      t.zodiacs.forEach((z, idx) => {
+        const b = document.createElement('button');
+        b.className = 'chip' + (state.selectedSign === idx ? ' active' : '');
+        b.textContent = z.name;
+        b.onclick = () => { state.selectedSign = idx; render(); };
+        zList.appendChild(b);
+      });
+      document.getElementById('zodiacTip').textContent = `${t.zodiacs[state.selectedSign].name}: ${t.zodiacs[state.selectedSign].tip}`;
+
+      // Maps
+      const mChips = document.getElementById('mapChips');
+      mChips.innerHTML = '';
+      t.maps.forEach(m => {
+        const b = document.createElement('button');
+        b.className = 'chip';
+        b.textContent = m.label;
+        b.onclick = () => window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(m.q)}`, '_blank');
+        mChips.appendChild(b);
+      });
+    }
+
+    function toggleLanguage() {
+      state.lang = state.lang === 'ar' ? 'en' : 'ar';
+      localStorage.setItem('elyoum_lang', state.lang);
+      render();
+    }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchMarketTab(id, btn) {
+      ['gold', 'fx', 'silver', 'calc'].forEach(k => {
+        document.getElementById('m-' + k).style.display = k === id ? 'block' : 'none';
+      });
+      document.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function calculateGold() {
+      const w = parseFloat(document.getElementById('calcWeight').value) || 0;
+      const k = document.getElementById('calcKarat').value;
+      const m = parseFloat(document.getElementById('calcMaking').value) || 0;
+      const p = state.prices;
+      const base = k === '24' ? p.gold24 : k === '21' ? p.gold21 : p.gold18;
+      const total = w * (Number(base) + m);
+      const res = document.getElementById('calcResult');
+      const u = i18n[state.lang].currencyUnit;
+      res.style.display = 'block';
+      res.textContent = (state.lang === 'ar' ? 'الإجمالي: ' : 'Total: ') + Math.round(total).toLocaleString() + ' ' + u;
+    }
+
+    function votePoll(choice) {
+      state.pollVoted = choice;
+      render();
+    }
+
+    function openStoryModal() { document.getElementById('storyModal').classList.add('open'); }
+    function closeStoryModal() { document.getElementById('storyModal').classList.remove('open'); }
+
+    function shareTip() {
+      const text = i18n[state.lang].tipText + ' — elyoum.live';
+      if (navigator.share) {
+        navigator.share({ title: 'Elyoum Live', text, url: 'https://elyoum.live' });
+      } else {
+        navigator.clipboard.writeText(text);
+        alert(state.lang === 'ar' ? 'تم نسخ النص للمشاركة!' : 'Copied to clipboard!');
+      }
+    }
+
+    function refreshToast() {
+      state.prices = JSON.parse(localStorage.getItem('elyoum_prices') || 'null') || state.prices;
+      render();
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+    }
+    render();
+  </script>
+</body>
+</html>
