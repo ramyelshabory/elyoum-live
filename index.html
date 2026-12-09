@@ -551,6 +551,7 @@
       <div class="header-actions">
         <button class="icon-btn" id="searchBtn" title="Search" onclick="openSearchModal()">🔍</button>
         <button class="icon-btn" id="notifyBtn" title="Notifications" onclick="toggleNotifications()">🔔</button>
+        <button class="icon-btn" id="darkModeBtn" title="Dark mode" onclick="toggleDarkMode(!state.darkMode)">🌙</button>
         <button class="icon-btn" id="settingsBtn" title="Settings" onclick="openSettingsModal()">⚙️</button>
         <button class="lang-btn" id="langBtn" onclick="toggleLanguage()">EN</button>
         <button class="icon-btn" title="Refresh" onclick="refreshToast()">↻</button>
@@ -1766,7 +1767,15 @@
       state.darkMode = !!on;
       localStorage.setItem('elyoum_dark', state.darkMode ? '1' : '0');
       applyTheme();
-      renderSettingsModal();
+      const darkModeBtn = document.getElementById('darkModeBtn');
+      if (darkModeBtn) {
+        const isAr = state.lang === 'ar';
+        darkModeBtn.textContent = state.darkMode ? '☀️' : '🌙';
+        darkModeBtn.title = state.darkMode
+          ? (isAr ? 'الوضع النهاري' : 'Light mode')
+          : (isAr ? 'الوضع الليلي' : 'Dark mode');
+      }
+      if (document.getElementById('settingsModal').classList.contains('open')) renderSettingsModal();
     }
 
     function applyVisibility() {
@@ -2185,6 +2194,13 @@
       document.documentElement.lang = isAr ? 'ar' : 'en';
       document.documentElement.dir = isAr ? 'rtl' : 'ltr';
       document.getElementById('langBtn').textContent = isAr ? 'EN' : 'عربي';
+      const darkModeBtn = document.getElementById('darkModeBtn');
+      if (darkModeBtn) {
+        darkModeBtn.textContent = state.darkMode ? '☀️' : '🌙';
+        darkModeBtn.title = state.darkMode
+          ? (isAr ? 'الوضع النهاري' : 'Light mode')
+          : (isAr ? 'الوضع الليلي' : 'Dark mode');
+      }
 
       document.getElementById('installTitle').textContent = t.installTitle;
       document.getElementById('installSub').textContent = state.isIosSafari ? t.installIosSub : t.installSub;
