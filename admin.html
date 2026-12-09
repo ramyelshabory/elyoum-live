@@ -263,10 +263,18 @@
       const btn = document.getElementById('loginBtn');
       btn.disabled = true;
       const { error } = await sb.auth.signInWithPassword({ email, password });
-      btn.disabled = false;
       if (error) {
+        btn.disabled = false;
         statusEl.classList.add('error');
         statusEl.textContent = error.message;
+        return;
+      }
+      const { data: isAdmin } = await sb.rpc('is_admin');
+      btn.disabled = false;
+      if (!isAdmin) {
+        await sb.auth.signOut();
+        statusEl.classList.add('error');
+        statusEl.textContent = lang === 'ar' ? 'الحساب ده مش حساب أدمن.' : 'This account is not an admin account.';
         return;
       }
       showAdmin();
@@ -338,11 +346,16 @@
     }
     applyLang();
 
-    // If already signed in (session persisted by supabase-js), skip the login gate.
+    // If already signed in (session persisted by supabase-js), skip the login gate —
+    // but only for the admin account; any other persisted session is signed out.
     (async () => {
       if (sb) {
         const { data } = await sb.auth.getSession();
-        if (data && data.session) { showAdmin(); return; }
+        if (data && data.session) {
+          const { data: isAdmin } = await sb.rpc('is_admin');
+          if (isAdmin) { showAdmin(); return; }
+          await sb.auth.signOut();
+        }
       }
       document.getElementById('configWarning').style.display = sb ? 'none' : 'block';
     })();

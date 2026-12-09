@@ -1096,10 +1096,53 @@
         <h3 style="margin:0;color:var(--gold);" data-i18n="settingsTitle">الإعدادات</h3>
         <button class="icon-btn" onclick="closeSettingsModal()">✕</button>
       </div>
-      <div class="settings-group-label" style="margin-top:4px;" data-i18n="paletteLabel">نظام الألوان</div>
+      <div class="settings-group-label" style="margin-top:4px;" data-i18n="accountLabel">الحساب</div>
+      <div id="accountGuestView">
+        <p class="muted" style="font-size:12px;margin:0 0 10px;line-height:1.7;" data-i18n="accountGuestDesc">سجّل دخولك اختياريًا (بالإيميل) عشان تحفظ مهامك وتذكيراتك وملاحظاتك وتوصلك من أي جهاز. التطبيق شغال تمام من غيره.</p>
+        <div style="display:flex;gap:8px;">
+          <button class="gold-btn" style="flex:1;justify-content:center;" onclick="openAuthModal('login')" data-i18n="accountLoginBtn">تسجيل الدخول</button>
+          <button class="icon-btn" style="flex:1;width:auto;" onclick="openAuthModal('signup')" data-i18n="accountSignupBtn">حساب جديد</button>
+        </div>
+      </div>
+      <div id="accountUserView" style="display:none;">
+        <div class="list-row">
+          <span style="font-size:13px;font-weight:600;" id="accountEmailDisplay"></span>
+          <button class="icon-btn" style="width:auto;padding:0 12px;" onclick="logoutUser()" data-i18n="accountLogoutBtn">خروج</button>
+        </div>
+      </div>
+
+      <div class="settings-group-label" data-i18n="paletteLabel">نظام الألوان</div>
       <div class="palette-row" id="paletteSwatches"></div>
       <div class="settings-group-label" style="margin-top:0;" data-i18n="sectionsLabel">ما يظهر في التطبيق</div>
       <div id="sectionToggles"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="authModal" onclick="if(event.target===this) closeAuthModal()">
+    <div class="modal-sheet">
+      <div class="list-row">
+        <h3 style="margin:0;color:var(--gold);" id="authModalTitle" data-i18n="accountLoginBtn">تسجيل الدخول</h3>
+        <button class="icon-btn" onclick="closeAuthModal()">✕</button>
+      </div>
+
+      <div id="authEmailWrap">
+        <label class="card-label mt-14" data-i18n="authEmailLbl">البريد الإلكتروني</label>
+        <input id="authEmailInput" type="email" class="input-field" placeholder="example@email.com" autocomplete="email">
+      </div>
+
+      <div id="authPasswordWrap">
+        <label class="card-label mt-14" data-i18n="authPasswordLbl">كلمة السر</label>
+        <input id="authPasswordInput" type="password" class="input-field" autocomplete="current-password">
+      </div>
+
+      <p class="muted" style="font-size:11px;margin:10px 0 0;" id="authStatusMsg"></p>
+
+      <button class="gold-btn mt-14" style="width:100%;justify-content:center;" id="authSubmitBtn" onclick="submitAuth()" data-i18n="accountLoginBtn">تسجيل الدخول</button>
+
+      <div style="display:flex;justify-content:space-between;margin-top:14px;font-size:12px;">
+        <a href="#" id="authToggleModeLink" style="color:var(--gold);text-decoration:underline;" onclick="event.preventDefault();toggleAuthMode()" data-i18n="authNoAccountLink">معندكش حساب؟ اعمل واحد</a>
+        <a href="#" id="authForgotLink" style="color:var(--muted);text-decoration:underline;" onclick="event.preventDefault();openAuthModal('forgot')" data-i18n="authForgotLink">نسيت كلمة السر؟</a>
+      </div>
     </div>
   </div>
 
@@ -1316,7 +1359,7 @@
     }
 
     // -- To-Do list (localStorage only) --
-    function saveTodos() { localStorage.setItem('elyoum_todos', JSON.stringify(state.todos)); }
+    function saveTodos() { localStorage.setItem('elyoum_todos', JSON.stringify(state.todos)); queueUserDataSync(); }
 
     function addTodo() {
       const t = i18n[state.lang];
@@ -1418,7 +1461,7 @@
       } catch {}
     }
 
-    function saveReminders() { localStorage.setItem('elyoum_reminders', JSON.stringify(state.reminders)); }
+    function saveReminders() { localStorage.setItem('elyoum_reminders', JSON.stringify(state.reminders)); queueUserDataSync(); }
 
     function openReminderForm() {
       document.getElementById('reminderFormCard').style.display = 'block';
@@ -1597,7 +1640,7 @@
     }
 
     // -- Notes (title + body + auto date), localStorage only --
-    function saveNotes() { localStorage.setItem('elyoum_notes', JSON.stringify(state.notes)); }
+    function saveNotes() { localStorage.setItem('elyoum_notes', JSON.stringify(state.notes)); queueUserDataSync(); }
 
     function addNote() {
       const t = i18n[state.lang];
@@ -1884,6 +1927,15 @@
         indicesSourceBtn: 'تابع كل مؤشرات البورصة العالمية مباشرة',
         btcLabel: 'بيتكوين (BTC)', cryptoSourceNote: 'البيانات محدّثة تلقائيًا كل ساعة من CoinGecko (مصدر مفتوح ومجاني)',
         settingsTitle: 'الإعدادات', paletteLabel: 'نظام الألوان', sectionsLabel: 'ما يظهر في التطبيق',
+        accountLabel: 'الحساب', accountGuestDesc: 'سجّل دخولك اختياريًا (بالإيميل) عشان تحفظ مهامك وتذكيراتك وملاحظاتك وتوصلك من أي جهاز. التطبيق شغال تمام من غيره.',
+        accountLoginBtn: 'تسجيل الدخول', accountSignupBtn: 'حساب جديد', accountLogoutBtn: 'خروج',
+        authEmailLbl: 'البريد الإلكتروني', authPasswordLbl: 'كلمة السر',
+        authNoAccountLink: 'معندكش حساب؟ اعمل واحد', authHaveAccountLink: 'عندك حساب؟ سجّل دخولك',
+        authForgotLink: 'نسيت كلمة السر؟', authSendResetBtn: 'ابعت رابط استعادة',
+        authNewPasswordLbl: 'كلمة السر الجديدة', authSetNewPasswordBtn: 'تحديث كلمة السر',
+        authEmailRequired: 'اكتب بريدك الإلكتروني الأول', authPasswordTooShort: 'كلمة السر لازم تكون 6 حروف/أرقام على الأقل',
+        authCheckEmailConfirm: 'بعتنالك إيميل تأكيد — افتحه عشان تفعّل حسابك', authResetSent: 'بعتنالك رابط استعادة كلمة السر على بريدك',
+        authPasswordUpdated: 'تم تحديث كلمة السر بنجاح ✓',
         calcTitle: 'حاسبة الذهب والمصنعية', weightLbl: 'الوزن (جرام)', karatLbl: 'العيار', makingLbl: 'المصنعية للجرام', calcBtn: 'احسب السعر الإجمالي',
         storyTag: 'اقتباس ملهم', readTime: 'يتجدد كل ٦ ساعات', storyArchiveLabel: 'اقتباسات سابقة',
         searchTitle: 'البحث في الموقع', searchPlaceholder: 'دور على سعر، مؤشر، خبر، خدمة...', noSearchResults: 'مفيش نتائج، جرّب كلمة تانية',
@@ -1978,6 +2030,15 @@
         indicesSourceBtn: 'Follow all world market indices live',
         btcLabel: 'Bitcoin (BTC)', cryptoSourceNote: 'Auto-updated hourly from CoinGecko (free, open source)',
         settingsTitle: 'Settings', paletteLabel: 'Color Theme', sectionsLabel: "What's shown in the app",
+        accountLabel: 'Account', accountGuestDesc: "Optionally sign in with email to save your tasks, reminders and notes and sync them across devices. The app works fully without it.",
+        accountLoginBtn: 'Log In', accountSignupBtn: 'Create Account', accountLogoutBtn: 'Log Out',
+        authEmailLbl: 'Email', authPasswordLbl: 'Password',
+        authNoAccountLink: "Don't have an account? Create one", authHaveAccountLink: 'Have an account? Log in',
+        authForgotLink: 'Forgot password?', authSendResetBtn: 'Send reset link',
+        authNewPasswordLbl: 'New password', authSetNewPasswordBtn: 'Update password',
+        authEmailRequired: 'Please enter your email first', authPasswordTooShort: 'Password must be at least 6 characters',
+        authCheckEmailConfirm: "We've sent a confirmation email — open it to activate your account", authResetSent: 'A password reset link has been sent to your email',
+        authPasswordUpdated: 'Password updated successfully ✓',
         calcTitle: 'Gold & Making Calculator', weightLbl: 'Weight (grams)', karatLbl: 'Karat', makingLbl: 'Making Fee / gram', calcBtn: 'Calculate Total',
         storyTag: 'Inspiring Quote', readTime: 'Refreshes every 6h', storyArchiveLabel: 'Earlier quotes',
         searchTitle: 'Search the site', searchPlaceholder: 'Search a price, index, news, service...', noSearchResults: 'No results, try another word',
@@ -2087,6 +2148,8 @@
       renderReminders();
       renderNotes();
       updateClock();
+      updateAccountUI();
+      if (document.getElementById('authModal').classList.contains('open')) renderAuthModalMode();
 
       // Live Dates
       const now = new Date();
@@ -2465,6 +2528,165 @@
     }
     function closeSettingsModal() {
       document.getElementById('settingsModal').classList.remove('open');
+    }
+
+    // --- Optional account: email login/sign-up + cross-device sync of
+    // tasks/reminders/notes (never the voice audio — that stays local). ---
+    let authMode = 'login'; // 'login' | 'signup' | 'forgot' | 'reset'
+    let currentUser = null;
+    let syncDebounceTimer = null;
+
+    function openAuthModal(mode) {
+      authMode = mode;
+      document.getElementById('authEmailInput').value = '';
+      document.getElementById('authPasswordInput').value = '';
+      document.getElementById('authStatusMsg').textContent = '';
+      renderAuthModalMode();
+      document.getElementById('authModal').classList.add('open');
+    }
+    function closeAuthModal() {
+      document.getElementById('authModal').classList.remove('open');
+    }
+    function toggleAuthMode() {
+      openAuthModal(authMode === 'login' ? 'signup' : 'login');
+    }
+
+    function renderAuthModalMode() {
+      const t = i18n[state.lang];
+      const title = document.getElementById('authModalTitle');
+      const submitBtn = document.getElementById('authSubmitBtn');
+      const pwWrap = document.getElementById('authPasswordWrap');
+      const toggleLink = document.getElementById('authToggleModeLink');
+      const forgotLink = document.getElementById('authForgotLink');
+
+      pwWrap.style.display = authMode === 'forgot' ? 'none' : 'block';
+      forgotLink.style.display = authMode === 'login' ? 'inline' : 'none';
+      toggleLink.style.display = authMode === 'reset' ? 'none' : 'inline';
+
+      if (authMode === 'login') {
+        title.textContent = t.accountLoginBtn; submitBtn.textContent = t.accountLoginBtn;
+        toggleLink.textContent = t.authNoAccountLink;
+      } else if (authMode === 'signup') {
+        title.textContent = t.accountSignupBtn; submitBtn.textContent = t.accountSignupBtn;
+        toggleLink.textContent = t.authHaveAccountLink;
+      } else if (authMode === 'forgot') {
+        title.textContent = t.authForgotLink; submitBtn.textContent = t.authSendResetBtn;
+        toggleLink.textContent = t.authNoAccountLink;
+      } else if (authMode === 'reset') {
+        title.textContent = t.authNewPasswordLbl; submitBtn.textContent = t.authSetNewPasswordBtn;
+      }
+      document.querySelector('#authModal label[data-i18n="authPasswordLbl"]').textContent =
+        authMode === 'reset' ? t.authNewPasswordLbl : t.authPasswordLbl;
+      document.getElementById('authEmailWrap').style.display = authMode === 'reset' ? 'none' : 'block';
+    }
+
+    async function submitAuth() {
+      const t = i18n[state.lang];
+      if (!sb) return;
+      const email = (document.getElementById('authEmailInput').value || '').trim();
+      const password = document.getElementById('authPasswordInput').value;
+      const statusEl = document.getElementById('authStatusMsg');
+      const btn = document.getElementById('authSubmitBtn');
+      statusEl.style.color = '';
+
+      if (authMode !== 'reset' && !email) { statusEl.textContent = t.authEmailRequired; return; }
+
+      btn.disabled = true;
+      try {
+        if (authMode === 'login') {
+          const { error } = await sb.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          closeAuthModal();
+        } else if (authMode === 'signup') {
+          if (!password || password.length < 6) throw new Error(t.authPasswordTooShort);
+          const { data, error } = await sb.auth.signUp({ email, password });
+          if (error) throw error;
+          if (data.session) { closeAuthModal(); }
+          else { statusEl.style.color = 'var(--green)'; statusEl.textContent = t.authCheckEmailConfirm; }
+        } else if (authMode === 'forgot') {
+          const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/index.html' });
+          if (error) throw error;
+          statusEl.style.color = 'var(--green)'; statusEl.textContent = t.authResetSent;
+        } else if (authMode === 'reset') {
+          if (!password || password.length < 6) throw new Error(t.authPasswordTooShort);
+          const { error } = await sb.auth.updateUser({ password });
+          if (error) throw error;
+          statusEl.style.color = 'var(--green)'; statusEl.textContent = t.authPasswordUpdated;
+          setTimeout(closeAuthModal, 1200);
+        }
+      } catch (e) {
+        statusEl.textContent = e.message || String(e);
+      }
+      btn.disabled = false;
+    }
+
+    async function logoutUser() {
+      if (!sb) return;
+      await sb.auth.signOut();
+    }
+
+    function updateAccountUI() {
+      const guestView = document.getElementById('accountGuestView');
+      const userView = document.getElementById('accountUserView');
+      if (!guestView || !userView) return;
+      if (currentUser) {
+        guestView.style.display = 'none';
+        userView.style.display = 'block';
+        document.getElementById('accountEmailDisplay').textContent = currentUser.email || '';
+      } else {
+        guestView.style.display = 'block';
+        userView.style.display = 'none';
+      }
+    }
+
+    // Pull the signed-in user's saved data once on login and merge it in —
+    // local data always wins on conflicting ids, server fills in the rest.
+    async function pullUserData() {
+      if (!sb || !currentUser) return;
+      try {
+        const { data } = await sb.from('user_sync_data').select('todos, reminders, notes').eq('user_id', currentUser.id).maybeSingle();
+        if (!data) return;
+        const mergeById = (local, remote) => {
+          const ids = new Set(local.map((x) => x.id));
+          return [...local, ...(remote || []).filter((x) => !ids.has(x.id))];
+        };
+        state.todos = mergeById(state.todos, data.todos);
+        state.reminders = mergeById(state.reminders, data.reminders);
+        state.notes = mergeById(state.notes, data.notes);
+        saveTodos(); saveReminders(); saveNotes();
+        renderTodos(); renderReminders(); renderNotes();
+      } catch {}
+    }
+
+    // Push local data to the server, debounced so rapid edits don't spam it.
+    function queueUserDataSync() {
+      if (!sb || !currentUser) return;
+      clearTimeout(syncDebounceTimer);
+      syncDebounceTimer = setTimeout(async () => {
+        try {
+          await sb.from('user_sync_data').upsert({
+            user_id: currentUser.id,
+            todos: state.todos,
+            reminders: state.reminders.map((r) => ({ ...r })), // audio never included — hasVoice flag only
+            notes: state.notes,
+            updated_at: new Date().toISOString()
+          });
+        } catch {}
+      }, 1500);
+    }
+
+    if (sb) {
+      sb.auth.onAuthStateChange((event, session) => {
+        currentUser = session ? session.user : null;
+        updateAccountUI();
+        if (event === 'SIGNED_IN') pullUserData();
+        if (event === 'PASSWORD_RECOVERY') openAuthModal('reset');
+      });
+      sb.auth.getSession().then(({ data }) => {
+        currentUser = data.session ? data.session.user : null;
+        updateAccountUI();
+        if (currentUser) pullUserData();
+      });
     }
 
     function toggleLanguage() {
