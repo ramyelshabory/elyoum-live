@@ -1005,9 +1005,25 @@
       </div>
 
       <div class="glass mt-14" id="secStoryLibrary">
-        <div style="color:var(--gold);font-weight:700;font-size:14px;margin-bottom:10px;">📚 <span data-i18n="storyLibraryTitle">قصص ملهمة</span></div>
-        <p class="muted" style="font-size:12px;margin:0 0 10px;" data-i18n="storyLibraryDesc">قصص نجاح عربية وعالمية كاملة، مجمّعة من عدة مصادر، اضغط على أي قصة عشان تقرأها كاملة.</p>
-        <div id="storyLibraryList"></div>
+        <div style="color:var(--gold);font-weight:700;font-size:14px;margin-bottom:4px;">📚 <span data-i18n="libraryTitle">مكتبة الإلهام</span></div>
+        <p class="muted" style="font-size:12px;margin:0 0 10px;" data-i18n="libraryDesc">محتوى أصلي بأسلوبنا، منظّم في ثلاثة أقسام — جرّب كل تبويب.</p>
+        <div class="sub-tabs" style="margin-bottom:10px;">
+          <button class="sub-tab active" data-libtab="experiences" onclick="switchLibraryTab('experiences', this)" data-i18n="libTabExperiences">تجارب ملهمة</button>
+          <button class="sub-tab" data-libtab="personalities" onclick="switchLibraryTab('personalities', this)" data-i18n="libTabPersonalities">شخصيات ملهمة</button>
+          <button class="sub-tab" data-libtab="stories" onclick="switchLibraryTab('stories', this)" data-i18n="libTabStories">قصص ملهمة</button>
+        </div>
+        <div id="lib-experiences">
+          <p class="muted" style="font-size:11.5px;margin:0 0 8px;" data-i18n="libExperiencesDesc">ملخصات أصلية بأسلوبنا عن تجارب شخصيات عالمية حققت نجاحات لافتة في مسيرتها المهنية، بإلهام من كتاب "تجارب ملهمة" لسليمان الهتلان ومصادر أخرى.</p>
+          <div id="experienceLibraryList"></div>
+        </div>
+        <div id="lib-personalities" style="display:none;">
+          <p class="muted" style="font-size:11.5px;margin:0 0 8px;" data-i18n="libPersonalitiesDesc">ملخصات أصلية بأسلوبنا عن شخصيات ملهمة عربية وعالمية عبر التاريخ، بإلهام من كتب مثل "ملهمون" و"شخصيات وكتب".</p>
+          <div id="personalityLibraryList"></div>
+        </div>
+        <div id="lib-stories" style="display:none;">
+          <p class="muted" style="font-size:11.5px;margin:0 0 8px;" data-i18n="storyLibraryDesc">قصص نجاح عربية وعالمية كاملة، مجمّعة من عدة مصادر، اضغط على أي قصة عشان تقرأها كاملة.</p>
+          <div id="storyLibraryList"></div>
+        </div>
       </div>
     </main>
 
@@ -2400,6 +2416,74 @@
         calcTitle: 'حاسبة الذهب والمصنعية', weightLbl: 'الوزن (جرام)', karatLbl: 'العيار', makingLbl: 'المصنعية للجرام', calcBtn: 'احسب السعر الإجمالي',
         storyTag: 'اقتباس ملهم', readTime: 'يتجدد كل ٦ ساعات', storyArchiveLabel: 'اقتباسات سابقة',
         storyLibraryTitle: 'قصص ملهمة', storyLibraryDesc: 'قصص نجاح عربية وعالمية كاملة، مجمّعة من عدة مصادر، اضغط على أي قصة عشان تقرأها كاملة.', storyLibraryReadMore: 'مصدر القصة',
+        libraryTitle: 'مكتبة الإلهام', libraryDesc: 'محتوى أصلي بأسلوبنا، منظّم في ثلاثة أقسام — جرّب كل تبويب.',
+        libTabExperiences: 'تجارب ملهمة', libTabPersonalities: 'شخصيات ملهمة', libTabStories: 'قصص ملهمة',
+        libExperiencesDesc: 'ملخصات أصلية بأسلوبنا عن تجارب شخصيات عالمية حققت نجاحات لافتة في مسيرتها المهنية، بإلهام من كتاب "تجارب ملهمة" لسليمان الهتلان ومصادر أخرى.',
+        libPersonalitiesDesc: 'ملخصات أصلية بأسلوبنا عن شخصيات ملهمة عربية وعالمية عبر التاريخ، بإلهام من كتب مثل "ملهمون" و"شخصيات وكتب".',
+        inspireExperiences: [
+          {
+            title: 'ستيف جوبز: الطرد من شركته ثم العودة لإنقاذها',
+            teaser: 'مؤسس شركة ترك إدارتها بعد خلاف مع مجلس الإدارة، ثم عاد بعد سنوات ليقودها لأعظم فتراتها.',
+            body: 'بدأ ستيف جوبز شركة أبل من مرآب منزل عائلته مع شريكه ستيف وزنياك، ونجحت الشركة سريعًا في تغيير صناعة الحاسوب الشخصي. لكن خلافًا إداريًا حادًا مع مجلس إدارة الشركة التي أسّسها بنفسه أدى إلى إقصائه منها في منتصف الثمانينيات. بدلًا من الاستسلام، أسّس جوبز شركة جديدة وطوّر خبرته في الرسوم المتحركة، قبل أن تعيده أبل إليها بعد سنوات لتنقذ الشركة من أزمة مالية خانقة. قاد جوبز بعدها واحدة من أكثر مراحل الابتكار إثارة في تاريخ التكنولوجيا، بإطلاق منتجات غيّرت طريقة استخدام الناس للهواتف والحاسبات والموسيقى حول العالم.'
+          },
+          {
+            title: 'ريتشارد برانسون: من صعوبات القراءة إلى إمبراطورية فيرجن',
+            teaser: 'تلميذ عانى من عسر القراءة وترك المدرسة مبكرًا، وبنى لاحقًا واحدة من أكبر مجموعات الشركات في العالم.',
+            body: 'عانى ريتشارد برانسون في طفولته من عسر القراءة (الديسلكسيا)، وكان أداؤه الدراسي ضعيفًا بسبب ذلك، فترك المدرسة في السادسة عشرة من عمره. بدأ مشروعه الأول وهو مجلة صغيرة للطلاب، ثم انتقل إلى بيع التسجيلات الموسيقية بالبريد، قبل أن يؤسس علامة "فيرجن" التي توسعت لاحقًا لتشمل شركات طيران واتصالات ووسائل إعلام واستكشاف فضائي. يصف برانسون نفسه دائمًا بأنه تعلّم من خلال التجربة والخطأ أكثر مما تعلّم من الكتب الدراسية، وجعل من قبوله للمخاطرة المحسوبة سمة أساسية في أسلوبه الريادي.'
+          },
+          {
+            title: 'أوبرا وينفري: من طفولة قاسية إلى أقوى امرأة في الإعلام',
+            teaser: 'نشأت في فقر وظروف أسرية صعبة للغاية، لتصبح لاحقًا من أكثر الشخصيات الإعلامية تأثيرًا في العالم.',
+            body: 'وُلدت أوبرا وينفري لعائلة فقيرة في الجنوب الأمريكي، وعاشت طفولة مليئة بالصعوبات والانتقال المتكرر بين أقارب مختلفين. رغم ذلك، برزت موهبتها في الحديث والتواصل مبكرًا، ودخلت عالم الإذاعة ثم التلفزيون المحلي، قبل أن تطلق برنامجها الحواري الخاص الذي تحوّل خلال سنوات إلى واحد من أنجح برامج الحوار في تاريخ التلفزيون الأمريكي. استثمرت وينفري نجاحها الإعلامي في بناء شركة إنتاج ومجلة ومنصات متعددة، وأصبحت من أوائل النساء السود اللاتي يصلن إلى مرتبة المليارديرات في الولايات المتحدة.'
+          },
+          {
+            title: 'هاورد شولتز: الطفولة في حي فقير وبناء إمبراطورية ستاربكس',
+            teaser: 'نشأ في أحياء الإسكان الشعبي، ثم حوّل سلسلة مقاهٍ صغيرة إلى واحدة من أشهر العلامات التجارية في العالم.',
+            body: 'نشأ هاورد شولتز في أحياء الإسكان الحكومي بمدينة بروكلين، وسط ظروف مادية صعبة دفعته لاتخاذ قراره المبكر بأن العمل الجاد هو طريقه الوحيد للخروج من الفقر. انضم شولتز إلى شركة صغيرة لبيع حبوب القهوة باسم ستاربكس في أوائل الثمانينيات، وأقنع لاحقًا الملّاك الأصليين ببيعها له بعدما رأى فيها فرصة لتقديم تجربة مقاهٍ على الطراز الإيطالي في السوق الأمريكي. واجه شولتز صعوبات تمويلية كبيرة في البداية ورُفض من عشرات المستثمرين، قبل أن ينجح في تحويل ستاربكس إلى سلسلة عالمية بآلاف الفروع حول العالم.'
+          },
+          {
+            title: 'إنديرا نويي: من الهجرة بحثًا عن فرصة إلى قيادة بيبسيكو',
+            teaser: 'مهاجرة هندية واجهت حواجز ثقافية ولغوية، لتصبح لاحقًا من أقوى النساء في عالم الأعمال.',
+            body: 'انتقلت إنديرا نويي من الهند إلى الولايات المتحدة لاستكمال دراستها العليا، وواجهت في بداياتها فروقًا ثقافية كبيرة واضطرت للعمل في وظائف متواضعة لتغطية نفقاتها. تدرّجت نويي في عدة شركات استشارية وصناعية قبل أن تنضم إلى شركة بيبسيكو، حيث لعبت دورًا محوريًا في إعادة صياغة استراتيجية الشركة نحو منتجات أكثر صحة واستدامة. وصلت نويي إلى منصب الرئيس التنفيذي للشركة وقادتها لأكثر من عقد من الزمن، لتصبح واحدة من أوائل النساء المهاجرات اللاتي يقدن شركة عملاقة مدرجة ضمن أكبر الشركات الأمريكية.'
+          },
+          {
+            title: 'إيلون ماسك: المخاطرة بكل شيء مرتين في أسبوع واحد',
+            teaser: 'ريادي استثمر كل أمواله الشخصية في شركتين ناشئتين كانتا على شفا الإفلاس في نفس الأسبوع تقريبًا.',
+            body: 'بعد أن باع شركته الأولى في مجال الإنترنت بمبلغ كبير، استثمر إيلون ماسك معظم ثروته الشخصية في تأسيس شركة سبيس إكس لصناعة الصواريخ، وشركة تسلا لصناعة السيارات الكهربائية، في وقت واحد تقريبًا. تعرّضت الشركتان لأزمات مالية حادة خلال سنوات قليلة، حتى وصل الأمر إلى أن نجاح أو فشل إطلاق صاروخ واحد كان سيحدد مصير الشركتين معًا. نجحت سبيس إكس أخيرًا في إطلاق ناجح أنقذ الشركة من الإفلاس، تبعه لاحقًا استقرار مالي لشركة تسلا، لتتحول الشركتان لاحقًا إلى اثنتين من أهم الشركات في قطاعيهما على مستوى العالم.'
+          }
+        ],
+        inspirePersonalities: [
+          {
+            title: 'ابن سينا: الطبيب والفيلسوف الذي حفظ القرآن في العاشرة',
+            teaser: 'عالم موسوعي ألّف مئات الكتب في الطب والفلسفة، وبقي مرجعًا طبيًا في أوروبا لقرون طويلة.',
+            body: 'أظهر ابن سينا منذ طفولته في بخارى قدرات استثنائية على الحفظ والفهم، حتى إنه أتم حفظ القرآن الكريم وهو في العاشرة من عمره. درس الطب والفلسفة والرياضيات والفلك في سن مبكرة جدًا، وأصبح طبيبًا معروفًا قبل بلوغه العشرين من عمره. ألّف ابن سينا موسوعته الطبية الشهيرة "القانون في الطب"، التي ظلت تُدرَّس كمرجع أساسي في الجامعات الأوروبية لعدة قرون بعد وفاته، إلى جانب إسهامات فلسفية عميقة أثّرت في الفكر الإسلامي والغربي على حد سواء.'
+          },
+          {
+            title: 'مريم ميرزاخاني: أول امرأة تفوز بأرفع جائزة في الرياضيات',
+            teaser: 'نشأت في بلد تعاني من ظروف صعبة، لتصبح أول امرأة في تاريخ الجائزة تفوز بها.',
+            body: 'نشأت مريم ميرزاخاني في إيران خلال فترة شهدت ظروفًا صعبة، وكانت تحلم في طفولتها بأن تصبح كاتبة قبل أن تكتشف شغفها الحقيقي بالرياضيات في المرحلة الثانوية. تفوقت ميرزاخاني في أولمبياد الرياضيات الدولية وهي طالبة مدرسية، ثم واصلت دراستها العليا في الولايات المتحدة حيث ركزت أبحاثها على الهندسة المعقدة للأسطح الرياضية. في عام 2014 أصبحت أول امرأة في التاريخ تفوز بميدالية فيلدز، التي تُعد أرفع جائزة عالمية في مجال الرياضيات، لتفتح الطريق أمام أجيال من النساء الطموحات في هذا المجال.'
+          },
+          {
+            title: 'نيلسون مانديلا: من السجن لسبعة وعشرين عامًا إلى توحيد بلاده',
+            teaser: 'قضى جزءًا كبيرًا من حياته خلف القضبان دفاعًا عن قناعاته، ثم خرج ليصبح رئيسًا موحّدًا لا منتقمًا.',
+            body: 'ناضل نيلسون مانديلا منذ شبابه ضد نظام الفصل العنصري في جنوب أفريقيا، وهو ما كلفه الاعتقال والمحاكمة والسجن لمدة سبعة وعشرين عامًا متواصلة. رفض مانديلا عروضًا بالإفراج المبكر مقابل التنازل عن مبادئه، وخرج من السجن عام 1990 دون أن يحمل رغبة في الانتقام، بل بدأ فورًا مفاوضات لإنهاء نظام التمييز العنصري سلميًا. أصبح مانديلا أول رئيس أسود منتخب لجنوب أفريقيا، وعمل على بناء مصالحة وطنية بين مختلف مكونات شعبه، ليصبح لاحقًا رمزًا عالميًا للتسامح والصمود في وجه الظلم.'
+          },
+          {
+            title: 'ملالا يوسفزاي: الصوت الذي لم تُسكته رصاصة',
+            teaser: 'تعرضت لمحاولة اغتيال بسبب دفاعها عن تعليم الفتيات، لتصبح أصغر حائزة على جائزة نوبل للسلام في التاريخ.',
+            body: 'بدأت ملالا يوسفزاي بالكتابة عن حقها في التعليم وهي طفلة في منطقة سوات بباكستان، في وقت كانت تمنع فيه جماعات متشددة الفتيات من الذهاب إلى المدرسة. تعرضت ملالا لمحاولة اغتيال وهي في الخامسة عشرة من عمرها بسبب نشاطها، ونجت بعد علاج طبي مكثف في المملكة المتحدة. بدلًا من أن تصمت، واصلت ملالا الدفاع عن حق الفتيات في التعليم على مستوى عالمي، وأسست مؤسسة خاصة لدعم تعليم الفتيات، لتصبح عام 2014 أصغر شخص في التاريخ يفوز بجائزة نوبل للسلام.'
+          },
+          {
+            title: 'ابن خلدون: مؤسس علم الاجتماع قبل أن يُعرف بهذا الاسم',
+            teaser: 'مفكر عاش حياة سياسية مضطربة، لكنه خرج منها بنظرية لفهم قيام الدول وسقوطها ما زالت تُدرَّس حتى اليوم.',
+            body: 'عاش عبد الرحمن بن خلدون حياة سياسية مليئة بالتقلبات بين عدة ممالك في شمال أفريقيا والأندلس، وتنقّل بين مناصب رفيعة وفترات عزلة واعتقال. في إحدى فترات انقطاعه عن العمل السياسي، تفرّغ لتدوين خلاصة خبرته وملاحظاته عن طبيعة المجتمعات والدول في مقدمته الشهيرة، التي تناول فيها أسباب قيام الحضارات وانهيارها عبر مفهوم "العصبية". تُعتبر أعمال ابن خلدون اليوم أساسًا مبكرًا لعلم الاجتماع والتاريخ، وما زال الباحثون الغربيون والعرب يدرسون أفكاره حول دورة حياة الدول والمجتمعات.'
+          },
+          {
+            title: 'طه حسين: عميد الأدب العربي الذي لم يمنعه فقدان البصر',
+            teaser: 'فقد بصره في طفولته بسبب خطأ طبي بسيط، ليصبح لاحقًا أحد أعمدة الفكر والأدب العربي الحديث.',
+            body: 'فقد طه حسين بصره في سن الثالثة بعد علاج خاطئ لعدوى بسيطة في عينيه، في قرية صغيرة بصعيد مصر. رغم هذا الفقدان المبكر، حفظ القرآن الكريم وهو طفل، والتحق بالأزهر ثم بالجامعة المصرية حيث حصل على أول دكتوراه تمنحها الجامعة، قبل أن يسافر لدراسة الدكتوراه الثانية في فرنسا. أصبح طه حسين لاحقًا وزيرًا للمعارف وأحد أهم النقاد والمفكرين في تاريخ الأدب العربي الحديث، ولُقّب بـ"عميد الأدب العربي" تقديرًا لأثره العميق في الفكر والتعليم في مصر والعالم العربي.'
+          }
+        ],
         inspireLibrary: [
           {
             title: 'تاجر: من مشكلة بسيطة إلى منصة تجارة إلكترونية بالملايين',
@@ -2583,6 +2667,74 @@
         calcTitle: 'Gold & Making Calculator', weightLbl: 'Weight (grams)', karatLbl: 'Karat', makingLbl: 'Making Fee / gram', calcBtn: 'Calculate Total',
         storyTag: 'Inspiring Quote', readTime: 'Refreshes every 6h', storyArchiveLabel: 'Earlier quotes',
         storyLibraryTitle: 'Inspiring Stories', storyLibraryDesc: 'Complete Arabic and global success stories, gathered from several sources. Tap any story to read it in full.', storyLibraryReadMore: 'Story source',
+        libraryTitle: 'Inspiration Library', libraryDesc: 'Original content in our own words, organized into three sections — try each tab.',
+        libTabExperiences: 'Inspiring Experiences', libTabPersonalities: 'Inspiring Personalities', libTabStories: 'Inspiring Stories',
+        libExperiencesDesc: 'Original summaries, in our own words, of global figures whose careers took a remarkable turn — inspired by the book "Inspiring Experiences" by Suleiman Al-Hatlan and other sources.',
+        libPersonalitiesDesc: 'Original summaries, in our own words, of inspiring Arab and global figures throughout history — inspired by books such as "Inspirers" and "Figures and Books".',
+        inspireExperiences: [
+          {
+            title: 'Steve Jobs: Fired from his own company, then back to save it',
+            teaser: 'A founder who was pushed out after a board clash, then returned years later to lead the company into its greatest era.',
+            body: 'Steve Jobs started Apple in his family garage with co-founder Steve Wozniak, and the company quickly reshaped the personal-computer industry. But a sharp clash with the board of the company he had founded led to his ouster in the mid-1980s. Rather than give up, Jobs started a new company and built up experience in animation, before Apple brought him back years later to rescue it from a severe financial crisis. He then led one of the most dramatic innovation stretches in tech history, launching products that changed how people use phones, computers, and music worldwide.'
+          },
+          {
+            title: 'Richard Branson: From reading difficulties to the Virgin empire',
+            teaser: 'A student who struggled with dyslexia and left school early, later building one of the world\'s largest business groups.',
+            body: 'Richard Branson struggled with dyslexia as a child and performed poorly in school because of it, leaving at sixteen. His first venture was a small student magazine, then mail-order record sales, before he founded the "Virgin" brand, which later expanded into airlines, telecoms, media, and space exploration. Branson has always described himself as someone who learned through trial and error more than through textbooks, making calculated risk-taking a core part of his entrepreneurial style.'
+          },
+          {
+            title: 'Oprah Winfrey: From a hard childhood to media\'s most powerful woman',
+            teaser: 'She grew up in poverty and a difficult family situation, later becoming one of the most influential media figures in the world.',
+            body: 'Oprah Winfrey was born to a poor family in the American South and had a childhood full of hardship, shuttled between different relatives. Still, her talent for conversation showed early, and she moved from radio into local television before launching her own talk show, which grew over the years into one of the most successful in American TV history. She reinvested her media success into a production company, a magazine, and multiple platforms, becoming one of the first Black women in the U.S. to reach billionaire status.'
+          },
+          {
+            title: 'Howard Schultz: From public housing to building the Starbucks empire',
+            teaser: 'He grew up in public housing projects, then turned a small coffee chain into one of the world\'s best-known brands.',
+            body: 'Howard Schultz grew up in public housing in Brooklyn, amid financial hardship that shaped his early conviction that hard work was his only way out of poverty. He joined a small coffee-bean company called Starbucks in the early 1980s, later convincing the original owners to sell it to him after seeing an opportunity to bring an Italian-style café experience to the American market. He faced major funding struggles at first and was turned down by dozens of investors, before succeeding in turning Starbucks into a global chain with thousands of locations.'
+          },
+          {
+            title: 'Indra Nooyi: From immigrating for a chance to leading PepsiCo',
+            teaser: 'An Indian immigrant who faced cultural and language barriers, later becoming one of the most powerful women in business.',
+            body: 'Indra Nooyi moved from India to the United States for graduate study, facing significant cultural differences early on and working modest jobs to cover her expenses. She rose through several consulting and industrial firms before joining PepsiCo, where she played a central role in reshaping the company\'s strategy toward healthier, more sustainable products. Nooyi became CEO and led the company for more than a decade, becoming one of the first immigrant women to lead a company among America\'s largest.'
+          },
+          {
+            title: 'Elon Musk: Risking everything twice in the same week',
+            teaser: 'An entrepreneur who put his entire personal fortune into two startups that were both on the edge of bankruptcy around the same time.',
+            body: 'After selling his first internet company for a large sum, Elon Musk invested most of his personal wealth into founding rocket company SpaceX and electric-car maker Tesla at nearly the same time. Both companies hit severe financial crises within a few years, to the point where a single rocket launch\'s success or failure would decide both companies\' fate. SpaceX finally achieved a successful launch that saved it from bankruptcy, followed later by financial stability at Tesla, and both companies went on to become major players in their respective industries worldwide.'
+          }
+        ],
+        inspirePersonalities: [
+          {
+            title: 'Ibn Sina (Avicenna): The physician-philosopher who memorized the Quran at ten',
+            teaser: 'A polymath who wrote hundreds of works on medicine and philosophy, remaining a medical reference in Europe for centuries.',
+            body: 'From childhood in Bukhara, Ibn Sina showed exceptional memory and comprehension, completing memorization of the Quran by age ten. He studied medicine, philosophy, mathematics, and astronomy at a very young age, becoming a recognized physician before turning twenty. He authored the famous medical encyclopedia "The Canon of Medicine," which remained a core reference in European universities for centuries after his death, alongside deep philosophical contributions that influenced both Islamic and Western thought.'
+          },
+          {
+            title: 'Maryam Mirzakhani: The first woman to win math\'s highest honor',
+            teaser: 'She grew up amid difficult circumstances, later becoming the first woman in the prize\'s history to win it.',
+            body: 'Maryam Mirzakhani grew up in Iran during a difficult period, dreaming as a child of becoming a writer before discovering her real passion for mathematics in high school. She excelled at the International Mathematical Olympiad as a student, then pursued graduate study in the U.S., focusing her research on the complex geometry of mathematical surfaces. In 2014 she became the first woman in history to win the Fields Medal, mathematics\' highest global honor, opening the path for generations of ambitious women in the field.'
+          },
+          {
+            title: 'Nelson Mandela: From 27 years in prison to uniting his country',
+            teaser: 'He spent a large part of his life behind bars for his convictions, then emerged to become a unifying, not vengeful, president.',
+            body: 'Nelson Mandela fought against South Africa\'s apartheid system from his youth, which led to his arrest, trial, and 27 consecutive years in prison. He rejected offers of early release in exchange for renouncing his principles, and when he was freed in 1990 he carried no desire for revenge, instead immediately starting negotiations to end racial discrimination peacefully. Mandela became South Africa\'s first elected Black president and worked to build national reconciliation among his country\'s different communities, becoming a global symbol of tolerance and resilience against injustice.'
+          },
+          {
+            title: 'Malala Yousafzai: The voice a bullet could not silence',
+            teaser: 'She survived an assassination attempt for defending girls\' right to education, becoming the youngest Nobel Peace Prize laureate in history.',
+            body: 'Malala Yousafzai began writing about her right to education as a child in Pakistan\'s Swat region, at a time when militant groups were barring girls from attending school. At fifteen she survived an assassination attempt over her activism, recovering after intensive medical treatment in the United Kingdom. Rather than stay silent, she continued advocating globally for girls\' education and founded a foundation to support it, becoming in 2014 the youngest person in history to win the Nobel Peace Prize.'
+          },
+          {
+            title: 'Ibn Khaldun: The founder of sociology before the term existed',
+            teaser: 'A thinker who lived a turbulent political life, yet emerged with a theory of how states rise and fall that is still taught today.',
+            body: 'Ibn Khaldun lived a politically turbulent life, moving between several kingdoms in North Africa and Andalusia, cycling through high office, exile, and imprisonment. During one period away from politics, he devoted himself to recording his insights on the nature of societies and states in his famous "Muqaddimah," examining why civilizations rise and collapse through the concept of group solidarity ("asabiyyah"). His work is considered an early foundation of sociology and historiography, and scholars East and West still study his ideas on the life cycle of states and societies today.'
+          },
+          {
+            title: 'Taha Hussein: The dean of Arabic literature undeterred by blindness',
+            teaser: 'He lost his sight in childhood to a medical mistake, later becoming a pillar of modern Arabic thought and literature.',
+            body: 'Taha Hussein lost his sight at age three after a mistreated eye infection, in a small village in Upper Egypt. Despite this early loss, he memorized the Quran as a child and studied at Al-Azhar and then the Egyptian University, where he earned its first doctorate, before traveling to France for a second doctoral degree. He later became Egypt\'s minister of education and one of the most important critics and thinkers in modern Arabic literary history, earning the title "Dean of Arabic Literature" for his profound impact on thought and education in Egypt and the Arab world.'
+          }
+        ],
         inspireLibrary: [
           {
             title: 'Taager: From a Simple Problem to a Multimillion-Dollar Platform',
@@ -2903,18 +3055,19 @@
       document.getElementById('zcTraits').textContent = zSign.traits || '';
       document.getElementById('zcTip').textContent = zSign.tip ? (isAr ? '✨ نصيحة اليوم: ' : "✨ Today's tip: ") + zSign.tip : '';
 
-      // Inspiring stories library — a curated set of complete, paraphrased success
-      // stories gathered from several Arabic/global sources, opened in their own modal.
-      const libWrap = document.getElementById('storyLibraryList');
-      if (libWrap) {
-        libWrap.innerHTML = '';
-        (t.inspireLibrary || []).forEach((s, i) => {
+      // Inspiration library — three curated, paraphrased lists (experiences,
+      // personalities, full stories), each opened in its own modal.
+      const renderLibraryList = (wrapId, listKey) => {
+        const wrap = document.getElementById(wrapId);
+        if (!wrap) return;
+        wrap.innerHTML = '';
+        (t[listKey] || []).forEach((s, i) => {
           const row = document.createElement('div');
           row.className = 'list-row stock-row-clickable';
           if (i > 0) row.style.borderTop = '1px solid var(--white-3)';
           row.style.alignItems = 'flex-start';
           row.style.padding = '10px 0';
-          row.onclick = () => openLibraryStoryModal(i);
+          row.onclick = () => openLibraryStoryModal(listKey, i);
           const left = document.createElement('div');
           left.style.flex = '1';
           const titleEl = document.createElement('div');
@@ -2931,9 +3084,12 @@
           arrow.textContent = isAr ? '‹' : '›';
           row.appendChild(left);
           row.appendChild(arrow);
-          libWrap.appendChild(row);
+          wrap.appendChild(row);
         });
-      }
+      };
+      renderLibraryList('experienceLibraryList', 'inspireExperiences');
+      renderLibraryList('personalityLibraryList', 'inspirePersonalities');
+      renderLibraryList('storyLibraryList', 'inspireLibrary');
 
       // Maps
       const mChips = document.getElementById('mapChips');
@@ -3442,6 +3598,14 @@
       if (id === 'favorites') renderFavorites();
     }
 
+    function switchLibraryTab(id, btn) {
+      ['experiences', 'personalities', 'stories'].forEach(k => {
+        document.getElementById('lib-' + k).style.display = k === id ? 'block' : 'none';
+      });
+      document.querySelectorAll('#secStoryLibrary .sub-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
     function switchRemindTab(id, btn) {
       ['todo', 'voice', 'notes'].forEach(k => {
         document.getElementById('rm-' + k).style.display = k === id ? 'block' : 'none';
@@ -3550,10 +3714,10 @@
     }
     function closeStockModal() { document.getElementById('stockModal').classList.remove('open'); }
 
-    // --- Inspiring story library modal ---
-    function openLibraryStoryModal(i) {
+    // --- Inspiring story library modal (shared by all three library tabs) ---
+    function openLibraryStoryModal(listKey, i) {
       const t = i18n[state.lang];
-      const s = (t.inspireLibrary || [])[i];
+      const s = (t[listKey] || [])[i];
       if (!s) return;
       document.getElementById('libraryStoryModalTitle').textContent = s.title;
       document.getElementById('libraryStoryModalSource').textContent = s.source || '';
@@ -3647,6 +3811,8 @@
       idx.push({ title: t.horoscopesTitle || (isAr ? 'الأبراج اليومية' : 'Daily horoscopes'), subtitle: isAr ? 'عالم الإلهام' : 'Inspiration', tab: 'inspire' });
       idx.push({ title: isAr ? 'طور القمر' : 'Moon phase', subtitle: isAr ? 'عالم الإلهام' : 'Inspiration', tab: 'inspire' });
       (t.inspireLibrary || []).forEach((s) => idx.push({ title: s.title, subtitle: isAr ? 'قصص ملهمة' : 'Inspiring Stories', tab: 'inspire' }));
+      (t.inspireExperiences || []).forEach((s) => idx.push({ title: s.title, subtitle: isAr ? 'تجارب ملهمة' : 'Inspiring Experiences', tab: 'inspire' }));
+      (t.inspirePersonalities || []).forEach((s) => idx.push({ title: s.title, subtitle: isAr ? 'شخصيات ملهمة' : 'Inspiring Personalities', tab: 'inspire' }));
       return idx;
     }
 
