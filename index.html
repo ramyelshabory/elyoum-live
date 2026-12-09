@@ -620,6 +620,7 @@
         <button class="sub-tab" data-subtab="silver" onclick="switchMarketTab('silver', this)" data-i18n="mSilver">الفضة</button>
         <button class="sub-tab" data-subtab="calc" onclick="switchMarketTab('calc', this)" data-i18n="mCalc">الحاسبة</button>
         <button class="sub-tab" data-subtab="indices" onclick="switchMarketTab('indices', this)" data-i18n="mIndices">المؤشرات</button>
+        <button class="sub-tab" data-subtab="crypto" onclick="switchMarketTab('crypto', this)" data-i18n="mCrypto">العملات الرقمية</button>
       </div>
 
       <div id="m-gold">
@@ -712,6 +713,20 @@
         <a class="gold-btn mt-14" style="width:100%;justify-content:center;text-decoration:none;" href="https://finance.yahoo.com/world-indices/" target="_blank" rel="noopener">
           <span data-i18n="indicesSourceBtn">تابع كل مؤشرات البورصة العالمية مباشرة</span> ↗
         </a>
+      </div>
+
+      <div id="m-crypto" style="display:none;">
+        <div class="glass list-row" style="margin:0;">
+          <div>
+            <div class="card-label" data-i18n="btcLabel">بيتكوين (BTC)</div>
+            <div class="big-price" id="mBtcEgp">—</div>
+          </div>
+          <div style="text-align:end;">
+            <div class="muted" style="font-size:12px;">USD</div>
+            <div style="font-weight:700;color:var(--gold);" id="mBtcUsd">—</div>
+          </div>
+        </div>
+        <div class="muted" style="font-size:11px;margin-top:10px;text-align:center;" data-i18n="cryptoSourceNote">البيانات محدّثة تلقائيًا كل ساعة من CoinGecko (مصدر مفتوح ومجاني)</div>
       </div>
     </main>
 
@@ -984,7 +999,7 @@
       trends: { gold21Pct: '+0.4%', usdAmt: '+0.05' },
       prices: JSON.parse(localStorage.getItem('elyoum_prices') || 'null') || {
         gold24: 4285, gold21: 3750, gold18: 3214, goldPound: 30000, silver999: 52,
-        usd: 49.20, eur: 52.10, sar: 13.10
+        usd: 49.20, eur: 52.10, sar: 13.10, btcUsd: 0, btcEgp: 0
       },
       indices: [
         { key: 'egx30', nameAr: 'مؤشر EGX30', nameEn: 'EGX 30 (Egypt)', value: 31500, changePercent: 0.3, url: 'https://finance.yahoo.com/quote/%5ECASE30' },
@@ -1162,7 +1177,9 @@
             silver999: pick('silver999', state.prices.silver999),
             usd: pick('usd', state.prices.usd),
             eur: pick('eur', state.prices.eur),
-            sar: pick('sar', state.prices.sar)
+            sar: pick('sar', state.prices.sar),
+            btcUsd: pick('btcUsd', state.prices.btcUsd),
+            btcEgp: pick('btcEgp', state.prices.btcEgp)
           };
           if (byKey.gold21 && Array.isArray(byKey.gold21.sparkline_points) && byKey.gold21.sparkline_points.length > 1) {
             state.sparkPoints = byKey.gold21.sparkline_points.map(Number);
@@ -1278,9 +1295,10 @@
         silver999: 'الفضة عيار 999', perGram: 'سعر الجرام',
         astronomyShort: 'الفلك', moonPhaseShort: 'هلال متناقص', moonIllumShort: 'الإضاءة 24%',
         tipTitle: 'نصيحة وقصة اليوم', readStory: 'اقرأ القصة', privacyLink: 'سياسة الخصوصية', adminLink: 'لوحة التحكم',
-        mGold: 'الذهب', mFx: 'العملات', mSilver: 'الفضة', mCalc: 'الحاسبة', mIndices: 'المؤشرات',
+        mGold: 'الذهب', mFx: 'العملات', mSilver: 'الفضة', mCalc: 'الحاسبة', mIndices: 'المؤشرات', mCrypto: 'العملات الرقمية',
         indicesSourceNote: 'البيانات محدّثة تلقائيًا كل ساعة من Yahoo Finance (مصدر مفتوح ومجاني)',
         indicesSourceBtn: 'تابع كل مؤشرات البورصة العالمية مباشرة',
+        btcLabel: 'بيتكوين (BTC)', cryptoSourceNote: 'البيانات محدّثة تلقائيًا كل ساعة من CoinGecko (مصدر مفتوح ومجاني)',
         settingsTitle: 'الإعدادات', paletteLabel: 'نظام الألوان', sectionsLabel: 'ما يظهر في التطبيق',
         calcTitle: 'حاسبة الذهب والمصنعية', weightLbl: 'الوزن (جرام)', karatLbl: 'العيار', makingLbl: 'المصنعية للجرام', calcBtn: 'احسب السعر الإجمالي',
         storyTag: 'اقتباس ملهم', readTime: 'يتجدد كل ٦ ساعات', storyArchiveLabel: 'اقتباسات سابقة',
@@ -1353,9 +1371,10 @@
         silver999: '999 Fine Silver', perGram: 'Price per gram',
         astronomyShort: 'Astronomy', moonPhaseShort: 'Waning Crescent', moonIllumShort: '24% Illumination',
         tipTitle: 'Daily Tip & Story', readStory: 'Read Story', privacyLink: 'Privacy Policy', adminLink: 'Admin Panel',
-        mGold: 'Gold', mFx: 'FX Rates', mSilver: 'Silver', mCalc: 'Calculator', mIndices: 'Indices',
+        mGold: 'Gold', mFx: 'FX Rates', mSilver: 'Silver', mCalc: 'Calculator', mIndices: 'Indices', mCrypto: 'Crypto',
         indicesSourceNote: 'Auto-updated hourly from Yahoo Finance (free, open source)',
         indicesSourceBtn: 'Follow all world market indices live',
+        btcLabel: 'Bitcoin (BTC)', cryptoSourceNote: 'Auto-updated hourly from CoinGecko (free, open source)',
         settingsTitle: 'Settings', paletteLabel: 'Color Theme', sectionsLabel: "What's shown in the app",
         calcTitle: 'Gold & Making Calculator', weightLbl: 'Weight (grams)', karatLbl: 'Karat', makingLbl: 'Making Fee / gram', calcBtn: 'Calculate Total',
         storyTag: 'Inspiring Quote', readTime: 'Refreshes every 6h', storyArchiveLabel: 'Earlier quotes',
@@ -1471,6 +1490,8 @@
       document.getElementById('mEur').textContent = `${fmtNum(p.eur, { minimumFractionDigits: 2 })} ${u}`;
       document.getElementById('mSar').textContent = `${fmtNum(p.sar, { minimumFractionDigits: 2 })} ${u}`;
       document.getElementById('mSilver').textContent = `${fmtNum(p.silver999)} ${u}`;
+      document.getElementById('mBtcEgp').textContent = p.btcEgp ? `${fmtNum(p.btcEgp)} ${u}` : '—';
+      document.getElementById('mBtcUsd').textContent = p.btcUsd ? `$${fmtNum(p.btcUsd)}` : '—';
 
       // Trends
       document.getElementById('homeGold21Trend').textContent = state.trends.gold21Pct;
@@ -1825,7 +1846,7 @@
     }
 
     function switchMarketTab(id, btn) {
-      ['gold', 'fx', 'silver', 'calc', 'indices'].forEach(k => {
+      ['gold', 'fx', 'silver', 'calc', 'indices', 'crypto'].forEach(k => {
         document.getElementById('m-' + k).style.display = k === id ? 'block' : 'none';
       });
       document.querySelectorAll('#tab-markets .sub-tab').forEach(b => b.classList.remove('active'));
