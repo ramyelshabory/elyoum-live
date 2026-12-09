@@ -365,6 +365,8 @@
     }
     .zodiac-scroll::-webkit-scrollbar { display: none; }
     .zodiac-chip-symbol { font-size: 14px; margin-inline-end: 4px; }
+    .zodiac-calc-row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+    .zodiac-calc-row .gold-btn { flex-shrink: 0; white-space: nowrap; }
     .zodiac-card {
       margin-top: 12px;
       padding: 14px;
@@ -872,6 +874,11 @@
 
       <div class="glass mt-14" id="secHoroscopes">
         <div style="color:var(--gold);font-weight:700;font-size:14px;margin-bottom:10px;">✨ <span data-i18n="horoscopesTitle">الأبراج اليومية</span></div>
+        <div class="zodiac-calc-row">
+          <input type="date" class="input-field" id="zodiacBirthInput" style="margin-top:0;flex:1;">
+          <button class="gold-btn" id="zodiacCalcBtn" onclick="calcZodiacFromBirthdate()" data-i18n="zodiacCalcBtn">احسب برجي</button>
+        </div>
+        <p class="muted" id="zodiacCalcResult" style="margin:8px 0 0;min-height:16px;"></p>
         <div class="zodiac-scroll" id="zodiacList"></div>
         <div class="zodiac-card" id="zodiacCard">
           <div class="zc-top">
@@ -1840,6 +1847,45 @@
       const s = Number(n).toLocaleString('en-US', opts);
       return state.lang === 'ar' ? arabicDigits(s) : s;
     }
+
+    // Maps a birth month/day to a zodiac index matching the order of the
+    // `zodiacs` array in i18n (0 = Aries ... 11 = Pisces).
+    function zodiacIndexFromDate(month, day) {
+      const md = month * 100 + day;
+      if (md >= 321 && md <= 419) return 0;  // Aries
+      if (md >= 420 && md <= 520) return 1;  // Taurus
+      if (md >= 521 && md <= 620) return 2;  // Gemini
+      if (md >= 621 && md <= 722) return 3;  // Cancer
+      if (md >= 723 && md <= 822) return 4;  // Leo
+      if (md >= 823 && md <= 922) return 5;  // Virgo
+      if (md >= 923 && md <= 1022) return 6; // Libra
+      if (md >= 1023 && md <= 1121) return 7; // Scorpio
+      if (md >= 1122 && md <= 1221) return 8; // Sagittarius
+      if (md >= 1222 || md <= 119) return 9;  // Capricorn (wraps year-end)
+      if (md >= 120 && md <= 218) return 10;  // Aquarius
+      return 11; // Pisces (219-320)
+    }
+
+    function calcZodiacFromBirthdate() {
+      const t = i18n[state.lang];
+      const val = document.getElementById('zodiacBirthInput').value;
+      const resultEl = document.getElementById('zodiacCalcResult');
+      if (!val) {
+        resultEl.textContent = t.zodiacCalcEmpty;
+        return;
+      }
+      const [, month, day] = val.split('-').map(Number);
+      const idx = zodiacIndexFromDate(month, day);
+      state.selectedSign = idx;
+      localStorage.setItem('elyoum_birth_sign', String(idx));
+      localStorage.setItem('elyoum_birthdate', val);
+      render();
+      const z = t.zodiacs[idx];
+      resultEl.textContent = state.lang === 'ar'
+        ? `برجك هو ${z.symbol} ${z.name} ✨`
+        : `Your sign is ${z.symbol} ${z.name} ✨`;
+      document.getElementById('zodiacCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
     function relativeUpdateText(date) {
       const t = i18n[state.lang];
       if (!date) return t.liveNow;
@@ -2042,7 +2088,7 @@
         onThisDay: 'حدث في مثل هذا اليوم', riddleTitle: 'فزورة اليوم',
         pollTitle: 'استطلاع اليوم', yes: 'نعم', no: 'لا',
         moonTitle: 'طور القمر اليوم', moonFull: 'هلال متناقص • الإضاءة 24%', moonFact: 'يقترب القمر من نهاية الدورة القمرية وبداية شهر هجري جديد.',
-        horoscopesTitle: 'الأبراج اليومية', nearbyTitle: 'حولك الآن • خرائط جوجل', nearbyDesc: 'اضغط على أي خدمة لفتح أقرب مكان لك مباشرة عبر خرائط جوجل:',
+        horoscopesTitle: 'الأبراج اليومية', zodiacCalcBtn: 'احسب برجي', zodiacCalcEmpty: 'اختر تاريخ ميلادك الأول عشان أحسبلك برجك.', nearbyTitle: 'حولك الآن • خرائط جوجل', nearbyDesc: 'اضغط على أي خدمة لفتح أقرب مكان لك مباشرة عبر خرائط جوجل:',
         navHome: 'اليوم', navMarkets: 'الأسعار', navInspire: 'إلهام', navAstro: 'الفلك', navPrayer: 'الصلاة', navMore: 'الأخبار', navLauncher: 'الرئيسية', navWeather: 'الطقس', shareBtn: 'مشاركة',
         launcherTitle: 'معلوماتك اليومية', launcherSubtitle: 'كل المعلومات المهمة في مكان واحد',
         launcherServicesSub: 'حكومية', launcherWeatherSub: 'حالة الجو', launcherPricesSub: 'دولار وذهب',
@@ -2151,7 +2197,7 @@
         onThisDay: 'On This Day', riddleTitle: 'Daily Riddle',
         pollTitle: 'Daily Poll', yes: 'Yes', no: 'No',
         moonTitle: "Today's Moon Phase", moonFull: 'Waning Crescent • 24% Lit', moonFact: 'The Moon is nearing the end of its lunar cycle ahead of a new Hijri month.',
-        horoscopesTitle: 'Daily Horoscopes', nearbyTitle: 'Nearby • Google Maps', nearbyDesc: 'Tap any service to open the nearest location directly in Google Maps:',
+        horoscopesTitle: 'Daily Horoscopes', zodiacCalcBtn: 'Find My Sign', zodiacCalcEmpty: 'Pick your birth date first so I can work out your sign.', nearbyTitle: 'Nearby • Google Maps', nearbyDesc: 'Tap any service to open the nearest location directly in Google Maps:',
         navHome: 'Today', navMarkets: 'Markets', navInspire: 'Inspire', navAstro: 'Astro', navPrayer: 'Prayer', navMore: 'News', navLauncher: 'Home', navWeather: 'Weather', shareBtn: 'Share',
         launcherTitle: 'Your Daily Info', launcherSubtitle: 'Everything important, in one place',
         launcherServicesSub: 'Government', launcherWeatherSub: 'Current conditions', launcherPricesSub: 'USD & gold',
@@ -3140,6 +3186,13 @@
       window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
     }
     applyTheme();
+    (function restoreZodiacCalc() {
+      const savedBirthdate = localStorage.getItem('elyoum_birthdate');
+      const inputEl = document.getElementById('zodiacBirthInput');
+      if (savedBirthdate && inputEl) inputEl.value = savedBirthdate;
+      const savedSign = localStorage.getItem('elyoum_birth_sign');
+      if (savedSign !== null && savedSign !== '') state.selectedSign = Number(savedSign);
+    })();
     render();
     fetchLiveData();
     fetchWeather();
