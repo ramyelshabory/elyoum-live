@@ -1006,10 +1006,11 @@
 
       <div class="glass mt-14" id="secStoryLibrary">
         <div style="color:var(--gold);font-weight:700;font-size:14px;margin-bottom:4px;">📚 <span data-i18n="libraryTitle">مكتبة الإلهام</span></div>
-        <p class="muted" style="font-size:12px;margin:0 0 10px;" data-i18n="libraryDesc">محتوى أصلي بأسلوبنا، منظّم في ثلاثة أقسام — جرّب كل تبويب.</p>
-        <div class="sub-tabs" style="margin-bottom:10px;">
+        <p class="muted" style="font-size:12px;margin:0 0 10px;" data-i18n="libraryDesc">محتوى أصلي بأسلوبنا، منظّم في أربعة أقسام — جرّب كل تبويب.</p>
+        <div class="sub-tabs" style="margin-bottom:10px;flex-wrap:wrap;">
           <button class="sub-tab active" data-libtab="experiences" onclick="switchLibraryTab('experiences', this)" data-i18n="libTabExperiences">تجارب ملهمة</button>
           <button class="sub-tab" data-libtab="personalities" onclick="switchLibraryTab('personalities', this)" data-i18n="libTabPersonalities">شخصيات ملهمة</button>
+          <button class="sub-tab" data-libtab="real" onclick="switchLibraryTab('real', this)" data-i18n="libTabReal">قصص واقعية</button>
           <button class="sub-tab" data-libtab="stories" onclick="switchLibraryTab('stories', this)" data-i18n="libTabStories">قصص ملهمة</button>
         </div>
         <div id="lib-experiences">
@@ -1019,6 +1020,10 @@
         <div id="lib-personalities" style="display:none;">
           <p class="muted" style="font-size:11.5px;margin:0 0 8px;" data-i18n="libPersonalitiesDesc">ملخصات أصلية بأسلوبنا عن شخصيات ملهمة عربية وعالمية عبر التاريخ، بإلهام من كتب مثل "ملهمون" و"شخصيات وكتب".</p>
           <div id="personalityLibraryList"></div>
+        </div>
+        <div id="lib-real" style="display:none;">
+          <p class="muted" style="font-size:11.5px;margin:0 0 8px;" data-i18n="libRealDesc">قصص واقعية وحكايات مواقف حياتية متداولة، معاد صياغتها بأسلوبنا، كل واحدة فيها عبرة أو درس إنساني.</p>
+          <div id="realStoryLibraryList"></div>
         </div>
         <div id="lib-stories" style="display:none;">
           <p class="muted" style="font-size:11.5px;margin:0 0 8px;" data-i18n="storyLibraryDesc">قصص نجاح عربية وعالمية كاملة، مجمّعة من عدة مصادر، اضغط على أي قصة عشان تقرأها كاملة.</p>
@@ -2417,9 +2422,48 @@
         storyTag: 'اقتباس ملهم', readTime: 'يتجدد كل ٦ ساعات', storyArchiveLabel: 'اقتباسات سابقة',
         storyLibraryTitle: 'قصص ملهمة', storyLibraryDesc: 'قصص نجاح عربية وعالمية كاملة، مجمّعة من عدة مصادر، اضغط على أي قصة عشان تقرأها كاملة.', storyLibraryReadMore: 'مصدر القصة',
         libraryTitle: 'مكتبة الإلهام', libraryDesc: 'محتوى أصلي بأسلوبنا، منظّم في ثلاثة أقسام — جرّب كل تبويب.',
-        libTabExperiences: 'تجارب ملهمة', libTabPersonalities: 'شخصيات ملهمة', libTabStories: 'قصص ملهمة',
+        libTabExperiences: 'تجارب ملهمة', libTabPersonalities: 'شخصيات ملهمة', libTabReal: 'قصص واقعية', libTabStories: 'قصص ملهمة',
         libExperiencesDesc: 'ملخصات أصلية بأسلوبنا عن تجارب شخصيات عالمية حققت نجاحات لافتة في مسيرتها المهنية، بإلهام من كتاب "تجارب ملهمة" لسليمان الهتلان ومصادر أخرى.',
         libPersonalitiesDesc: 'ملخصات أصلية بأسلوبنا عن شخصيات ملهمة عربية وعالمية عبر التاريخ، بإلهام من كتب مثل "ملهمون" و"شخصيات وكتب".',
+        libRealDesc: 'قصص واقعية وحكايات مواقف حياتية متداولة، معاد صياغتها بأسلوبنا، كل واحدة فيها عبرة أو درس إنساني.',
+        inspireRealStories: [
+          {
+            title: 'الابن البار: دين الأب اللي اتسدد براتب عمر كامل',
+            teaser: 'شاب استخدم مصاريف جوازه عشان يسدد دين والده، فكافأه القدر بطريقة ما كانش يتوقعها.',
+            body: 'كان في شاب بيعيش مع والده الكبير في السن، وكان الأب عليه دين كبير لحد تاجر في البلد. في يوم من الأيام راح التاجر لأب الشاب قدامه وطلب منه يسدد الدين في أقرب وقت. الشاب ماكانش عارف بالموضوع، فراح في اليوم اللي بعده للتاجر وسدد له جزء كبير من الدين من فلوس كان مدّخرها لجوازه، ووعده إنه هيكمل الباقي قريب. لما عرف الأب إن ابنه ضحّى بفلوس جوازه عشان يسدد دينه، بكى من التأثر. بعدها بفترة قصيرة، قابل الشاب صاحبه اللي رشحه لصاحب عمل محترم كان محتاج حد أمين يدير له شغله. لما عرف صاحب العمل بقصة الشاب مع أبوه، أعجب بيه جدًا وقرر يسدد باقي دين الأب بنفسه. القصة بتوضح إزاي بر الوالدين بيرجع بالخير على الإنسان في حياته الدنيا قبل الآخرة.',
+            source: 'مقتبس بتصرف من edarabia.com', url: 'https://www.edarabia.com/ar/3-%D9%85%D9%86-%D8%A3%D8%AC%D9%85%D9%84-%D9%82%D8%B5%D8%B5-%D9%82%D8%B5%D9%8A%D8%B1%D8%A9-%D9%88%D8%A7%D9%82%D8%B9%D9%8A%D8%A9/'
+          },
+          {
+            title: 'اختبار الصدق: الولد الصغير اللي رفض عرض شغل أحسن',
+            teaser: 'طفل صغير بيشتغل عند سيدة بأجر بسيط، يرفض عرض عمل أفضل من صاحب محل... والسبب هيعجبك.',
+            body: 'كان في ولد صغير شاطر بيشتغل عند سيدة عندها حديقة، بيعتني بيها وبيغسل عربيتها وبيحرس بوابتها مقابل أجر بسيط. في يوم، سمعه صاحب محل جنب بيت السيدة وهو بيتصل بيها من كابينة تليفون ويعرض عليها إنه هيعمل كل الشغل ده بنص الأجر اللي بتدفعه لولدها الحالي. السيدة رفضت العرض لأنها مبسوطة من شغل الولد اللي بيشتغل عندها. صاحب المحل اتعجب من مهارة الولد في الإقناع، فقرر يعرض عليه شغل عنده بأجر أحسن. الولد رفض العرض بأدب، وقال له: أنا هو نفس الولد اللي بيشتغل عند الست، وكنت بس بجرب أشوف هي راضية عن شغلي قد إيه. القصة بتوضح إن الصدق والأمانة في الشغل بيكسبوا احترام الناس، حتى لو محدش كان شايفك.',
+            source: 'مقتبس بتصرف من edarabia.com', url: 'https://www.edarabia.com/ar/3-%D9%85%D9%86-%D8%A3%D8%AC%D9%85%D9%84-%D9%82%D8%B5%D8%B5-%D9%82%D8%B5%D9%8A%D8%B1%D8%A9-%D9%88%D8%A7%D9%82%D8%B9%D9%8A%D8%A9/'
+          },
+          {
+            title: 'الفراشة والشرنقة: لما المساعدة الزيادة بتضر',
+            teaser: 'راجل بيشوف فراشة بتحاول تطلع من شرنقتها بصعوبة، فيقرر يساعدها... بس المساعدة كانت غلط.',
+            body: 'كان في راجل ماشي في حديقة، لاحظ فراشة بتحاول تخرج من شرنقتها، وفضلت ساعات طويلة بتحاول وهي بالكاد بتتحرك. الراجل حس بالشفقة عليها، فقرر يساعدها بإنه يقطع جزء من الشرنقة عشان تقدر تطلع بسهولة. فعلاً الفراشة طلعت بسرعة، بس كانت جسمها منتفخ وجناحها ضعيف، ومقدرتش تطير، وماتت بعد فترة قصيرة. اللي الراجل ماكانش يعرفه إن عملية الخروج الصعبة دي من الشرنقة هي اللي بتدفع السوائل من جسم الفراشة لجناحها وتقويه عشان تقدر تطير بعدين. القصة بتوضح إن بعض الصعوبات والتحديات في حياتنا ضرورية عشان نقوى ونجهز لمراحل جاية، وإن التدخل الزيادة ممكن يضر أكتر ما ينفع.',
+            source: 'مقتبس بتصرف من edarabia.com', url: 'https://www.edarabia.com/ar/3-%D9%85%D9%86-%D8%A3%D8%AC%D9%85%D9%84-%D9%82%D8%B5%D8%B5-%D9%82%D8%B5%D9%8A%D8%B1%D8%A9-%D9%88%D8%A7%D9%82%D8%B9%D9%8A%D8%A9/'
+          },
+          {
+            title: 'جرة العسل: لما كل واحد يفتكر إن غيره هيتصرف',
+            teaser: 'عمدة قرية يطلب من كل الأهالي يساعدوا سيدة مريضة... فتتحول المساعدة لدرس قاسي.',
+            body: 'كان في سيدة كبيرة في السن وعيانة في إحدى القرى، ونصحها الدكتور إنها تشرب عسل طبيعي كل يوم. عمدة القرية، عشان يوفر عليها تكلفة العسل، طلب من كل أهل القرية إن كل واحد يجيب شوية عسل ويحطه في جرة كبيرة قدام بيتها، وهو هيتولى بعدها إنه يوزعها عليها يوم بيوم. كل واحد من الأهالي فكر في نفسه: "أنا لو حطيت ميه بدل العسل محدش هيلاحظ، لأن الباقيين هيحطوا عسل حقيقي". وفعلاً كل واحد عمل كده، وفي الآخر لقوا الجرة مليانة ميه مفيش فيها نقطة عسل واحدة. القصة بتوضح إزاي الاعتماد على إن "حد تاني هيتصرف" ممكن يفشّل أي هدف جماعي، وإن المسؤولية لازم كل واحد ياخد نصيبه فيها.',
+            source: 'مقتبس بتصرف من edarabia.com', url: 'https://www.edarabia.com/ar/3-%D9%85%D9%86-%D8%A3%D8%AC%D9%85%D9%84-%D9%82%D8%B5%D8%B5-%D9%82%D8%B5%D9%8A%D8%B1%D8%A9-%D9%88%D8%A7%D9%82%D8%B9%D9%8A%D8%A9/'
+          },
+          {
+            title: 'الشاب في القطار: متحكمش على الناس من أول نظرة',
+            teaser: 'زوجين في القطار يتعجبوا من تصرفات شاب بيتفرج على المنظر برا الشباك، لحد ما يفهموا السبب.',
+            body: 'كان في زوجين قاعدين في عربية قطار، ولاحظوا راجل كبير في السن قاعد مع ابنه الشاب في المقعد المقابل. الشاب كان مبسوط جدًا وهو بيتفرج من الشباك على الشجر والسما والمناظر، وكان بيعلق بصوت عالي وفرحة غريبة على كل حاجة بيشوفها. الزوجين فكروا إن الشاب عنده مشكلة نفسية أو عقلية، ولمح الزوج للأب إنه يمكن يحتاج يشوف دكتور نفسي. الأب رد عليهم بهدوء وقال: "الحقيقة إحنا جايين دلوقتي من المستشفى، ابني كان مكفوف من يوم ما اتولد، وده أول يوم في حياته يقدر يشوف فيه الدنيا بعد عملية ناجحة... أنتم اللي محتاجين تفكروا كويس قبل ما تحكموا على حد". القصة بتوضح إن المظاهر والانطباعات الأولى ممكن تكون خادعة، وإن احنا مش دايمًا عارفين قصة الشخص اللي قدامنا.',
+            source: 'مقتبس بتصرف من edarabia.com', url: 'https://www.edarabia.com/ar/3-%D9%85%D9%86-%D8%A3%D8%AC%D9%85%D9%84-%D9%82%D8%B5%D8%B5-%D9%82%D8%B5%D9%8A%D8%B1%D8%A9-%D9%88%D8%A7%D9%82%D8%B9%D9%8A%D8%A9/'
+          },
+          {
+            title: 'الورقة الأخيرة: الأمل اللي بيداوي',
+            teaser: 'فتاة عيانة بتعد ورق الشجرة اللي بيقع وبتربط حياتها بآخر ورقة... وأختها تعمل حاجة غيرت كل حاجة.',
+            body: 'كان في فتاة عيانة ومحبطة جدًا، كانت قاعدة في أوضتها بتتفرج من الشباك على شجرة كبيرة جنب البيت، وورقها بيقع ورقة ورقة مع دخول فصل الشتاء. قالت لأختها إنها حاسة إنها هتموت لما آخر ورقة تقع من الشجرة. الأيام عدت، والجو كان عاصف جدًا، بس غريب إن ورقة واحدة فضلت متعلقة بالشجرة مهما كانت الرياح قوية. الفتاة بدأت تستغرب وتتمسك بالأمل شوية بشوية، وصحتها بدأت تتحسن تدريجيًا. لما قدرت أخيرًا تتمشى تحت الشجرة، اكتشفت إن الورقة دي كانت مرسومة ومثبتة بإيد أختها، اللي سهرت الليل عشان ترسمها وتعلقها مكان الورقة اللي وقعت، عشان تدّيها سبب تتمسك بالحياة. القصة بتوضح قوة الأمل والدعم من اللي حوالينا في أصعب لحظات المرض.',
+            source: 'مقتبس بتصرف من edarabia.com', url: 'https://www.edarabia.com/ar/3-%D9%85%D9%86-%D8%A3%D8%AC%D9%85%D9%84-%D9%82%D8%B5%D8%B5-%D9%82%D8%B5%D9%8A%D8%B1%D8%A9-%D9%88%D8%A7%D9%82%D8%B9%D9%8A%D8%A9/'
+          }
+        ],
         inspireExperiences: [
           {
             title: 'ستيف جوبز: الطرد من شركته ثم العودة لإنقاذها',
@@ -2667,10 +2711,43 @@
         calcTitle: 'Gold & Making Calculator', weightLbl: 'Weight (grams)', karatLbl: 'Karat', makingLbl: 'Making Fee / gram', calcBtn: 'Calculate Total',
         storyTag: 'Inspiring Quote', readTime: 'Refreshes every 6h', storyArchiveLabel: 'Earlier quotes',
         storyLibraryTitle: 'Inspiring Stories', storyLibraryDesc: 'Complete Arabic and global success stories, gathered from several sources. Tap any story to read it in full.', storyLibraryReadMore: 'Story source',
-        libraryTitle: 'Inspiration Library', libraryDesc: 'Original content in our own words, organized into three sections — try each tab.',
-        libTabExperiences: 'Inspiring Experiences', libTabPersonalities: 'Inspiring Personalities', libTabStories: 'Inspiring Stories',
+        libraryTitle: 'Inspiration Library', libraryDesc: 'Original content in our own words, organized into four sections — try each tab.',
+        libTabExperiences: 'Inspiring Experiences', libTabPersonalities: 'Inspiring Personalities', libTabReal: 'Real-Life Stories', libTabStories: 'Inspiring Stories',
         libExperiencesDesc: 'Original summaries, in our own words, of global figures whose careers took a remarkable turn — inspired by the book "Inspiring Experiences" by Suleiman Al-Hatlan and other sources.',
         libPersonalitiesDesc: 'Original summaries, in our own words, of inspiring Arab and global figures throughout history — inspired by books such as "Inspirers" and "Figures and Books".',
+        libRealDesc: 'Real-life situations and widely shared life-lesson stories, retold in our own words — each one carries a human lesson.',
+        inspireRealStories: [
+          {
+            title: 'The Dutiful Son: A father\'s debt repaid by a lifetime of reward',
+            teaser: 'A young man used his own wedding savings to pay off his father\'s debt — and fate rewarded him in a way he never expected.',
+            body: 'A young man lived with his elderly father, who owed a large debt to a local merchant. One day the merchant came to demand repayment, not knowing the son was listening nearby. Without telling his father, the son went to the merchant the next day and paid off most of the debt using money he had saved for his own wedding, promising to settle the rest soon. When the father learned what his son had sacrificed, he was moved to tears. Shortly after, the young man was introduced to a respected businessman looking for someone trustworthy to manage his affairs. On hearing the story of the son\'s devotion, the businessman was so impressed that he paid off the remainder of the father\'s debt himself. The story is often told as a reminder that honoring one\'s parents brings its own reward.'
+          },
+          {
+            title: 'The Honesty Test: The boy who turned down a better offer',
+            teaser: 'A boy working for modest pay turns down a better job offer from a shop owner — for a surprising reason.',
+            body: 'A clever young boy worked for a woman tending her garden, washing her car, and guarding her gate for modest pay. A nearby shop owner overheard him on the phone offering to do the same work for someone else at half the going rate, and, impressed by his sales pitch, later offered the boy a better-paying job at his own shop. The boy politely declined, explaining that he was, in fact, already the woman\'s employee — he had simply been testing, anonymously, how satisfied she truly was with his work. The story is shared as an example of honesty and quiet integrity, even when no one is watching.'
+          },
+          {
+            title: 'The Butterfly and the Cocoon: When help causes harm',
+            teaser: 'A man watches a butterfly struggle to escape its cocoon and decides to help — but the help turns out to be the wrong kind.',
+            body: 'While walking through a garden, a man noticed a butterfly struggling for hours to break free of its cocoon, barely moving. Feeling sorry for it, he cut the cocoon open to make its exit easier. The butterfly emerged quickly, but its body was swollen and its wings too weak to fly, and it died shortly after. What the man didn\'t know was that the butterfly\'s difficult struggle is exactly what forces fluid from its body into its wings, strengthening them for flight. The story is often told as a reminder that some struggles in life are necessary for growth, and that well-meaning interference can sometimes do more harm than good.'
+          },
+          {
+            title: 'The Jar of Honey: When everyone assumes someone else will act',
+            teaser: 'A village mayor asks every household to help a sick woman — and the plan collapses in a way nobody expected.',
+            body: 'An elderly, ill woman in a village was advised by her doctor to drink honey daily. To spare her the cost, the village mayor asked every household to contribute a bit of honey to a large jar placed outside her home, to be shared out day by day. Each villager privately reasoned, "If I pour in water instead of honey, no one will notice, since everyone else will surely bring real honey." In the end, the jar was found full of water, without a single drop of honey in it. The story is often used to illustrate how assuming "someone else will do their part" can quietly sink a shared goal, and why everyone\'s individual share of responsibility matters.'
+          },
+          {
+            title: 'The Young Man on the Train: Don\'t judge at first sight',
+            teaser: 'A couple on a train is puzzled by a young man\'s excited reaction to the scenery outside — until they learn why.',
+            body: 'A couple sitting on a train noticed an elderly man traveling with his adult son in the seats across from them. The son seemed delighted by everything outside the window — the trees, the sky, the passing scenery — reacting with loud, almost childlike excitement. Assuming something was wrong with him, the couple quietly suggested to the father that his son might need to see a doctor. The father calmly replied that they were, in fact, on their way home from the hospital: his son had been blind since birth, and thanks to a successful operation, this was the very first day of his life he could see the world. The story is often shared as a reminder that appearances and first impressions can be deeply misleading.'
+          },
+          {
+            title: 'The Last Leaf: The hope that heals',
+            teaser: 'A sick young woman ties her own survival to the last leaf on a tree outside her window — until her sister does something that changes everything.',
+            body: 'A seriously ill and deeply discouraged young woman spent her days watching a large tree outside her window shed its leaves one by one as winter set in. She told her sister she felt she would die the moment the last leaf fell. The days passed, the winds grew fierce, yet one leaf stubbornly clung on no matter how hard the storms blew. Slowly, the young woman found a reason to hold onto hope, and her health began to improve. When she was finally well enough to walk beneath the tree, she discovered that the leaf had been painted and fixed there by her sister, who had stayed up all night to replace the real leaf that had fallen — simply to give her a reason to keep living. The story is often told as a tribute to the healing power of hope and the people who quietly sustain it for us.'
+          }
+        ],
         inspireExperiences: [
           {
             title: 'Steve Jobs: Fired from his own company, then back to save it',
@@ -3089,6 +3166,7 @@
       };
       renderLibraryList('experienceLibraryList', 'inspireExperiences');
       renderLibraryList('personalityLibraryList', 'inspirePersonalities');
+      renderLibraryList('realStoryLibraryList', 'inspireRealStories');
       renderLibraryList('storyLibraryList', 'inspireLibrary');
 
       // Maps
@@ -3599,7 +3677,7 @@
     }
 
     function switchLibraryTab(id, btn) {
-      ['experiences', 'personalities', 'stories'].forEach(k => {
+      ['experiences', 'personalities', 'real', 'stories'].forEach(k => {
         document.getElementById('lib-' + k).style.display = k === id ? 'block' : 'none';
       });
       document.querySelectorAll('#secStoryLibrary .sub-tab').forEach(b => b.classList.remove('active'));
@@ -3813,6 +3891,7 @@
       (t.inspireLibrary || []).forEach((s) => idx.push({ title: s.title, subtitle: isAr ? 'قصص ملهمة' : 'Inspiring Stories', tab: 'inspire' }));
       (t.inspireExperiences || []).forEach((s) => idx.push({ title: s.title, subtitle: isAr ? 'تجارب ملهمة' : 'Inspiring Experiences', tab: 'inspire' }));
       (t.inspirePersonalities || []).forEach((s) => idx.push({ title: s.title, subtitle: isAr ? 'شخصيات ملهمة' : 'Inspiring Personalities', tab: 'inspire' }));
+      (t.inspireRealStories || []).forEach((s) => idx.push({ title: s.title, subtitle: isAr ? 'قصص واقعية' : 'Real Stories', tab: 'inspire' }));
       return idx;
     }
 
