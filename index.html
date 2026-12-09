@@ -148,6 +148,14 @@
     }
     .section { display: none; animation: fadeIn 0.25s ease; }
     .section.active { display: block; }
+
+    /* Home launcher grid */
+    .launcher-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }
+    .launcher-tile { text-align: center; cursor: pointer; transition: transform 0.15s ease; }
+    .launcher-tile:active { transform: scale(0.96); }
+    .launcher-tile .lt-icon { font-size: 30px; margin-bottom: 8px; }
+    .launcher-tile .lt-title { font-weight: 700; font-size: 14px; }
+    .launcher-tile .lt-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
     /* Hero */
@@ -487,8 +495,58 @@
       </div>
     </header>
 
+    <!-- TAB 0: HOME LAUNCHER -->
+    <main id="tab-launcher" class="section active">
+      <div style="text-align:center;margin-bottom:6px;">
+        <h2 style="margin:0;font-size:20px;color:var(--gold);" data-i18n="launcherTitle">معلوماتك اليومية</h2>
+        <p class="muted" style="margin:4px 0 0;font-size:13px;" data-i18n="launcherSubtitle">كل المعلومات المهمة في مكان واحد</p>
+      </div>
+      <div class="launcher-grid">
+        <div class="glass launcher-tile" onclick="navigateToResult('more','services')">
+          <div class="lt-icon">🏛️</div>
+          <div class="lt-title" data-i18n="moreServices">الخدمات</div>
+          <div class="lt-sub" data-i18n="launcherServicesSub">حكومية</div>
+        </div>
+        <div class="glass launcher-tile" onclick="navigateToResult('home')">
+          <div class="lt-icon">⛅</div>
+          <div class="lt-title" data-i18n="navWeather">الطقس</div>
+          <div class="lt-sub" data-i18n="launcherWeatherSub">حالة الجو</div>
+        </div>
+        <div class="glass launcher-tile" onclick="navigateToResult('markets')">
+          <div class="lt-icon">💰</div>
+          <div class="lt-title" data-i18n="navMarkets">الأسعار</div>
+          <div class="lt-sub" data-i18n="launcherPricesSub">دولار وذهب</div>
+        </div>
+        <div class="glass launcher-tile" onclick="navigateToResult('more','opportunities')">
+          <div class="lt-icon">💼</div>
+          <div class="lt-title" data-i18n="moreOpportunities">الفرص</div>
+          <div class="lt-sub" data-i18n="launcherOppsSub">وظائف واستثمار</div>
+        </div>
+        <div class="glass launcher-tile" onclick="navigateToResult('more','news')">
+          <div class="lt-icon">📰</div>
+          <div class="lt-title" data-i18n="moreNews">الأخبار</div>
+          <div class="lt-sub" data-i18n="launcherNewsSub">مصر والعالم</div>
+        </div>
+        <div class="glass launcher-tile" onclick="navigateToResult('more','sports')">
+          <div class="lt-icon">🏆</div>
+          <div class="lt-title" data-i18n="moreSports">الرياضة</div>
+          <div class="lt-sub" data-i18n="launcherSportsSub">مباريات ونتائج</div>
+        </div>
+        <div class="glass launcher-tile" onclick="openChatModal()">
+          <div class="lt-icon">💬</div>
+          <div class="lt-title" data-i18n="askTitle">اسألني</div>
+          <div class="lt-sub" data-i18n="launcherAskSub">أي سؤال عن الموقع</div>
+        </div>
+        <div class="glass launcher-tile" onclick="navigateToResult('inspire')">
+          <div class="lt-icon">✨</div>
+          <div class="lt-title" data-i18n="navInspire">إلهام</div>
+          <div class="lt-sub" data-i18n="launcherInspireSub">اقتباس وأبراج</div>
+        </div>
+      </div>
+    </main>
+
     <!-- TAB 1: TODAY -->
-    <main id="tab-home" class="section active">
+    <main id="tab-home" class="section">
       <div class="glass" id="secHero">
         <div class="hero-row">
           <div>
@@ -784,7 +842,11 @@
 
     <!-- Floating Bottom Dock -->
     <nav class="dock">
-      <button class="dock-btn active" data-tab="home" onclick="switchTab('home', this)">
+      <button class="dock-btn active" data-tab="launcher" onclick="switchTab('launcher', this)">
+        <span class="dock-icon">🏠</span>
+        <span data-i18n="navLauncher">الرئيسية</span>
+      </button>
+      <button class="dock-btn" data-tab="home" onclick="switchTab('home', this)">
         <span class="dock-icon">☀️</span>
         <span data-i18n="navHome">اليوم</span>
       </button>
@@ -1213,7 +1275,11 @@
         pollTitle: 'استطلاع اليوم', yes: 'نعم', no: 'لا',
         moonTitle: 'طور القمر اليوم', moonFull: 'هلال متناقص • الإضاءة 24%', moonFact: 'يقترب القمر من نهاية الدورة القمرية وبداية شهر هجري جديد.',
         horoscopesTitle: 'الأبراج اليومية', nearbyTitle: 'حولك الآن • خرائط جوجل', nearbyDesc: 'اضغط على أي خدمة لفتح أقرب مكان لك مباشرة عبر خرائط جوجل:',
-        navHome: 'اليوم', navMarkets: 'الأسعار', navInspire: 'إلهام', navAstro: 'الفلك', navMore: 'المزيد', shareBtn: 'مشاركة',
+        navHome: 'اليوم', navMarkets: 'الأسعار', navInspire: 'إلهام', navAstro: 'الفلك', navMore: 'المزيد', navLauncher: 'الرئيسية', navWeather: 'الطقس', shareBtn: 'مشاركة',
+        launcherTitle: 'معلوماتك اليومية', launcherSubtitle: 'كل المعلومات المهمة في مكان واحد',
+        launcherServicesSub: 'حكومية', launcherWeatherSub: 'حالة الجو', launcherPricesSub: 'دولار وذهب',
+        launcherOppsSub: 'وظائف واستثمار', launcherNewsSub: 'مصر والعالم', launcherSportsSub: 'مباريات ونتائج',
+        launcherAskSub: 'أي سؤال عن الموقع', launcherInspireSub: 'اقتباس وأبراج', askTitle: 'اسألني',
         moreNews: 'الأخبار', moreSports: 'الرياضة', moreTrending: 'الأكثر بحثاً', moreServices: 'الخدمات', moreOpportunities: 'الفرص',
         newsEgypt: 'أخبار مصر', newsWorld: 'أخبار العالم', leagueTable: 'ترتيب الدوري المصري الممتاز',
         upcomingFixtures: 'المباريات القادمة', lastResults: 'آخر النتائج',
@@ -1282,7 +1348,11 @@
         pollTitle: 'Daily Poll', yes: 'Yes', no: 'No',
         moonTitle: "Today's Moon Phase", moonFull: 'Waning Crescent • 24% Lit', moonFact: 'The Moon is nearing the end of its lunar cycle ahead of a new Hijri month.',
         horoscopesTitle: 'Daily Horoscopes', nearbyTitle: 'Nearby • Google Maps', nearbyDesc: 'Tap any service to open the nearest location directly in Google Maps:',
-        navHome: 'Today', navMarkets: 'Markets', navInspire: 'Inspire', navAstro: 'Astro', navMore: 'More', shareBtn: 'Share',
+        navHome: 'Today', navMarkets: 'Markets', navInspire: 'Inspire', navAstro: 'Astro', navMore: 'More', navLauncher: 'Home', navWeather: 'Weather', shareBtn: 'Share',
+        launcherTitle: 'Your Daily Info', launcherSubtitle: 'Everything important, in one place',
+        launcherServicesSub: 'Government', launcherWeatherSub: 'Current conditions', launcherPricesSub: 'USD & gold',
+        launcherOppsSub: 'Jobs & investment', launcherNewsSub: 'Egypt & world', launcherSportsSub: 'Fixtures & results',
+        launcherAskSub: 'Ask anything about the site', launcherInspireSub: 'Quote & horoscopes', askTitle: 'Ask me',
         moreNews: 'News', moreSports: 'Sports', moreTrending: 'Trending', moreServices: 'Services', moreOpportunities: 'Opportunities',
         newsEgypt: 'Egypt News', newsWorld: 'World News', leagueTable: 'Egyptian Premier League Table',
         upcomingFixtures: 'Upcoming Fixtures', lastResults: 'Latest Results',
