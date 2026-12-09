@@ -326,7 +326,7 @@
       border: 1px solid var(--gold-border);
       border-radius: 34px;
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(7, 1fr);
       align-items: center;
       padding: 0 8px;
       box-shadow: 0 14px 40px rgba(138, 106, 20, 0.22);
@@ -340,13 +340,15 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
+      gap: 2px;
       cursor: pointer;
-      font-size: 11px;
+      font-size: 9.5px;
       font-weight: 500;
+      padding: 0 1px;
+      white-space: nowrap;
     }
     .dock-btn.active { color: var(--gold); font-weight: 700; }
-    .dock-icon { font-size: 20px; line-height: 1; }
+    .dock-icon { font-size: 18px; line-height: 1; }
 
     /* Modal */
     .modal-backdrop {
@@ -541,6 +543,11 @@
           <div class="lt-icon">✨</div>
           <div class="lt-title" data-i18n="navInspire">إلهام</div>
           <div class="lt-sub" data-i18n="launcherInspireSub">اقتباس وأبراج</div>
+        </div>
+        <div class="glass launcher-tile" onclick="navigateToResult('prayer')">
+          <div class="lt-icon">🕌</div>
+          <div class="lt-title" data-i18n="navPrayer">الصلاة</div>
+          <div class="lt-sub" data-i18n="launcherPrayerSub">مواقيت اليوم</div>
         </div>
       </div>
     </main>
@@ -788,6 +795,23 @@
       </div>
     </main>
 
+    <!-- TAB: PRAYER TIMES -->
+    <main id="tab-prayer" class="section">
+      <div class="glass" id="secNextPrayer">
+        <div style="text-align:center;">
+          <div class="muted" style="font-size:12px;" data-i18n="nextPrayerLabel">الصلاة القادمة</div>
+          <div style="font-size:22px;font-weight:700;color:var(--gold);margin:6px 0 2px;" id="nextPrayerName">—</div>
+          <div style="font-size:15px;font-weight:600;" id="nextPrayerCountdown">—</div>
+        </div>
+      </div>
+
+      <div class="glass mt-14" id="secPrayerList">
+        <div style="color:var(--gold);font-weight:700;font-size:13px;margin-bottom:8px;">🕌 <span data-i18n="prayerTimesTitle">مواقيت الصلاة اليوم • القاهرة</span></div>
+        <div id="prayerTimesList"></div>
+        <div class="muted" style="font-size:11px;margin-top:10px;text-align:center;" data-i18n="prayerSourceNote">البيانات محدّثة تلقائيًا كل يوم من AlAdhan (مصدر مفتوح ومجاني) بطريقة حساب الهيئة المصرية العامة للمساحة</div>
+      </div>
+    </main>
+
     <!-- TAB 5: MORE (News, Sports, Trending, Services, Opportunities) -->
     <main id="tab-more" class="section">
       <div class="glass sub-tabs">
@@ -876,6 +900,10 @@
       <button class="dock-btn" data-tab="astro" onclick="switchTab('astro', this)">
         <span class="dock-icon">🌙</span>
         <span data-i18n="navAstro">الفلك</span>
+      </button>
+      <button class="dock-btn" data-tab="prayer" onclick="switchTab('prayer', this)">
+        <span class="dock-icon">🕌</span>
+        <span data-i18n="navPrayer">الصلاة</span>
       </button>
       <button class="dock-btn" data-tab="more" onclick="switchTab('more', this)">
         <span class="dock-icon">📰</span>
@@ -1013,6 +1041,7 @@
       upcomingFixtures: [],
       resultFixtures: [],
       weather: JSON.parse(localStorage.getItem('elyoum_weather') || 'null') || { temp: 22, code: 0, isDay: 1 },
+      prayer: JSON.parse(localStorage.getItem('elyoum_prayer') || 'null') || { date: null, times: null },
       inspireQuotes: []
     };
 
@@ -1059,6 +1088,77 @@
       } catch (e) {
         console.warn('Weather fetch failed, keeping last known value:', e);
       }
+    }
+
+    // --- Prayer times (AlAdhan API, free & keyless, Cairo coordinates) ---
+    const PRAYER_KEYS = ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+    const PRAYER_I18N_KEY = { Fajr: 'prayerFajr', Sunrise: 'prayerSunrise', Dhuhr: 'prayerDhuhr', Asr: 'prayerAsr', Maghrib: 'prayerMaghrib', Isha: 'prayerIsha' };
+
+    function todayKeyCairo() {
+      return new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date()); // YYYY-MM-DD
+    }
+
+    async function fetchPrayerTimes() {
+      const todayKey = todayKeyCairo();
+      if (state.prayer.date === todayKey && state.prayer.times) return; // already have today's times
+      try {
+        const res = await fetch('https://api.aladhan.com/v1/timingsByCity?city=Cairo&country=Egypt&method=5');
+        if (!res.ok) throw new Error('prayer times fetch failed: ' + res.status);
+        const data = await res.json();
+        const raw = data.data.timings;
+        const times = {};
+        PRAYER_KEYS.forEach((k) => { times[k] = String(raw[k] || '').slice(0, 5); }); // "HH:MM", strip any (TZ) suffix
+        state.prayer = { date: todayKey, times };
+        localStorage.setItem('elyoum_prayer', JSON.stringify(state.prayer));
+        renderPrayerTimes();
+      } catch (e) {
+        console.warn('Prayer times fetch failed, keeping last known value:', e);
+      }
+    }
+
+    function renderPrayerTimes() {
+      const listEl = document.getElementById('prayerTimesList');
+      const nameEl = document.getElementById('nextPrayerName');
+      const countEl = document.getElementById('nextPrayerCountdown');
+      if (!listEl || !state.prayer.times) return;
+      const t = i18n[state.lang];
+      const isAr = state.lang === 'ar';
+      const now = new Date();
+
+      // Build today's prayer Date objects (device-local wall clock == Cairo wall clock on Cairo-hosted content)
+      const toToday = (hhmm) => {
+        const [h, m] = hhmm.split(':').map(Number);
+        const d = new Date(now);
+        d.setHours(h, m, 0, 0);
+        return d;
+      };
+      const entries = PRAYER_KEYS.map((k) => ({ key: k, time: toToday(state.prayer.times[k]), label: t[PRAYER_I18N_KEY[k]] }));
+
+      // Next prayer among the 5 obligatory ones (exclude sunrise); roll over to tomorrow's Fajr after Isha
+      const obligatory = entries.filter((e) => e.key !== 'Sunrise');
+      let next = obligatory.find((e) => e.time.getTime() > now.getTime());
+      let nextIsTomorrow = false;
+      if (!next) { next = obligatory[0]; nextIsTomorrow = true; }
+
+      let diffMs = next.time.getTime() - now.getTime();
+      if (nextIsTomorrow) diffMs += 24 * 60 * 60 * 1000;
+      const diffMin = Math.max(0, Math.round(diffMs / 60000));
+      const hh = Math.floor(diffMin / 60);
+      const mm = diffMin % 60;
+      const countdownText = isAr
+        ? (hh > 0 ? `بعد ${hh} س ${mm} د` : `بعد ${mm} د`)
+        : (hh > 0 ? `in ${hh}h ${mm}m` : `in ${mm}m`);
+
+      if (nameEl) nameEl.textContent = next.label + (nextIsTomorrow ? (isAr ? ' (غدًا)' : ' (tomorrow)') : '');
+      if (countEl) countEl.textContent = countdownText;
+
+      listEl.innerHTML = entries.map((e) => {
+        const isNext = e.key === next.key && !nextIsTomorrow;
+        return `<div class="list-row" style="margin:0 0 6px;${isNext ? 'font-weight:700;' : ''}">
+          <span style="${isNext ? 'color:var(--gold);' : ''}">${e.label}</span>
+          <strong style="${isNext ? 'color:var(--gold);' : ''}">${state.prayer.times[e.key]}</strong>
+        </div>`;
+      }).join('');
     }
 
     function applyPalette(key) {
@@ -1310,11 +1410,14 @@
         pollTitle: 'استطلاع اليوم', yes: 'نعم', no: 'لا',
         moonTitle: 'طور القمر اليوم', moonFull: 'هلال متناقص • الإضاءة 24%', moonFact: 'يقترب القمر من نهاية الدورة القمرية وبداية شهر هجري جديد.',
         horoscopesTitle: 'الأبراج اليومية', nearbyTitle: 'حولك الآن • خرائط جوجل', nearbyDesc: 'اضغط على أي خدمة لفتح أقرب مكان لك مباشرة عبر خرائط جوجل:',
-        navHome: 'اليوم', navMarkets: 'الأسعار', navInspire: 'إلهام', navAstro: 'الفلك', navMore: 'المزيد', navLauncher: 'الرئيسية', navWeather: 'الطقس', shareBtn: 'مشاركة',
+        navHome: 'اليوم', navMarkets: 'الأسعار', navInspire: 'إلهام', navAstro: 'الفلك', navPrayer: 'الصلاة', navMore: 'المزيد', navLauncher: 'الرئيسية', navWeather: 'الطقس', shareBtn: 'مشاركة',
         launcherTitle: 'معلوماتك اليومية', launcherSubtitle: 'كل المعلومات المهمة في مكان واحد',
         launcherServicesSub: 'حكومية', launcherWeatherSub: 'حالة الجو', launcherPricesSub: 'دولار وذهب',
         launcherOppsSub: 'وظائف واستثمار', launcherNewsSub: 'مصر والعالم', launcherSportsSub: 'مباريات ونتائج',
-        launcherAskSub: 'أي سؤال عن الموقع', launcherInspireSub: 'اقتباس وأبراج', askTitle: 'اسألني',
+        launcherAskSub: 'أي سؤال عن الموقع', launcherInspireSub: 'اقتباس وأبراج', launcherPrayerSub: 'مواقيت اليوم', askTitle: 'اسألني',
+        nextPrayerLabel: 'الصلاة القادمة', prayerTimesTitle: 'مواقيت الصلاة اليوم • القاهرة',
+        prayerSourceNote: 'البيانات محدّثة تلقائيًا كل يوم من AlAdhan (مصدر مفتوح ومجاني) بطريقة حساب الهيئة المصرية العامة للمساحة',
+        prayerFajr: 'الفجر', prayerSunrise: 'الشروق', prayerDhuhr: 'الظهر', prayerAsr: 'العصر', prayerMaghrib: 'المغرب', prayerIsha: 'العشاء',
         moreNews: 'الأخبار', moreSports: 'الرياضة', moreTrending: 'الأكثر بحثاً', moreServices: 'الخدمات', moreOpportunities: 'الفرص',
         newsEgypt: 'أخبار مصر', newsWorld: 'أخبار العالم', leagueTable: 'ترتيب الدوري المصري الممتاز',
         upcomingFixtures: 'المباريات القادمة', lastResults: 'آخر النتائج',
@@ -1386,11 +1489,14 @@
         pollTitle: 'Daily Poll', yes: 'Yes', no: 'No',
         moonTitle: "Today's Moon Phase", moonFull: 'Waning Crescent • 24% Lit', moonFact: 'The Moon is nearing the end of its lunar cycle ahead of a new Hijri month.',
         horoscopesTitle: 'Daily Horoscopes', nearbyTitle: 'Nearby • Google Maps', nearbyDesc: 'Tap any service to open the nearest location directly in Google Maps:',
-        navHome: 'Today', navMarkets: 'Markets', navInspire: 'Inspire', navAstro: 'Astro', navMore: 'More', navLauncher: 'Home', navWeather: 'Weather', shareBtn: 'Share',
+        navHome: 'Today', navMarkets: 'Markets', navInspire: 'Inspire', navAstro: 'Astro', navPrayer: 'Prayer', navMore: 'More', navLauncher: 'Home', navWeather: 'Weather', shareBtn: 'Share',
         launcherTitle: 'Your Daily Info', launcherSubtitle: 'Everything important, in one place',
         launcherServicesSub: 'Government', launcherWeatherSub: 'Current conditions', launcherPricesSub: 'USD & gold',
         launcherOppsSub: 'Jobs & investment', launcherNewsSub: 'Egypt & world', launcherSportsSub: 'Fixtures & results',
-        launcherAskSub: 'Ask anything about the site', launcherInspireSub: 'Quote & horoscopes', askTitle: 'Ask me',
+        launcherAskSub: 'Ask anything about the site', launcherInspireSub: 'Quote & horoscopes', launcherPrayerSub: "Today's times", askTitle: 'Ask me',
+        nextPrayerLabel: 'Next Prayer', prayerTimesTitle: "Today's Prayer Times • Cairo",
+        prayerSourceNote: 'Auto-updated daily from AlAdhan (free, open source), using the Egyptian General Authority of Survey method',
+        prayerFajr: 'Fajr', prayerSunrise: 'Sunrise', prayerDhuhr: 'Dhuhr', prayerAsr: 'Asr', prayerMaghrib: 'Maghrib', prayerIsha: 'Isha',
         moreNews: 'News', moreSports: 'Sports', moreTrending: 'Trending', moreServices: 'Services', moreOpportunities: 'Opportunities',
         newsEgypt: 'Egypt News', newsWorld: 'World News', leagueTable: 'Egyptian Premier League Table',
         upcomingFixtures: 'Upcoming Fixtures', lastResults: 'Latest Results',
@@ -1457,6 +1563,8 @@
         const key = el.getAttribute('data-i18n');
         if (t[key]) el.textContent = t[key];
       });
+
+      renderPrayerTimes();
 
       // Live Dates
       const now = new Date();
@@ -2139,9 +2247,11 @@
     render();
     fetchLiveData();
     fetchWeather();
-    setInterval(() => { render(); }, 60000); // keep "updated X minutes ago" accurate
+    fetchPrayerTimes();
+    setInterval(() => { render(); }, 60000); // keep "updated X minutes ago" + prayer countdown accurate
     setInterval(fetchLiveData, 5 * 60000); // re-sync prices every 5 minutes
     setInterval(fetchWeather, 20 * 60000); // re-sync weather every 20 minutes
+    setInterval(fetchPrayerTimes, 60 * 60000); // re-check once an hour, only re-fetches after date rolls over
 
     // Show the launcher home screen briefly, then move on to "اليوم" automatically
     setTimeout(() => {
