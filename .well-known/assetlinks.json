@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "live.elyoum.twa",
+        "sha256_cert_fingerprints": ["64:F3:64:DA:46:69:59:36:F1:8A:B7:C4:CD:89:9B:34:A5:9F:62:DB:A7:52:B6:95:CC:00:52:EA:13:FB:13:5E"]
+      }
+    }]
