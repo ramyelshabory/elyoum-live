@@ -714,6 +714,65 @@
       </div>
     </main>
 
+    <!-- TAB 5: MORE (News, Sports, Trending, Services, Opportunities) -->
+    <main id="tab-more" class="section">
+      <div class="glass sub-tabs">
+        <button class="sub-tab active" data-subtab2="news" onclick="switchMoreTab('news', this)" data-i18n="moreNews">الأخبار</button>
+        <button class="sub-tab" data-subtab2="sports" onclick="switchMoreTab('sports', this)" data-i18n="moreSports">الرياضة</button>
+        <button class="sub-tab" data-subtab2="trending" onclick="switchMoreTab('trending', this)" data-i18n="moreTrending">الأكثر بحثاً</button>
+        <button class="sub-tab" data-subtab2="services" onclick="switchMoreTab('services', this)" data-i18n="moreServices">الخدمات</button>
+        <button class="sub-tab" data-subtab2="opportunities" onclick="switchMoreTab('opportunities', this)" data-i18n="moreOpportunities">الفرص</button>
+      </div>
+
+      <div id="mo-news">
+        <div class="glass" id="secNewsEgypt">
+          <div style="color:var(--gold);font-weight:700;font-size:13px;margin-bottom:8px;">🇪🇬 <span data-i18n="newsEgypt">أخبار مصر</span></div>
+          <div id="newsEgyptList"></div>
+        </div>
+        <div class="glass mt-14" id="secNewsWorld">
+          <div style="color:var(--gold);font-weight:700;font-size:13px;margin-bottom:8px;">🌍 <span data-i18n="newsWorld">أخبار العالم</span></div>
+          <div id="newsWorldList"></div>
+        </div>
+      </div>
+
+      <div id="mo-sports" style="display:none;">
+        <div class="glass" id="secStandings">
+          <div style="color:var(--gold);font-weight:700;font-size:13px;margin-bottom:8px;">🏆 <span data-i18n="leagueTable">ترتيب الدوري المصري الممتاز</span></div>
+          <div id="standingsList"></div>
+        </div>
+        <div class="glass mt-14" id="secFixtures">
+          <div style="color:var(--gold);font-weight:700;font-size:13px;margin-bottom:8px;">📅 <span data-i18n="upcomingFixtures">المباريات القادمة</span></div>
+          <div id="upcomingList"></div>
+        </div>
+        <div class="glass mt-14" id="secResults">
+          <div style="color:var(--gold);font-weight:700;font-size:13px;margin-bottom:8px;">✅ <span data-i18n="lastResults">آخر النتائج</span></div>
+          <div id="resultsList"></div>
+        </div>
+      </div>
+
+      <div id="mo-trending" style="display:none;">
+        <div class="glass">
+          <div style="color:var(--gold);font-weight:700;font-size:13px;margin-bottom:8px;">🔥 <span data-i18n="trendingTitle">الأكثر بحثاً في مصر اليوم</span></div>
+          <div id="trendingList"></div>
+          <div class="muted" style="font-size:11px;margin-top:10px;" data-i18n="trendingNote">عن طريق Google Trends (مصدر مفتوح ومجاني)</div>
+        </div>
+      </div>
+
+      <div id="mo-services" style="display:none;">
+        <div class="glass">
+          <div style="color:var(--gold);font-weight:700;font-size:13px;margin-bottom:10px;">🏛️ <span data-i18n="servicesTitle">أهم الخدمات الحكومية الإلكترونية</span></div>
+          <div class="chip-wrap" id="servicesChips"></div>
+        </div>
+      </div>
+
+      <div id="mo-opportunities" style="display:none;">
+        <div class="glass">
+          <div style="color:var(--gold);font-weight:700;font-size:13px;margin-bottom:10px;">💼 <span data-i18n="opportunitiesTitle">وظائف واستثمار</span></div>
+          <div class="chip-wrap" id="opportunitiesChips"></div>
+        </div>
+      </div>
+    </main>
+
     <!-- Floating Bottom Dock -->
     <nav class="dock">
       <button class="dock-btn active" onclick="switchTab('home', this)">
@@ -731,6 +790,10 @@
       <button class="dock-btn" onclick="switchTab('astro', this)">
         <span class="dock-icon">🌙</span>
         <span data-i18n="navAstro">الفلك</span>
+      </button>
+      <button class="dock-btn" onclick="switchTab('more', this)">
+        <span class="dock-icon">📰</span>
+        <span data-i18n="navMore">المزيد</span>
       </button>
     </nav>
   </div>
@@ -826,7 +889,12 @@
         { key: 'sp500', nameAr: 'S&P 500', nameEn: 'S&P 500', value: 6050, changePercent: 0.2, url: 'https://finance.yahoo.com/quote/%5EGSPC' },
         { key: 'dowjones', nameAr: 'داو جونز', nameEn: 'Dow Jones', value: 43800, changePercent: -0.1, url: 'https://finance.yahoo.com/quote/%5EDJI' },
         { key: 'nasdaq', nameAr: 'ناسداك', nameEn: 'Nasdaq', value: 19500, changePercent: 0.4, url: 'https://finance.yahoo.com/quote/%5EIXIC' }
-      ]
+      ],
+      news: { egypt: [], world: [] },
+      trending: [],
+      standings: [],
+      upcomingFixtures: [],
+      resultFixtures: []
     };
 
     function applyPalette(key) {
@@ -919,12 +987,17 @@
     async function fetchLiveData() {
       if (!sb) return;
       try {
-        const [{ data: prices }, { data: daily }, { data: astro }, { data: poll }, { data: indices }] = await Promise.all([
+        const [{ data: prices }, { data: daily }, { data: astro }, { data: poll }, { data: indices },
+               { data: newsRows }, { data: trendingRows }, { data: standingsRows }, { data: fixtureRows }] = await Promise.all([
           sb.from('market_prices').select('*'),
           sb.from('daily_content').select('*').eq('publish_date', todayKey).maybeSingle(),
           sb.from('astronomy_daily').select('*').eq('publish_date', todayKey).maybeSingle(),
           sb.from('daily_polls').select('*').eq('publish_date', todayKey).maybeSingle(),
-          sb.from('market_indices').select('*')
+          sb.from('market_indices').select('*'),
+          sb.from('news_items').select('*').order('category').order('rank'),
+          sb.from('trending_today').select('*').order('rank'),
+          sb.from('league_standings').select('*').eq('league_key', 'egypt_premier').order('rank'),
+          sb.from('sports_fixtures').select('*').order('kind').order('team_key').order('rank_in_group')
         ]);
 
         if (prices && prices.length) {
@@ -998,6 +1071,34 @@
             url: r.external_url
           }));
         }
+
+        if (newsRows && newsRows.length) {
+          state.news = {
+            egypt: newsRows.filter((r) => r.category === 'egypt').map((r) => ({ title: r.title, link: r.link, source_name: r.source_name, pub_date: r.pub_date })),
+            world: newsRows.filter((r) => r.category === 'world').map((r) => ({ title: r.title, link: r.link, source_name: r.source_name, pub_date: r.pub_date }))
+          };
+        }
+
+        if (trendingRows && trendingRows.length) {
+          state.trending = trendingRows.map((r) => ({ title: r.title, approxTraffic: r.approx_traffic }));
+        }
+
+        if (standingsRows && standingsRows.length) {
+          state.standings = standingsRows.map((r) => ({
+            rank: r.rank, teamName: r.team_name, teamNameEn: r.team_name_en,
+            played: r.played, win: r.win, draw: r.draw, loss: r.loss, points: r.points
+          }));
+        }
+
+        if (fixtureRows && fixtureRows.length) {
+          const mapFixture = (r) => ({
+            homeTeam: r.home_team, awayTeam: r.away_team,
+            homeScore: r.home_score, awayScore: r.away_score,
+            competition: r.competition, eventDate: r.event_date, eventTime: r.event_time_local
+          });
+          state.upcomingFixtures = fixtureRows.filter((r) => r.kind === 'upcoming').map(mapFixture);
+          state.resultFixtures = fixtureRows.filter((r) => r.kind === 'result').map(mapFixture);
+        }
       } catch (e) {
         // Live fetch failed (offline, misconfigured, or RLS not applied yet) — keep bundled sample data.
         console.warn('Live data fetch failed, showing sample data:', e);
@@ -1022,7 +1123,14 @@
         pollTitle: 'استطلاع اليوم', yes: 'نعم', no: 'لا',
         moonTitle: 'طور القمر اليوم', moonFull: 'هلال متناقص • الإضاءة 24%', moonFact: 'يقترب القمر من نهاية الدورة القمرية وبداية شهر هجري جديد.',
         horoscopesTitle: 'الأبراج اليومية', nearbyTitle: 'حولك الآن • خرائط جوجل', nearbyDesc: 'اضغط على أي خدمة لفتح أقرب مكان لك مباشرة عبر خرائط جوجل:',
-        navHome: 'اليوم', navMarkets: 'الأسعار', navInspire: 'إلهام', navAstro: 'الفلك', shareBtn: 'مشاركة',
+        navHome: 'اليوم', navMarkets: 'الأسعار', navInspire: 'إلهام', navAstro: 'الفلك', navMore: 'المزيد', shareBtn: 'مشاركة',
+        moreNews: 'الأخبار', moreSports: 'الرياضة', moreTrending: 'الأكثر بحثاً', moreServices: 'الخدمات', moreOpportunities: 'الفرص',
+        newsEgypt: 'أخبار مصر', newsWorld: 'أخبار العالم', leagueTable: 'ترتيب الدوري المصري الممتاز',
+        upcomingFixtures: 'المباريات القادمة', lastResults: 'آخر النتائج',
+        trendingTitle: 'الأكثر بحثاً في مصر اليوم', trendingNote: 'عن طريق Google Trends (مصدر مفتوح ومجاني)',
+        servicesTitle: 'أهم الخدمات الحكومية الإلكترونية', opportunitiesTitle: 'وظائف واستثمار',
+        noDataYet: 'البيانات قيد التحديث...', vsLabel: 'ضد',
+        tblTeam: 'الفريق', tblP: 'لعب', tblW: 'ف', tblD: 'ت', tblL: 'خ', tblPts: 'نقاط',
         currencyUnit: 'ج.م',
         installTitle: 'ثبّت التطبيق على جهازك', installSub: 'وصول أسرع، ويعمل حتى بدون إنترنت', installBtn: 'تثبيت',
         installIosSub: 'اضغط زر المشاركة ⬆️ ثم "إضافة إلى الشاشة الرئيسية"',
@@ -1049,6 +1157,20 @@
           { label: '⛽ بنزينة', q: 'محطة بنزين قريبة' },
           { label: '🕌 مسجد', q: 'مسجد قريب' },
           { label: '🏥 مستشفى', q: 'مستشفى قريب' }
+        ],
+        services: [
+          { label: '🇪🇬 بوابة مصر الرقمية', url: 'https://digital.egypt.gov.eg/' },
+          { label: '🧾 مصلحة الضرائب المصرية', url: 'https://www.eta.gov.eg' },
+          { label: '🏦 التأمينات الاجتماعية (ناصي)', url: 'https://www.nosi.gov.eg' },
+          { label: '📜 الشهر العقاري', url: 'https://www.shahrelakary.gov.eg' },
+          { label: '🛃 مصلحة الجمارك', url: 'https://www.customs.gov.eg' },
+          { label: '✉️ البريد المصري', url: 'https://www.egyptpost.org' }
+        ],
+        opportunities: [
+          { label: '💼 منصة فرصة للتوظيف', url: 'https://forsa.gov.eg' },
+          { label: '🏗️ الهيئة العامة للاستثمار (GAFI)', url: 'https://www.gafi.gov.eg' },
+          { label: '📋 وزارة القوى العاملة', url: 'https://www.manpower.gov.eg' },
+          { label: '🧑‍💻 وظائف وظف (Wuzzuf)', url: 'https://wuzzuf.net' }
         ]
       },
       en: {
@@ -1067,7 +1189,14 @@
         pollTitle: 'Daily Poll', yes: 'Yes', no: 'No',
         moonTitle: "Today's Moon Phase", moonFull: 'Waning Crescent • 24% Lit', moonFact: 'The Moon is nearing the end of its lunar cycle ahead of a new Hijri month.',
         horoscopesTitle: 'Daily Horoscopes', nearbyTitle: 'Nearby • Google Maps', nearbyDesc: 'Tap any service to open the nearest location directly in Google Maps:',
-        navHome: 'Today', navMarkets: 'Markets', navInspire: 'Inspire', navAstro: 'Astro', shareBtn: 'Share',
+        navHome: 'Today', navMarkets: 'Markets', navInspire: 'Inspire', navAstro: 'Astro', navMore: 'More', shareBtn: 'Share',
+        moreNews: 'News', moreSports: 'Sports', moreTrending: 'Trending', moreServices: 'Services', moreOpportunities: 'Opportunities',
+        newsEgypt: 'Egypt News', newsWorld: 'World News', leagueTable: 'Egyptian Premier League Table',
+        upcomingFixtures: 'Upcoming Fixtures', lastResults: 'Latest Results',
+        trendingTitle: "Egypt's Top Searches Today", trendingNote: 'Via Google Trends (free, open source)',
+        servicesTitle: 'Key Government E-Services', opportunitiesTitle: 'Jobs & Investment',
+        noDataYet: 'Updating…', vsLabel: 'vs',
+        tblTeam: 'Team', tblP: 'P', tblW: 'W', tblD: 'D', tblL: 'L', tblPts: 'Pts',
         currencyUnit: 'EGP',
         installTitle: 'Install the app', installSub: 'Faster access, works offline too', installBtn: 'Install',
         installIosSub: 'Tap the Share button ⬆️ then "Add to Home Screen"',
@@ -1094,6 +1223,20 @@
           { label: '⛽ Gas Station', q: 'gas station near me' },
           { label: '🕌 Mosque', q: 'mosque near me' },
           { label: '🏥 Hospital', q: 'hospital near me' }
+        ],
+        services: [
+          { label: '🇪🇬 Digital Egypt Portal', url: 'https://digital.egypt.gov.eg/' },
+          { label: '🧾 Egyptian Tax Authority', url: 'https://www.eta.gov.eg' },
+          { label: '🏦 Social Insurance (NOSI)', url: 'https://www.nosi.gov.eg' },
+          { label: '📜 Real Estate Registry', url: 'https://www.shahrelakary.gov.eg' },
+          { label: '🛃 Egyptian Customs', url: 'https://www.customs.gov.eg' },
+          { label: '✉️ Egypt Post', url: 'https://www.egyptpost.org' }
+        ],
+        opportunities: [
+          { label: '💼 Forsa Jobs Platform', url: 'https://forsa.gov.eg' },
+          { label: '🏗️ Investment Authority (GAFI)', url: 'https://www.gafi.gov.eg' },
+          { label: '📋 Ministry of Manpower', url: 'https://www.manpower.gov.eg' },
+          { label: '🧑‍💻 Wuzzuf Jobs', url: 'https://wuzzuf.net' }
         ]
       }
     };
@@ -1252,6 +1395,124 @@
         });
       }
 
+      // News
+      const enTeamName = { ahly: 'Al Ahly', zamalek: 'Zamalek', egypt: 'Egypt NT' };
+      function timeAgoShort(iso) {
+        if (!iso) return '';
+        const mins = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+        if (mins < 60) return isAr ? `منذ ${fmtNum(mins)} د` : `${mins}m ago`;
+        const hrs = Math.round(mins / 60);
+        if (hrs < 24) return isAr ? `منذ ${fmtNum(hrs)} س` : `${hrs}h ago`;
+        return isAr ? `منذ ${fmtNum(Math.round(hrs / 24))} ي` : `${Math.round(hrs / 24)}d ago`;
+      }
+      function renderNewsList(elId, items) {
+        const wrap = document.getElementById(elId);
+        if (!wrap) return;
+        wrap.innerHTML = '';
+        if (!items.length) { wrap.innerHTML = `<p class="muted" style="margin:0;font-size:12px;">${t.noDataYet}</p>`; return; }
+        items.forEach((n, i) => {
+          const row = document.createElement('a');
+          row.href = n.link; row.target = '_blank'; row.rel = 'noopener';
+          row.style.cssText = 'display:block;text-decoration:none;color:inherit;padding:8px 0;' + (i > 0 ? 'border-top:1px solid var(--white-3);' : '');
+          row.innerHTML = `
+            <div style="font-size:13px;font-weight:600;line-height:1.5;">${n.title}</div>
+            <div class="muted" style="font-size:11px;margin-top:4px;">${n.source_name} • ${timeAgoShort(n.pub_date)}</div>`;
+          wrap.appendChild(row);
+        });
+      }
+      renderNewsList('newsEgyptList', state.news.egypt);
+      renderNewsList('newsWorldList', state.news.world);
+
+      // Sports: standings table
+      const standWrap = document.getElementById('standingsList');
+      if (standWrap) {
+        standWrap.innerHTML = '';
+        if (!state.standings.length) {
+          standWrap.innerHTML = `<p class="muted" style="margin:0;font-size:12px;">${t.noDataYet}</p>`;
+        } else {
+          const table = document.createElement('table');
+          table.style.cssText = 'width:100%;border-collapse:collapse;font-size:12px;';
+          table.innerHTML = `<thead><tr style="color:var(--muted);text-align:start;">
+            <th style="padding:4px 2px;">#</th><th style="padding:4px 2px;text-align:start;">${t.tblTeam}</th>
+            <th style="padding:4px 2px;">${t.tblP}</th><th style="padding:4px 2px;">${t.tblW}</th>
+            <th style="padding:4px 2px;">${t.tblD}</th><th style="padding:4px 2px;">${t.tblL}</th>
+            <th style="padding:4px 2px;">${t.tblPts}</th></tr></thead>`;
+          const tbody = document.createElement('tbody');
+          state.standings.forEach((row) => {
+            const tr = document.createElement('tr');
+            tr.style.borderTop = '1px solid var(--white-3)';
+            const name = isAr ? row.teamName : (row.teamNameEn || row.teamName);
+            tr.innerHTML = `<td style="padding:6px 2px;">${fmtNum(row.rank)}</td>
+              <td style="padding:6px 2px;font-weight:600;">${name}</td>
+              <td style="padding:6px 2px;text-align:center;">${fmtNum(row.played)}</td>
+              <td style="padding:6px 2px;text-align:center;">${fmtNum(row.win)}</td>
+              <td style="padding:6px 2px;text-align:center;">${fmtNum(row.draw)}</td>
+              <td style="padding:6px 2px;text-align:center;">${fmtNum(row.loss)}</td>
+              <td style="padding:6px 2px;text-align:center;color:var(--gold);font-weight:700;">${fmtNum(row.points)}</td>`;
+            tbody.appendChild(tr);
+          });
+          table.appendChild(tbody);
+          standWrap.appendChild(table);
+        }
+      }
+
+      function renderFixtureList(elId, items) {
+        const wrap = document.getElementById(elId);
+        if (!wrap) return;
+        wrap.innerHTML = '';
+        if (!items.length) { wrap.innerHTML = `<p class="muted" style="margin:0;font-size:12px;">${t.noDataYet}</p>`; return; }
+        items.forEach((f, i) => {
+          const row = document.createElement('div');
+          row.style.cssText = 'padding:8px 0;' + (i > 0 ? 'border-top:1px solid var(--white-3);' : '');
+          const scoreTxt = (f.homeScore != null && f.awayScore != null) ? `${f.homeScore} - ${f.awayScore}` : (isAr ? 'لم تُلعب بعد' : 'Upcoming');
+          row.innerHTML = `
+            <div style="font-size:12px;color:var(--muted);">${f.competition || ''}</div>
+            <div style="font-size:13px;font-weight:600;margin-top:2px;">${f.homeTeam} ${t.vsLabel} ${f.awayTeam}</div>
+            <div style="font-size:12px;margin-top:2px;"><span style="color:var(--gold);font-weight:700;">${scoreTxt}</span>
+              <span class="muted"> • ${f.eventDate || ''} ${f.eventTime || ''}</span></div>`;
+          wrap.appendChild(row);
+        });
+      }
+      renderFixtureList('upcomingList', state.upcomingFixtures);
+      renderFixtureList('resultsList', state.resultFixtures);
+
+      // Trending today
+      const trendWrap = document.getElementById('trendingList');
+      if (trendWrap) {
+        trendWrap.innerHTML = '';
+        if (!state.trending.length) {
+          trendWrap.innerHTML = `<p class="muted" style="margin:0;font-size:12px;">${t.noDataYet}</p>`;
+        } else {
+          state.trending.forEach((tr, i) => {
+            const row = document.createElement('div');
+            row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:8px 0;' + (i > 0 ? 'border-top:1px solid var(--white-3);' : '');
+            row.innerHTML = `
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span style="color:var(--gold);font-weight:700;font-size:13px;">${fmtNum(i + 1)}</span>
+                <span style="font-size:13px;font-weight:600;">${tr.title}</span>
+              </div>
+              ${tr.approxTraffic ? `<span class="pill-badge" style="font-size:10px;">${tr.approxTraffic}</span>` : ''}`;
+            trendWrap.appendChild(row);
+          });
+        }
+      }
+
+      // Services & Opportunities (static curated links)
+      function renderLinkChips(elId, list) {
+        const wrap = document.getElementById(elId);
+        if (!wrap) return;
+        wrap.innerHTML = '';
+        list.forEach((it) => {
+          const b = document.createElement('button');
+          b.className = 'chip';
+          b.textContent = it.label;
+          b.onclick = () => window.open(it.url, '_blank', 'noopener');
+          wrap.appendChild(b);
+        });
+      }
+      renderLinkChips('servicesChips', t.services);
+      renderLinkChips('opportunitiesChips', t.opportunities);
+
       applyVisibility();
     }
 
@@ -1327,7 +1588,15 @@
       ['gold', 'fx', 'silver', 'calc', 'indices'].forEach(k => {
         document.getElementById('m-' + k).style.display = k === id ? 'block' : 'none';
       });
-      document.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('#tab-markets .sub-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function switchMoreTab(id, btn) {
+      ['news', 'sports', 'trending', 'services', 'opportunities'].forEach(k => {
+        document.getElementById('mo-' + k).style.display = k === id ? 'block' : 'none';
+      });
+      document.querySelectorAll('#tab-more .sub-tab').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
     }
 
