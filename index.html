@@ -161,13 +161,13 @@
     }
     .quick-tile { text-align: center; cursor: pointer; }
     .quick-tile .qt-icon {
-      width: 52px; height: 52px;
-      border-radius: 16px;
+      width: 44px; height: 44px;
+      border-radius: 14px;
       display: flex; align-items: center; justify-content: center;
-      font-size: 22px;
+      font-size: 19px;
       background: rgba(var(--glass-rgb), 0.5);
       border: 1px solid var(--gold-border);
-      margin: 0 auto 6px;
+      margin: 0 auto 5px;
       transition: transform 0.12s ease;
     }
     .quick-tile:active .qt-icon { transform: scale(0.92); }
@@ -225,6 +225,25 @@
       border-radius: 8px;
     }
     .sparkline { width: 100%; height: 48px; margin-top: 14px; }
+
+    /* Compact Today-screen hero + bento cards, so the daily info fits on
+       one screen without scrolling. Scoped to these two cards only. */
+    #secHero { padding: 13px; }
+    #secHero .hero-row { gap: 8px; }
+    #secHero .date-main { font-size: 16px; margin-bottom: 2px; }
+    #secHero .date-hijri { font-size: 11px; margin-bottom: 6px; }
+    #secHero .pill-badge { font-size: 10px; padding: 3px 8px; }
+    #secHero .weather-box { min-width: 70px; }
+    #secHero .weather-temp { font-size: 20px; }
+    #secHero .weather-desc { font-size: 10.5px; }
+    #secBento { margin-top: 10px; gap: 10px; }
+    #secBento .glass { padding: 12px; }
+    #secBento .bento-col { gap: 10px; }
+    #secBento .card-label { font-size: 11px; margin-bottom: 4px; }
+    #secBento .big-price { font-size: 18px; }
+    #secBento .med-price { font-size: 15px; }
+    #secBento .trend-up, #secBento .trend-down { font-size: 10px; margin-top: 2px; padding: 1px 6px; }
+    #secBento .sparkline { height: 30px; margin-top: 6px; }
 
     /* Buttons & Inputs */
     .gold-btn {
@@ -656,11 +675,11 @@
           <div>
             <div class="date-main" id="gregDate"></div>
             <div class="date-hijri" id="hijriDate"></div>
-            <div style="font-size:26px;font-weight:700;color:var(--gold);margin-top:6px;letter-spacing:0.5px;" id="liveClock">--:--:--</div>
+            <div style="font-size:19px;font-weight:700;color:var(--gold);margin-top:4px;letter-spacing:0.5px;" id="liveClock">--:--:--</div>
             <span class="pill-badge">● <span data-i18n="cairoLabel">القاهرة</span> • <span id="lastUpdated"></span></span>
           </div>
           <div class="weather-box">
-            <div style="font-size:34px;" id="weatherIcon">☀️</div>
+            <div style="font-size:26px;" id="weatherIcon">☀️</div>
             <div class="weather-temp" id="weatherTemp">22°</div>
             <div class="weather-desc" id="weatherDesc">مشمس</div>
           </div>
@@ -695,7 +714,7 @@
           </div>
           <div class="glass" style="cursor:pointer;" onclick="navigateToResult('remind')">
             <div class="card-label">🔔 <span data-i18n="navRemind">ذكرني</span></div>
-            <div class="muted" style="font-size:11px;margin-top:2px;" data-i18n="remindCardSub">مهامك وتذكيراتك وملاحظاتك</div>
+            <div class="muted" style="font-size:10.5px;margin-top:2px;" data-i18n="remindCardSub">مهامك وتذكيراتك وملاحظاتك</div>
           </div>
         </div>
       </div>
