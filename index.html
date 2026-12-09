@@ -815,10 +815,11 @@
       </div>
 
       <div id="m-indices" style="display:none;">
+        <div style="color:var(--gold);font-weight:700;font-size:13px;margin-bottom:8px;">🇪🇬 <span data-i18n="indicesTitle">مؤشر EGX30 وأبرز أسهم البورصة المصرية</span></div>
         <div class="glass" id="indicesList"></div>
         <div class="muted" style="font-size:11px;margin-top:10px;text-align:center;" data-i18n="indicesSourceNote">البيانات محدّثة تلقائيًا كل ساعة من Yahoo Finance (مصدر مفتوح ومجاني)</div>
-        <a class="gold-btn mt-14" style="width:100%;justify-content:center;text-decoration:none;" href="https://finance.yahoo.com/world-indices/" target="_blank" rel="noopener">
-          <span data-i18n="indicesSourceBtn">تابع كل مؤشرات البورصة العالمية مباشرة</span> ↗
+        <a class="gold-btn mt-14" style="width:100%;justify-content:center;text-decoration:none;" href="https://finance.yahoo.com/quote/%5ECASE30" target="_blank" rel="noopener">
+          <span data-i18n="indicesSourceBtn">تابع مؤشر البورصة المصرية مباشرة</span> ↗
         </a>
       </div>
 
@@ -1296,10 +1297,15 @@
         trxUsd: 0, trxEgp: 0, tonUsd: 0, tonEgp: 0, avaxUsd: 0, avaxEgp: 0
       }, JSON.parse(localStorage.getItem('elyoum_prices') || 'null') || {}),
       indices: [
-        { key: 'egx30', nameAr: 'مؤشر EGX30', nameEn: 'EGX 30 (Egypt)', value: 31500, changePercent: 0.3, url: 'https://finance.yahoo.com/quote/%5ECASE30' },
-        { key: 'sp500', nameAr: 'S&P 500', nameEn: 'S&P 500', value: 6050, changePercent: 0.2, url: 'https://finance.yahoo.com/quote/%5EGSPC' },
-        { key: 'dowjones', nameAr: 'داو جونز', nameEn: 'Dow Jones', value: 43800, changePercent: -0.1, url: 'https://finance.yahoo.com/quote/%5EDJI' },
-        { key: 'nasdaq', nameAr: 'ناسداك', nameEn: 'Nasdaq', value: 19500, changePercent: 0.4, url: 'https://finance.yahoo.com/quote/%5EIXIC' }
+        { key: 'egx30', nameAr: 'مؤشر EGX30', nameEn: 'EGX 30 (Egypt)', value: 51000, changePercent: 0.3, url: 'https://finance.yahoo.com/quote/%5ECASE30' },
+        { key: 'comi', nameAr: 'البنك التجاري الدولي (COMI)', nameEn: 'Commercial International Bank (COMI)', value: 126, changePercent: -0.6, url: 'https://finance.yahoo.com/quote/COMI.CA' },
+        { key: 'tmgh', nameAr: 'طلعت مصطفى القابضة (TMGH)', nameEn: 'Talaat Moustafa Group (TMGH)', value: 90, changePercent: 0.9, url: 'https://finance.yahoo.com/quote/TMGH.CA' },
+        { key: 'hrho', nameAr: 'المجموعة المالية هيرميس (HRHO)', nameEn: 'EFG Hermes Holding (HRHO)', value: 27, changePercent: -1.5, url: 'https://finance.yahoo.com/quote/HRHO.CA' },
+        { key: 'swdy', nameAr: 'السويدي إليكتريك (SWDY)', nameEn: 'Elsewedy Electric (SWDY)', value: 116, changePercent: -0.8, url: 'https://finance.yahoo.com/quote/SWDY.CA' },
+        { key: 'esrs', nameAr: 'حديد عز (ESRS)', nameEn: 'Ezz Steel (ESRS)', value: 141, changePercent: 0, url: 'https://finance.yahoo.com/quote/EGS3C251C013-EGP.CA' },
+        { key: 'efid', nameAr: 'إيديتا للصناعات الغذائية (EFID)', nameEn: 'Edita Food Industries (EFID)', value: 21, changePercent: 2.9, url: 'https://finance.yahoo.com/quote/EFID.CA' },
+        { key: 'etel', nameAr: 'المصرية للاتصالات (ETEL)', nameEn: 'Telecom Egypt (ETEL)', value: 135, changePercent: 1.5, url: 'https://finance.yahoo.com/quote/ETEL.CA' },
+        { key: 'crst', nameAr: 'كريست مارك للمقاولات (CRST)', nameEn: 'Creast Mark Contracting (CRST)', value: 0.91, changePercent: -7.1, url: 'https://finance.yahoo.com/quote/EGS23141C012.CA' }
       ],
       news: { egypt: [], world: [] },
       trending: [],
@@ -2049,11 +2055,12 @@
         }
 
         if (indices && indices.length) {
+          const indicesOrder = ['egx30', 'comi', 'tmgh', 'hrho', 'swdy', 'esrs', 'efid', 'etel', 'crst'];
           state.indices = indices.map((r) => ({
             key: r.item_key, nameAr: r.name_ar, nameEn: r.name_en,
             value: Number(r.value), changePercent: Number(r.change_percent),
             url: r.external_url
-          }));
+          })).sort((a, b) => indicesOrder.indexOf(a.key) - indicesOrder.indexOf(b.key));
         }
 
         if (newsRows && newsRows.length) {
@@ -2099,8 +2106,9 @@
         astronomyShort: 'الفلك', moonPhaseShort: 'هلال متناقص', moonIllumShort: 'الإضاءة 24%',
         tipTitle: 'نصيحة وقصة اليوم', readStory: 'اقرأ القصة', privacyLink: 'سياسة الخصوصية', adminLink: 'لوحة التحكم',
         mMetals: 'المعادن', mFx: 'العملات', mCalc: 'الحاسبة', mIndices: 'المؤشرات', mCrypto: 'العملات الرقمية',
+        indicesTitle: 'مؤشر EGX30 وأبرز أسهم البورصة المصرية',
         indicesSourceNote: 'البيانات محدّثة تلقائيًا كل ساعة من Yahoo Finance (مصدر مفتوح ومجاني)',
-        indicesSourceBtn: 'تابع كل مؤشرات البورصة العالمية مباشرة',
+        indicesSourceBtn: 'تابع مؤشر البورصة المصرية مباشرة',
         btcLabel: 'بيتكوين (BTC)', cryptoSourceNote: 'البيانات محدّثة تلقائيًا كل ساعة من CoinGecko (مصدر مفتوح ومجاني)',
         altcoinsTitle: 'أهم 9 عملات رقمية أخرى',
         altcoins: [
@@ -2221,8 +2229,9 @@
         astronomyShort: 'Astronomy', moonPhaseShort: 'Waning Crescent', moonIllumShort: '24% Illumination',
         tipTitle: 'Daily Tip & Story', readStory: 'Read Story', privacyLink: 'Privacy Policy', adminLink: 'Admin Panel',
         mMetals: 'Metals', mFx: 'FX Rates', mCalc: 'Calculator', mIndices: 'Indices', mCrypto: 'Crypto',
+        indicesTitle: 'EGX30 index & leading Egyptian Exchange stocks',
         indicesSourceNote: 'Auto-updated hourly from Yahoo Finance (free, open source)',
-        indicesSourceBtn: 'Follow all world market indices live',
+        indicesSourceBtn: 'Follow the Egyptian Exchange index live',
         btcLabel: 'Bitcoin (BTC)', cryptoSourceNote: 'Auto-updated hourly from CoinGecko (free, open source)',
         altcoinsTitle: 'Top 9 Other Cryptocurrencies',
         altcoins: [
