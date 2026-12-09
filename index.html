@@ -667,6 +667,39 @@
         </div>
       </div>
 
+      <div class="bento" id="secBento">
+        <div class="glass" style="display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <div class="card-label">🪙 <span data-i18n="gold21">الذهب عيار 21</span></div>
+            <div class="big-price" id="homeGold21">3,750</div>
+            <span class="trend-up" id="homeGold21Trend">+0.4%</span>
+          </div>
+          <svg class="sparkline" viewBox="0 0 160 48" fill="none">
+            <defs>
+              <linearGradient id="gFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#C9A227" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#C9A227" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path id="sparkFill" d="M2 40 C30 28, 55 34, 80 22 C105 10, 130 18, 156 6 L156 48 L2 48 Z" fill="url(#gFill)"/>
+            <path id="sparkLine" d="M2 40 C30 28, 55 34, 80 22 C105 10, 130 18, 156 6" stroke="#C9A227" stroke-width="2.5" stroke-linecap="round"/>
+            <circle id="sparkDot" cx="156" cy="6" r="4" fill="#C9A227"/>
+          </svg>
+        </div>
+
+        <div class="bento-col">
+          <div class="glass">
+            <div class="card-label">💵 <span data-i18n="usd">الدولار</span></div>
+            <div class="med-price" id="homeUsd">49.20</div>
+            <span class="trend-up" id="homeUsdTrend">+0.05</span>
+          </div>
+          <div class="glass" style="cursor:pointer;" onclick="navigateToResult('remind')">
+            <div class="card-label">🔔 <span data-i18n="navRemind">ذكرني</span></div>
+            <div class="muted" style="font-size:11px;margin-top:2px;" data-i18n="remindCardSub">مهامك وتذكيراتك وملاحظاتك</div>
+          </div>
+        </div>
+      </div>
+
       <div style="text-align:center;margin:14px 0 6px;">
         <h2 style="margin:0;font-size:20px;color:var(--gold);" data-i18n="launcherTitle">معلوماتك اليومية</h2>
         <p class="muted" style="margin:4px 0 0;font-size:13px;" data-i18n="launcherSubtitle">كل المعلومات المهمة في مكان واحد</p>
@@ -707,39 +740,6 @@
         <div class="quick-tile" onclick="navigateToResult('inspire')">
           <div class="qt-icon">🌙✨</div>
           <div class="qt-label" data-i18n="navInspire">إلهام</div>
-        </div>
-      </div>
-
-      <div class="bento" id="secBento">
-        <div class="glass" style="display:flex;flex-direction:column;justify-content:space-between;">
-          <div>
-            <div class="card-label">🪙 <span data-i18n="gold21">الذهب عيار 21</span></div>
-            <div class="big-price" id="homeGold21">3,750</div>
-            <span class="trend-up" id="homeGold21Trend">+0.4%</span>
-          </div>
-          <svg class="sparkline" viewBox="0 0 160 48" fill="none">
-            <defs>
-              <linearGradient id="gFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#C9A227" stop-opacity="0.35"/>
-                <stop offset="100%" stop-color="#C9A227" stop-opacity="0"/>
-              </linearGradient>
-            </defs>
-            <path id="sparkFill" d="M2 40 C30 28, 55 34, 80 22 C105 10, 130 18, 156 6 L156 48 L2 48 Z" fill="url(#gFill)"/>
-            <path id="sparkLine" d="M2 40 C30 28, 55 34, 80 22 C105 10, 130 18, 156 6" stroke="#C9A227" stroke-width="2.5" stroke-linecap="round"/>
-            <circle id="sparkDot" cx="156" cy="6" r="4" fill="#C9A227"/>
-          </svg>
-        </div>
-
-        <div class="bento-col">
-          <div class="glass">
-            <div class="card-label">💵 <span data-i18n="usd">الدولار</span></div>
-            <div class="med-price" id="homeUsd">49.20</div>
-            <span class="trend-up" id="homeUsdTrend">+0.05</span>
-          </div>
-          <div class="glass" style="cursor:pointer;" onclick="navigateToResult('remind')">
-            <div class="card-label">🔔 <span data-i18n="navRemind">ذكرني</span></div>
-            <div class="muted" style="font-size:11px;margin-top:2px;" data-i18n="remindCardSub">مهامك وتذكيراتك وملاحظاتك</div>
-          </div>
         </div>
       </div>
 
@@ -2337,7 +2337,6 @@
         ],
         services: [
           { label: '🇪🇬 بوابة مصر الرقمية (ضرائب، تأمينات، توثيق)', url: 'https://digital.gov.eg' },
-          { label: '📝 تطبيق "أرغب في عمل توكيل" (حجز موعد توثيق)', url: 'https://apps.apple.com/app/id1569193139' },
           { label: '🧾 مصلحة الضرائب المصرية', url: 'https://www.eta.gov.eg' },
           { label: '🏦 التأمينات الاجتماعية (ناصي)', url: 'https://www.nosi.gov.eg' },
           { label: '⚖️ وزارة العدل (الشهر العقاري والتوثيق)', url: 'https://moj.gov.eg' },
@@ -2511,7 +2510,6 @@
         ],
         services: [
           { label: '🇪🇬 Digital Egypt Portal (tax, insurance, notary)', url: 'https://digital.gov.eg' },
-          { label: '📝 "I want a Power of Attorney" app (book a notary slot)', url: 'https://apps.apple.com/app/id1569193139' },
           { label: '🧾 Egyptian Tax Authority', url: 'https://www.eta.gov.eg' },
           { label: '🏦 Social Insurance (NOSI)', url: 'https://www.nosi.gov.eg' },
           { label: '⚖️ Ministry of Justice (Real Estate Registry & Notary)', url: 'https://moj.gov.eg' },
