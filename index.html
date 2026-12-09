@@ -1807,12 +1807,21 @@
       render();
     }
 
+    // --- Lightweight, privacy-friendly analytics (self-hosted, no 3rd party) ---
+    function logPageView(tab, isNewSession) {
+      if (!sb) return;
+      try {
+        sb.from('page_views').insert({ tab, lang: state.lang, is_new_session: !!isNewSession }).then(() => {});
+      } catch {}
+    }
+
     function switchTab(id, btn) {
       document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
       document.getElementById('tab-' + id).classList.add('active');
       document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      logPageView(id, false);
     }
 
     function switchMarketTab(id, btn) {
@@ -2241,6 +2250,9 @@
     }
 
     refreshNotifyBtn();
+
+    // Log one page view for the initial screen (the launcher is shown first).
+    logPageView('launcher', true);
   </script>
 </body>
 </html>

@@ -158,6 +158,14 @@
         </div>
 
         <div class="card">
+          <h2 id="secStats">إحصائيات الزيارات</h2>
+          <p style="font-size:12px;color:var(--muted);line-height:1.7;margin:-6px 0 14px;">
+            إحصائيات مبسّطة، مُسجّلة مباشرة على Supabase (مفيش أي أداة خارجية أو حساب تاني مطلوب).
+          </p>
+          <div id="statsBody" style="font-size:13px;line-height:2;"></div>
+        </div>
+
+        <div class="card">
           <h2 id="secAbout">عن الحفظ المباشر</h2>
           <p style="font-size:13px;color:var(--muted);line-height:1.7;">
             الأسعار دي بتتسجل مباشرة في جدول <code>market_prices</code> على Supabase، والموقع العام (elyoum.live) بيقرأها لحظيًا من نفس الجدول — مفيش تخزين محلي في المتصفح بعد دلوقتي.
@@ -275,6 +283,39 @@
       document.getElementById('adminBody').style.display = 'block';
       document.getElementById('configWarning').style.display = sb ? 'none' : 'block';
       await loadCurrentPrices();
+      await loadStats();
+    }
+
+    async function loadStats() {
+      const el = document.getElementById('statsBody');
+      if (!sb) { el.textContent = '—'; return; }
+      el.textContent = lang === 'ar' ? 'جارِ التحميل...' : 'Loading...';
+      const since = (days) => new Date(Date.now() - days * 86400000).toISOString();
+      const [today, last7, last30, byTab] = await Promise.all([
+        sb.from('page_views').select('id', { count: 'exact', head: true }).gte('viewed_at', since(1)),
+        sb.from('page_views').select('id', { count: 'exact', head: true }).gte('viewed_at', since(7)),
+        sb.from('page_views').select('id', { count: 'exact', head: true }).gte('viewed_at', since(30)),
+        sb.from('page_views').select('tab').gte('viewed_at', since(7)),
+      ]);
+      const tabCounts = {};
+      (byTab.data || []).forEach((r) => { tabCounts[r.tab] = (tabCounts[r.tab] || 0) + 1; });
+      const topTabs = Object.entries(tabCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      const isAr = lang === 'ar';
+      const labels = isAr
+        ? { views24: 'مشاهدات آخر 24 ساعة', views7: 'آخر 7 أيام', views30: 'آخر 30 يوم', top: 'أكتر التبويبات زيارة (7 أيام)' }
+        : { views24: 'Views, last 24h', views7: 'Last 7 days', views30: 'Last 30 days', top: 'Most-viewed tabs (7 days)' };
+      let html = `
+        <div>${labels.views24}: <b>${today.count ?? 0}</b></div>
+        <div>${labels.views7}: <b>${last7.count ?? 0}</b></div>
+        <div>${labels.views30}: <b>${last30.count ?? 0}</b></div>
+        <div style="margin-top:8px;">${labels.top}:</div>`;
+      if (topTabs.length === 0) {
+        html += `<div class="muted">${isAr ? 'لسه مفيش بيانات كفاية' : 'Not enough data yet'}</div>`;
+      } else {
+        html += '<ol style="margin:4px 0 0;padding-inline-start:20px;">' +
+          topTabs.map(([tab, count]) => `<li>${tab} — ${count}</li>`).join('') + '</ol>';
+      }
+      el.innerHTML = html;
     }
 
     function applyLang() {
@@ -285,6 +326,7 @@
       document.getElementById('viewAppBtn').textContent = isAr ? 'فتح التطبيق ↗' : 'Open App ↗';
       document.getElementById('secPrices').textContent = isAr ? 'تحديث أسعار السوق المباشرة' : 'Update Live Market Prices';
       document.getElementById('secAbout').textContent = isAr ? 'عن الحفظ المباشر' : 'About Live Saving';
+      document.getElementById('secStats').textContent = isAr ? 'إحصائيات الزيارات' : 'Visit Stats';
       document.getElementById('savePricesBtn').textContent = isAr ? 'حفظ ونشر على elyoum.live' : 'Save & publish to elyoum.live';
       document.getElementById('logoutBtn').textContent = isAr ? 'خروج' : 'Log out';
     }
@@ -292,6 +334,7 @@
       lang = lang === 'ar' ? 'en' : 'ar';
       localStorage.setItem('elyoum_lang', lang);
       applyLang();
+      if (document.getElementById('adminBody').style.display !== 'none') loadStats();
     }
     applyLang();
 
