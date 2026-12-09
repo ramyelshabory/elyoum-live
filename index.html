@@ -333,6 +333,15 @@
       padding-bottom: 8px;
       border-bottom: 1px solid var(--white-3);
     }
+    .stock-row-clickable { cursor: pointer; }
+    .stock-row-clickable:active { opacity: 0.7; }
+    .stock-detail-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 2px;
+    }
     .stock-head-label {
       color: var(--gold);
       font-weight: 700;
@@ -1184,6 +1193,20 @@
         <div class="settings-group-label" data-i18n="storyArchiveLabel">اقتباسات سابقة</div>
         <div id="storyArchiveList"></div>
       </div>
+    </div>
+  </div>
+
+  <!-- Stock Detail Modal -->
+  <div class="modal-backdrop" id="stockModal" onclick="if(event.target===this) closeStockModal()">
+    <div class="modal-sheet">
+      <div class="list-row">
+        <h3 style="margin:0;color:var(--gold);" id="stockModalName"></h3>
+        <button class="icon-btn" onclick="closeStockModal()">✕</button>
+      </div>
+      <div style="margin-top:10px;" id="stockModalBody"></div>
+      <a class="gold-btn mt-14" style="width:100%;justify-content:center;text-decoration:none;display:none;" id="stockModalLink" target="_blank" rel="noopener">
+        <span data-i18n="indicesSourceBtn">تابع مؤشر البورصة المصرية مباشرة</span> ↗
+      </a>
     </div>
   </div>
 
@@ -2107,6 +2130,8 @@
             key: r.item_key, nameAr: r.name_ar, nameEn: r.name_en,
             open: r.open_price != null ? Number(r.open_price) : null,
             value: Number(r.value), changePercent: Number(r.change_percent),
+            changeAmount: r.change_amount != null ? Number(r.change_amount) : null,
+            sourceName: r.source_name, updatedAt: r.updated_at,
             url: r.external_url
           })).sort((a, b) => indicesOrder.indexOf(a.key) - indicesOrder.indexOf(b.key));
         }
@@ -2610,19 +2635,13 @@
           const pctTxt = (pct >= 0 ? '+' : '') + fmtNum(pct.toFixed(2)) + '%';
 
           const row = document.createElement('div');
-          row.className = 'stock-row';
+          row.className = 'stock-row stock-row-clickable';
           if (i > 0) row.style.borderTop = '1px solid var(--white-3)';
+          row.onclick = () => openStockModal(idx.key);
 
-          const nameEl = document.createElement(idx.url ? 'a' : 'span');
+          const nameEl = document.createElement('span');
           nameEl.className = 'stock-name';
           nameEl.textContent = isAr ? idx.nameAr : idx.nameEn;
-          if (idx.url) {
-            nameEl.href = idx.url;
-            nameEl.target = '_blank';
-            nameEl.rel = 'noopener';
-            nameEl.style.color = 'var(--text)';
-            nameEl.style.textDecoration = 'none';
-          }
 
           const openEl = document.createElement('span');
           openEl.className = 'stock-metric';
@@ -3121,6 +3140,71 @@
 
     function openStoryModal() { document.getElementById('storyModal').classList.add('open'); }
     function closeStoryModal() { document.getElementById('storyModal').classList.remove('open'); }
+
+    // --- Stock detail modal (opened instead of navigating to an external link) ---
+    function openStockModal(key) {
+      const idx = (state.indices || []).find(s => s.key === key);
+      if (!idx) return;
+      const isAr = state.lang === 'ar';
+      const fmtPrice = (n) => fmtNum(Number(n).toFixed(n < 10 ? 2 : (n < 1000 ? 2 : 0)));
+      const pct = idx.changePercent;
+      const pctClass = pct >= 0 ? 'trend-up' : 'trend-down';
+      const pctTxt = (pct >= 0 ? '+' : '') + fmtNum(pct.toFixed(2)) + '%';
+      const changeAmt = idx.changeAmount != null
+        ? idx.changeAmount
+        : (idx.open != null ? idx.value - idx.open : null);
+      const amtTxt = changeAmt != null ? (changeAmt >= 0 ? '+' : '') + fmtPrice(changeAmt) : '—';
+
+      document.getElementById('stockModalName').textContent = isAr ? idx.nameAr : idx.nameEn;
+
+      const rows = [
+        { label: isAr ? 'سعر الفتح' : 'Open price', value: idx.open != null ? fmtPrice(idx.open) : '—' },
+        { label: isAr ? 'سعر الإغلاق' : 'Close price', value: fmtPrice(idx.value) },
+        { label: isAr ? 'التغير' : 'Change', value: amtTxt, cls: pctClass },
+        { label: isAr ? 'نسبة التغير' : 'Change %', value: pctTxt, cls: pctClass },
+      ];
+      if (idx.updatedAt) {
+        const mins = Math.max(0, Math.round((Date.now() - new Date(idx.updatedAt).getTime()) / 60000));
+        const ago = mins < 60
+          ? (isAr ? `منذ ${fmtNum(mins)} ${mins === 1 ? 'دقيقة' : 'دقيقة'}` : `${mins}m ago`)
+          : (isAr ? `منذ ${fmtNum(Math.round(mins / 60))} ساعة` : `${Math.round(mins / 60)}h ago`);
+        rows.push({ label: isAr ? 'آخر تحديث' : 'Last updated', value: ago });
+      }
+      if (idx.sourceName) {
+        rows.push({ label: isAr ? 'المصدر' : 'Source', value: idx.sourceName });
+      }
+
+      const body = document.getElementById('stockModalBody');
+      body.innerHTML = '';
+      rows.forEach((r, i) => {
+        const line = document.createElement('div');
+        line.className = 'stock-detail-row';
+        if (i > 0) line.style.borderTop = '1px solid var(--white-3)';
+        const lbl = document.createElement('span');
+        lbl.className = 'muted';
+        lbl.style.fontSize = '13px';
+        lbl.textContent = r.label;
+        const val = document.createElement('span');
+        val.style.fontWeight = '700';
+        val.style.fontSize = '15px';
+        if (r.cls) val.className = r.cls;
+        val.textContent = r.value;
+        line.appendChild(lbl);
+        line.appendChild(val);
+        body.appendChild(line);
+      });
+
+      const linkBtn = document.getElementById('stockModalLink');
+      if (idx.url) {
+        linkBtn.href = idx.url;
+        linkBtn.style.display = 'flex';
+      } else {
+        linkBtn.style.display = 'none';
+      }
+
+      document.getElementById('stockModal').classList.add('open');
+    }
+    function closeStockModal() { document.getElementById('stockModal').classList.remove('open'); }
 
     // --- Favorites (news items saved by the visitor, stored locally) ---
     function getFavorites() {
