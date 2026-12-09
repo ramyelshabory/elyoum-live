@@ -163,8 +163,8 @@
 
   <script>
     // Same values as index.html's CONFIG — fill both in together.
-    const SUPABASE_URL = '';
-    const SUPABASE_ANON_KEY = '';
+    const SUPABASE_URL = 'https://mxaiwfevheypzvhvzosp.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im14YWl3ZmV2aGV5cHp2aHZ6b3NwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3NjcyMjUsImV4cCI6MjExMjM0MzIyNX0.V_pcw2n9QgVTCCHsgXNUmIkk-y2I_TpYsHFtzaVe4Xw';
     const sb = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase)
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
