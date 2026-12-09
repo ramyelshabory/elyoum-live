@@ -433,6 +433,7 @@
         </div>
       </div>
       <div class="header-actions">
+        <button class="icon-btn" id="notifyBtn" title="Notifications" onclick="toggleNotifications()">🔔</button>
         <button class="lang-btn" id="langBtn" onclick="toggleLanguage()">EN</button>
         <button class="icon-btn" title="Refresh" onclick="refreshToast()">↻</button>
       </div>
@@ -1163,6 +1164,66 @@
     // iOS Safari never fires beforeinstallprompt — show the manual "Add to
     // Home Screen" hint instead, if not already dismissed/installed.
     if (state.isIosSafari) showInstallBanner();
+
+    // --- Price-alert push notifications ---
+    const VAPID_PUBLIC_KEY = 'BA_XG3v3tbIuwoK2YjsMx_vBgmWnICze7-QoMlkbaz3-KCutu4cPaHQsTIrnu73987rwuFZ3Ah6bzsQ3smf7hSE';
+
+    function urlBase64ToUint8Array(base64) {
+      const padding = '='.repeat((4 - (base64.length % 4)) % 4);
+      const b64 = (base64 + padding).replace(/-/g, '+').replace(/_/g, '/');
+      const raw = atob(b64);
+      return Uint8Array.from([...raw].map((c) => c.charCodeAt(0)));
+    }
+
+    async function getExistingPushSubscription() {
+      if (!('serviceWorker' in navigator) || !('PushManager' in window)) return null;
+      const reg = await navigator.serviceWorker.ready;
+      return reg.pushManager.getSubscription();
+    }
+
+    async function refreshNotifyBtn() {
+      const btn = document.getElementById('notifyBtn');
+      if (!('PushManager' in window) || !sb) { btn.style.display = 'none'; return; }
+      const sub = await getExistingPushSubscription();
+      btn.textContent = sub ? '🔔' : '🔕';
+      btn.title = sub ? (state.lang === 'ar' ? 'الإشعارات مفعّلة — اضغط للإيقاف' : 'Notifications on — tap to turn off')
+                       : (state.lang === 'ar' ? 'فعّل إشعارات تغيّر الأسعار' : 'Enable price-change alerts');
+    }
+
+    async function toggleNotifications() {
+      if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+        alert(state.lang === 'ar' ? 'المتصفح ده مايدعمش الإشعارات' : 'This browser does not support push notifications');
+        return;
+      }
+      if (!sb) return;
+
+      const existing = await getExistingPushSubscription();
+      if (existing) {
+        await sb.from('push_subscriptions').delete().eq('endpoint', existing.endpoint);
+        await existing.unsubscribe();
+        await refreshNotifyBtn();
+        return;
+      }
+
+      const permission = await Notification.requestPermission();
+      if (permission !== 'granted') return;
+
+      const reg = await navigator.serviceWorker.ready;
+      const sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
+      });
+      const json = sub.toJSON();
+      await sb.from('push_subscriptions').insert({
+        endpoint: json.endpoint,
+        p256dh: json.keys.p256dh,
+        auth: json.keys.auth,
+        lang: state.lang,
+      });
+      await refreshNotifyBtn();
+    }
+
+    refreshNotifyBtn();
   </script>
 </body>
 </html>
