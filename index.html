@@ -479,6 +479,7 @@
         </div>
       </div>
       <div class="header-actions">
+        <button class="icon-btn" id="searchBtn" title="Search" onclick="openSearchModal()">🔍</button>
         <button class="icon-btn" id="notifyBtn" title="Notifications" onclick="toggleNotifications()">🔔</button>
         <button class="icon-btn" id="settingsBtn" title="Settings" onclick="openSettingsModal()">⚙️</button>
         <button class="lang-btn" id="langBtn" onclick="toggleLanguage()">EN</button>
@@ -722,6 +723,7 @@
         <button class="sub-tab" data-subtab2="trending" onclick="switchMoreTab('trending', this)" data-i18n="moreTrending">الأكثر بحثاً</button>
         <button class="sub-tab" data-subtab2="services" onclick="switchMoreTab('services', this)" data-i18n="moreServices">الخدمات</button>
         <button class="sub-tab" data-subtab2="opportunities" onclick="switchMoreTab('opportunities', this)" data-i18n="moreOpportunities">الفرص</button>
+        <button class="sub-tab" data-subtab2="favorites" onclick="switchMoreTab('favorites', this)" data-i18n="favoritesTab">المفضلة</button>
       </div>
 
       <div id="mo-news">
@@ -771,31 +773,50 @@
           <div class="chip-wrap" id="opportunitiesChips"></div>
         </div>
       </div>
+
+      <div id="mo-favorites" style="display:none;">
+        <div class="glass">
+          <div style="color:var(--gold);font-weight:700;font-size:13px;margin-bottom:10px;">⭐ <span data-i18n="favoritesTab">المفضلة</span></div>
+          <div id="favoritesList"></div>
+        </div>
+      </div>
     </main>
 
     <!-- Floating Bottom Dock -->
     <nav class="dock">
-      <button class="dock-btn active" onclick="switchTab('home', this)">
+      <button class="dock-btn active" data-tab="home" onclick="switchTab('home', this)">
         <span class="dock-icon">☀️</span>
         <span data-i18n="navHome">اليوم</span>
       </button>
-      <button class="dock-btn" onclick="switchTab('markets', this)">
+      <button class="dock-btn" data-tab="markets" onclick="switchTab('markets', this)">
         <span class="dock-icon">📈</span>
         <span data-i18n="navMarkets">الأسعار</span>
       </button>
-      <button class="dock-btn" onclick="switchTab('inspire', this)">
+      <button class="dock-btn" data-tab="inspire" onclick="switchTab('inspire', this)">
         <span class="dock-icon">✨</span>
         <span data-i18n="navInspire">إلهام</span>
       </button>
-      <button class="dock-btn" onclick="switchTab('astro', this)">
+      <button class="dock-btn" data-tab="astro" onclick="switchTab('astro', this)">
         <span class="dock-icon">🌙</span>
         <span data-i18n="navAstro">الفلك</span>
       </button>
-      <button class="dock-btn" onclick="switchTab('more', this)">
+      <button class="dock-btn" data-tab="more" onclick="switchTab('more', this)">
         <span class="dock-icon">📰</span>
         <span data-i18n="navMore">المزيد</span>
       </button>
     </nav>
+  </div>
+
+  <!-- Search Modal -->
+  <div class="modal-backdrop" id="searchModal" onclick="if(event.target===this) closeSearchModal()">
+    <div class="modal-sheet">
+      <div class="list-row">
+        <h3 style="margin:0;color:var(--gold);" data-i18n="searchTitle">البحث في الموقع</h3>
+        <button class="icon-btn" onclick="closeSearchModal()">✕</button>
+      </div>
+      <input type="text" id="searchInput" class="input-field" style="width:100%;margin-top:4px;" oninput="onSearchInput()" />
+      <div id="searchResults" style="margin-top:12px;max-height:55vh;overflow-y:auto;"></div>
+    </div>
   </div>
 
   <!-- Story Modal -->
@@ -1185,7 +1206,10 @@
         indicesSourceBtn: 'تابع كل مؤشرات البورصة العالمية مباشرة',
         settingsTitle: 'الإعدادات', paletteLabel: 'نظام الألوان', sectionsLabel: 'ما يظهر في التطبيق',
         calcTitle: 'حاسبة الذهب والمصنعية', weightLbl: 'الوزن (جرام)', karatLbl: 'العيار', makingLbl: 'المصنعية للجرام', calcBtn: 'احسب السعر الإجمالي',
-        storyTag: 'اقتباس ملهم', readTime: 'يتجدد كل ٦ ساعات', storyArchiveLabel: 'اقتباسات سابقة', onThisDay: 'حدث في مثل هذا اليوم', riddleTitle: 'فزورة اليوم',
+        storyTag: 'اقتباس ملهم', readTime: 'يتجدد كل ٦ ساعات', storyArchiveLabel: 'اقتباسات سابقة',
+        searchTitle: 'البحث في الموقع', searchPlaceholder: 'دور على سعر، مؤشر، خبر، خدمة...', noSearchResults: 'مفيش نتائج، جرّب كلمة تانية',
+        favoritesTab: 'المفضلة', noFavoritesYet: 'لسه مفيش حاجة في المفضلة. اضغط ⭐ جنب أي خبر لحفظه هنا.',
+        onThisDay: 'حدث في مثل هذا اليوم', riddleTitle: 'فزورة اليوم',
         pollTitle: 'استطلاع اليوم', yes: 'نعم', no: 'لا',
         moonTitle: 'طور القمر اليوم', moonFull: 'هلال متناقص • الإضاءة 24%', moonFact: 'يقترب القمر من نهاية الدورة القمرية وبداية شهر هجري جديد.',
         horoscopesTitle: 'الأبراج اليومية', nearbyTitle: 'حولك الآن • خرائط جوجل', nearbyDesc: 'اضغط على أي خدمة لفتح أقرب مكان لك مباشرة عبر خرائط جوجل:',
@@ -1251,7 +1275,10 @@
         indicesSourceBtn: 'Follow all world market indices live',
         settingsTitle: 'Settings', paletteLabel: 'Color Theme', sectionsLabel: "What's shown in the app",
         calcTitle: 'Gold & Making Calculator', weightLbl: 'Weight (grams)', karatLbl: 'Karat', makingLbl: 'Making Fee / gram', calcBtn: 'Calculate Total',
-        storyTag: 'Inspiring Quote', readTime: 'Refreshes every 6h', storyArchiveLabel: 'Earlier quotes', onThisDay: 'On This Day', riddleTitle: 'Daily Riddle',
+        storyTag: 'Inspiring Quote', readTime: 'Refreshes every 6h', storyArchiveLabel: 'Earlier quotes',
+        searchTitle: 'Search the site', searchPlaceholder: 'Search a price, index, news, service...', noSearchResults: 'No results, try another word',
+        favoritesTab: 'Favorites', noFavoritesYet: 'Nothing saved yet. Tap ⭐ next to a news item to save it here.',
+        onThisDay: 'On This Day', riddleTitle: 'Daily Riddle',
         pollTitle: 'Daily Poll', yes: 'Yes', no: 'No',
         moonTitle: "Today's Moon Phase", moonFull: 'Waning Crescent • 24% Lit', moonFact: 'The Moon is nearing the end of its lunar cycle ahead of a new Hijri month.',
         horoscopesTitle: 'Daily Horoscopes', nearbyTitle: 'Nearby • Google Maps', nearbyDesc: 'Tap any service to open the nearest location directly in Google Maps:',
@@ -1483,13 +1510,28 @@
         if (!wrap) return;
         wrap.innerHTML = '';
         if (!items.length) { wrap.innerHTML = `<p class="muted" style="margin:0;font-size:12px;">${t.noDataYet}</p>`; return; }
+        const favIds = new Set(getFavorites().map(f => f.id));
         items.forEach((n, i) => {
-          const row = document.createElement('a');
-          row.href = n.link; row.target = '_blank'; row.rel = 'noopener';
-          row.style.cssText = 'display:block;text-decoration:none;color:inherit;padding:8px 0;' + (i > 0 ? 'border-top:1px solid var(--white-3);' : '');
-          row.innerHTML = `
+          const fid = 'news:' + n.link;
+          const row = document.createElement('div');
+          row.style.cssText = 'display:flex;align-items:flex-start;gap:6px;padding:8px 0;' + (i > 0 ? 'border-top:1px solid var(--white-3);' : '');
+          const a = document.createElement('a');
+          a.href = n.link; a.target = '_blank'; a.rel = 'noopener';
+          a.style.cssText = 'flex:1;min-width:0;text-decoration:none;color:inherit;';
+          a.innerHTML = `
             <div style="font-size:13px;font-weight:600;line-height:1.5;">${n.title}</div>
             <div class="muted" style="font-size:11px;margin-top:4px;">${n.source_name} • ${timeAgoShort(n.pub_date)}</div>`;
+          const star = document.createElement('button');
+          star.className = 'icon-btn';
+          star.style.cssText = 'width:28px;height:28px;flex-shrink:0;';
+          star.textContent = favIds.has(fid) ? '⭐' : '☆';
+          star.title = 'favorite';
+          star.onclick = (e) => {
+            e.preventDefault();
+            toggleFavorite({ id: fid, type: 'news', title: n.title, url: n.link, meta: n.source_name });
+          };
+          row.appendChild(a);
+          row.appendChild(star);
           wrap.appendChild(row);
         });
       }
@@ -1585,6 +1627,7 @@
       }
       renderLinkChips('servicesChips', t.services);
       renderLinkChips('opportunitiesChips', t.opportunities);
+      renderFavorites();
 
       applyVisibility();
     }
@@ -1692,11 +1735,12 @@
     }
 
     function switchMoreTab(id, btn) {
-      ['news', 'sports', 'trending', 'services', 'opportunities'].forEach(k => {
+      ['news', 'sports', 'trending', 'services', 'opportunities', 'favorites'].forEach(k => {
         document.getElementById('mo-' + k).style.display = k === id ? 'block' : 'none';
       });
       document.querySelectorAll('#tab-more .sub-tab').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
+      if (id === 'favorites') renderFavorites();
     }
 
     function calculateGold() {
@@ -1733,6 +1777,131 @@
 
     function openStoryModal() { document.getElementById('storyModal').classList.add('open'); }
     function closeStoryModal() { document.getElementById('storyModal').classList.remove('open'); }
+
+    // --- Favorites (news items saved by the visitor, stored locally) ---
+    function getFavorites() {
+      try { return JSON.parse(localStorage.getItem('elyoum_favorites') || '[]'); }
+      catch { return []; }
+    }
+    function toggleFavorite(item) {
+      const favs = getFavorites();
+      const idx = favs.findIndex(f => f.id === item.id);
+      if (idx >= 0) favs.splice(idx, 1); else favs.unshift(item);
+      localStorage.setItem('elyoum_favorites', JSON.stringify(favs));
+      render();
+    }
+    function renderFavorites() {
+      const wrap = document.getElementById('favoritesList');
+      if (!wrap) return;
+      const t = i18n[state.lang];
+      const favs = getFavorites();
+      wrap.innerHTML = '';
+      if (!favs.length) { wrap.innerHTML = `<p class="muted" style="margin:0;font-size:12px;">${t.noFavoritesYet}</p>`; return; }
+      favs.forEach((f, i) => {
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex;align-items:flex-start;gap:6px;padding:8px 0;' + (i > 0 ? 'border-top:1px solid var(--white-3);' : '');
+        const a = document.createElement('a');
+        a.href = f.url; a.target = '_blank'; a.rel = 'noopener';
+        a.style.cssText = 'flex:1;min-width:0;text-decoration:none;color:inherit;';
+        a.innerHTML = `<div style="font-size:13px;font-weight:600;line-height:1.5;">${f.title}</div>` +
+          (f.meta ? `<div class="muted" style="font-size:11px;margin-top:4px;">${f.meta}</div>` : '');
+        const star = document.createElement('button');
+        star.className = 'icon-btn';
+        star.style.cssText = 'width:28px;height:28px;flex-shrink:0;';
+        star.textContent = '⭐';
+        star.onclick = (e) => { e.preventDefault(); toggleFavorite(f); };
+        row.appendChild(a);
+        row.appendChild(star);
+        wrap.appendChild(row);
+      });
+    }
+
+    // --- Internal search across everything currently loaded on the page ---
+    function buildSearchIndex() {
+      const t = i18n[state.lang];
+      const isAr = state.lang === 'ar';
+      const idx = [];
+      const priceRows = [
+        ['gold24', isAr ? 'ذهب عيار 24' : 'Gold 24k', state.prices.gold24],
+        ['gold21', isAr ? 'ذهب عيار 21' : 'Gold 21k', state.prices.gold21],
+        ['gold18', isAr ? 'ذهب عيار 18' : 'Gold 18k', state.prices.gold18],
+        ['goldPound', isAr ? 'جنيه الذهب' : 'Gold pound', state.prices.goldPound],
+        ['silver999', isAr ? 'الفضة' : 'Silver', state.prices.silver999],
+        ['usd', isAr ? 'الدولار الأمريكي' : 'US Dollar', state.prices.usd],
+        ['eur', isAr ? 'اليورو' : 'Euro', state.prices.eur],
+        ['sar', isAr ? 'الريال السعودي' : 'Saudi Riyal', state.prices.sar]
+      ];
+      priceRows.forEach(([key, label]) => {
+        idx.push({ title: label, subtitle: isAr ? 'الأسعار' : 'Markets', tab: 'markets', subtab: key === 'silver999' ? 'silver' : (key === 'usd' || key === 'eur' || key === 'sar' ? 'fx' : 'gold') });
+      });
+      state.indices.forEach((ix) => {
+        idx.push({ title: isAr ? ix.nameAr : ix.nameEn, subtitle: isAr ? 'مؤشرات البورصة' : 'Market indices', tab: 'markets', subtab: 'indices' });
+      });
+      [...state.news.egypt, ...state.news.world].forEach((n) => {
+        idx.push({ title: n.title, subtitle: n.source_name, tab: 'more', subtab: 'news', url: n.link });
+      });
+      state.trending.forEach((tr) => {
+        idx.push({ title: tr.title || '', subtitle: isAr ? 'الأكثر بحثاً' : 'Trending', tab: 'more', subtab: 'trending' });
+      });
+      state.standings.forEach((row) => {
+        idx.push({ title: isAr ? row.teamName : (row.teamNameEn || row.teamName), subtitle: isAr ? 'ترتيب الدوري' : 'League table', tab: 'more', subtab: 'sports' });
+      });
+      [...state.upcomingFixtures, ...state.resultFixtures].forEach((f) => {
+        idx.push({ title: `${f.homeTeam || ''} vs ${f.awayTeam || ''}`, subtitle: isAr ? 'مباريات' : 'Fixtures', tab: 'more', subtab: 'sports' });
+      });
+      (t.services || []).forEach((s) => idx.push({ title: s.label, subtitle: isAr ? 'الخدمات' : 'Services', tab: 'more', subtab: 'services', url: s.url }));
+      (t.opportunities || []).forEach((s) => idx.push({ title: s.label, subtitle: isAr ? 'الفرص' : 'Opportunities', tab: 'more', subtab: 'opportunities', url: s.url }));
+      idx.push({ title: t.storyTag, subtitle: isAr ? 'إلهام' : 'Inspire', tab: 'inspire' });
+      idx.push({ title: t.horoscopesTitle || (isAr ? 'الأبراج اليومية' : 'Daily horoscopes'), subtitle: isAr ? 'إلهام' : 'Inspire', tab: 'inspire' });
+      idx.push({ title: isAr ? 'طور القمر' : 'Moon phase', subtitle: isAr ? 'الفلك' : 'Astro', tab: 'astro' });
+      return idx;
+    }
+
+    function openSearchModal() {
+      const t = i18n[state.lang];
+      const input = document.getElementById('searchInput');
+      input.placeholder = t.searchPlaceholder;
+      input.value = '';
+      document.getElementById('searchResults').innerHTML = '';
+      document.getElementById('searchModal').classList.add('open');
+      setTimeout(() => input.focus(), 50);
+    }
+    function closeSearchModal() { document.getElementById('searchModal').classList.remove('open'); }
+
+    function onSearchInput() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const wrap = document.getElementById('searchResults');
+      const t = i18n[state.lang];
+      if (!q) { wrap.innerHTML = ''; return; }
+      const results = buildSearchIndex().filter(r => r.title && r.title.toLowerCase().includes(q)).slice(0, 25);
+      if (!results.length) { wrap.innerHTML = `<p class="muted" style="margin:0;font-size:12px;">${t.noSearchResults}</p>`; return; }
+      wrap.innerHTML = '';
+      results.forEach((r, i) => {
+        const row = document.createElement('div');
+        row.style.cssText = 'padding:10px 0;cursor:pointer;' + (i > 0 ? 'border-top:1px solid var(--white-3);' : '');
+        row.innerHTML = `<div style="font-size:13px;font-weight:600;">${r.title}</div><div class="muted" style="font-size:11px;margin-top:3px;">${r.subtitle}</div>`;
+        row.onclick = () => {
+          if (r.url) { window.open(r.url, '_blank', 'noopener'); return; }
+          closeSearchModal();
+          navigateToResult(r.tab, r.subtab);
+        };
+        wrap.appendChild(row);
+      });
+    }
+
+    function navigateToResult(tab, subtab) {
+      const dockBtn = document.querySelector(`.dock-btn[data-tab="${tab}"]`);
+      if (dockBtn) switchTab(tab, dockBtn);
+      if (subtab) {
+        if (tab === 'markets') {
+          const sb = document.querySelector(`#tab-markets .sub-tab[data-subtab="${subtab}"]`);
+          if (sb) switchMarketTab(subtab, sb);
+        } else if (tab === 'more') {
+          const sb = document.querySelector(`#tab-more .sub-tab[data-subtab2="${subtab}"]`);
+          if (sb) switchMoreTab(subtab, sb);
+        }
+      }
+    }
 
     function shareTip() {
       const text = i18n[state.lang].tipText + ' — elyoum.live';
