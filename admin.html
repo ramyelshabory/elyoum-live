@@ -166,6 +166,14 @@
         </div>
 
         <div class="card">
+          <h2 id="secAdminPerms">صلاحيات الأدمن</h2>
+          <p style="font-size:12px;color:var(--muted);line-height:1.7;margin:-6px 0 14px;" id="adminPermsNote">
+            دخولك محمي بدالة <code>is_admin()</code> في قاعدة البيانات، اللي بتتحقق إن بريدك هو بريد الأدمن المحدد مسبقًا — أي حساب تاني يعمل تسجيل دخول (حتى لو عنده حساب صحيح) بيتسجّل خروج تلقائيًا وميقدرش يوصل للوحة التحكم دي أو يعدّل أي بيانات محمية.
+          </p>
+          <div id="adminPermsBody" style="font-size:13px;line-height:2;"></div>
+        </div>
+
+        <div class="card">
           <h2 id="secAbout">عن الحفظ المباشر</h2>
           <p style="font-size:13px;color:var(--muted);line-height:1.7;">
             الأسعار دي بتتسجل مباشرة في جدول <code>market_prices</code> على Supabase، والموقع العام (elyoum.live) بيقرأها لحظيًا من نفس الجدول — مفيش تخزين محلي في المتصفح بعد دلوقتي.
@@ -292,6 +300,42 @@
       document.getElementById('configWarning').style.display = sb ? 'none' : 'block';
       await loadCurrentPrices();
       await loadStats();
+      await loadAdminPermissions();
+    }
+
+    const PROTECTED_TABLES = [
+      'astronomy_daily', 'daily_content', 'daily_polls', 'horoscopes', 'inspire_quotes',
+      'league_standings', 'market_indices', 'market_prices', 'news_items',
+      'sports_fixtures', 'trending_today', 'page_views', 'push_subscriptions', 'reminders_queue'
+    ];
+    const ADMIN_EMAIL = 'ramyelshabory@gmail.com';
+
+    async function loadAdminPermissions() {
+      const el = document.getElementById('adminPermsBody');
+      if (!sb) { el.textContent = '—'; return; }
+      const isAr = lang === 'ar';
+      el.textContent = isAr ? 'جارِ التحميل...' : 'Loading...';
+      try {
+        const { data: userData } = await sb.auth.getUser();
+        const email = userData && userData.user ? userData.user.email : '—';
+        const { data: isAdmin } = await sb.rpc('is_admin');
+        const badge = isAdmin
+          ? `<span style="color:var(--green);font-weight:700;">${isAr ? '✓ صلاحيات أدمن مفعّلة' : '✓ Admin access active'}</span>`
+          : `<span style="color:var(--red);font-weight:700;">${isAr ? '✗ مفيش صلاحيات أدمن' : '✗ No admin access'}</span>`;
+        const labels = isAr
+          ? { account: 'الحساب الحالي', status: 'الحالة', adminAcc: 'بريد الأدمن المعتمد', tables: 'الجداول المحمية (كتابة/قراءة للأدمن فقط)' }
+          : { account: 'Current account', status: 'Status', adminAcc: 'Authorized admin email', tables: 'Protected tables (admin-only write/read)' };
+        el.innerHTML = `
+          <div>${labels.account}: <b>${email}</b></div>
+          <div>${labels.status}: ${badge}</div>
+          <div>${labels.adminAcc}: <b>${ADMIN_EMAIL}</b></div>
+          <div style="margin-top:8px;">${labels.tables}:</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
+            ${PROTECTED_TABLES.map((t) => `<span style="background:rgba(201,162,39,0.12);border:1px solid var(--border);border-radius:999px;padding:3px 10px;font-size:11px;">${t}</span>`).join('')}
+          </div>`;
+      } catch (e) {
+        el.textContent = isAr ? 'تعذّر تحميل بيانات الصلاحيات.' : 'Could not load permissions data.';
+      }
     }
 
     async function loadStats() {
@@ -335,6 +379,10 @@
       document.getElementById('secPrices').textContent = isAr ? 'تحديث أسعار السوق المباشرة' : 'Update Live Market Prices';
       document.getElementById('secAbout').textContent = isAr ? 'عن الحفظ المباشر' : 'About Live Saving';
       document.getElementById('secStats').textContent = isAr ? 'إحصائيات الزيارات' : 'Visit Stats';
+      document.getElementById('secAdminPerms').textContent = isAr ? 'صلاحيات الأدمن' : 'Admin Permissions';
+      document.getElementById('adminPermsNote').textContent = isAr
+        ? 'دخولك محمي بدالة is_admin() في قاعدة البيانات، اللي بتتحقق إن بريدك هو بريد الأدمن المحدد مسبقًا — أي حساب تاني يعمل تسجيل دخول (حتى لو عنده حساب صحيح) بيتسجّل خروج تلقائيًا وميقدرش يوصل للوحة التحكم دي أو يعدّل أي بيانات محمية.'
+        : 'Your access is protected by a database function, is_admin(), which checks that your email matches the one pre-authorized as admin — any other account that signs in (even a valid one) is automatically signed back out and cannot reach this panel or edit any protected data.';
       document.getElementById('savePricesBtn').textContent = isAr ? 'حفظ ونشر على elyoum.live' : 'Save & publish to elyoum.live';
       document.getElementById('logoutBtn').textContent = isAr ? 'خروج' : 'Log out';
     }
@@ -342,7 +390,7 @@
       lang = lang === 'ar' ? 'en' : 'ar';
       localStorage.setItem('elyoum_lang', lang);
       applyLang();
-      if (document.getElementById('adminBody').style.display !== 'none') loadStats();
+      if (document.getElementById('adminBody').style.display !== 'none') { loadStats(); loadAdminPermissions(); }
     }
     applyLang();
 
