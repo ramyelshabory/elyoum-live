@@ -473,7 +473,7 @@
       border: 1px solid var(--gold-border);
       border-radius: 34px;
       display: grid;
-      grid-template-columns: repeat(8, 1fr);
+      grid-template-columns: repeat(7, 1fr);
       align-items: center;
       padding: 0 6px;
       box-shadow: 0 14px 40px rgba(138, 106, 20, 0.22);
@@ -679,12 +679,8 @@
           <div class="qt-label" data-i18n="moreOpportunities">الفرص</div>
         </div>
         <div class="quick-tile" onclick="navigateToResult('inspire')">
-          <div class="qt-icon">✨</div>
+          <div class="qt-icon">🌙✨</div>
           <div class="qt-label" data-i18n="navInspire">إلهام</div>
-        </div>
-        <div class="quick-tile" onclick="navigateToResult('astro')">
-          <div class="qt-icon">🌙</div>
-          <div class="qt-label" data-i18n="navAstro">الفلك</div>
         </div>
         <div class="quick-tile" onclick="navigateToResult('prayer')">
           <div class="qt-icon">🕌</div>
@@ -926,11 +922,8 @@
         <button class="poll-opt" id="pollYes" onclick="votePoll('yes')"><span data-i18n="yes">نعم</span><span id="pollYesPct"></span></button>
         <button class="poll-opt" id="pollNo" onclick="votePoll('no')"><span data-i18n="no">لا</span><span id="pollNoPct"></span></button>
       </div>
-    </main>
 
-    <!-- TAB 4: ASTRONOMY & MAPS -->
-    <main id="tab-astro" class="section">
-      <div class="glass" id="secMoon">
+      <div class="glass mt-14" id="secMoon">
         <div class="hero-row">
           <div style="font-size:44px;">🌘</div>
           <div style="flex:1;">
@@ -960,6 +953,12 @@
           <p class="zc-traits" id="zcTraits"></p>
           <p class="zc-tip" id="zcTip"></p>
         </div>
+      </div>
+
+      <div class="glass mt-14" id="secStoryLibrary">
+        <div style="color:var(--gold);font-weight:700;font-size:14px;margin-bottom:10px;">📚 <span data-i18n="storyLibraryTitle">قصص ملهمة</span></div>
+        <p class="muted" style="font-size:12px;margin:0 0 10px;" data-i18n="storyLibraryDesc">قصص نجاح عربية وعالمية كاملة، مجمّعة من عدة مصادر، اضغط على أي قصة عشان تقرأها كاملة.</p>
+        <div id="storyLibraryList"></div>
       </div>
     </main>
 
@@ -1135,12 +1134,8 @@
         <span data-i18n="navMarkets">الأسعار</span>
       </button>
       <button class="dock-btn" data-tab="inspire" onclick="switchTab('inspire', this)">
-        <span class="dock-icon">✨</span>
+        <span class="dock-icon">🌙✨</span>
         <span data-i18n="navInspire">إلهام</span>
-      </button>
-      <button class="dock-btn" data-tab="astro" onclick="switchTab('astro', this)">
-        <span class="dock-icon">🌙</span>
-        <span data-i18n="navAstro">الفلك</span>
       </button>
       <button class="dock-btn" data-tab="prayer" onclick="switchTab('prayer', this)">
         <span class="dock-icon">🕌</span>
@@ -1206,6 +1201,21 @@
       <div style="margin-top:10px;" id="stockModalBody"></div>
       <a class="gold-btn mt-14" style="width:100%;justify-content:center;text-decoration:none;display:none;" id="stockModalLink" target="_blank" rel="noopener">
         <span data-i18n="indicesSourceBtn">تابع مؤشر البورصة المصرية مباشرة</span> ↗
+      </a>
+    </div>
+  </div>
+
+  <!-- Inspiring Story Library Modal -->
+  <div class="modal-backdrop" id="libraryStoryModal" onclick="if(event.target===this) closeLibraryStoryModal()">
+    <div class="modal-sheet">
+      <div class="list-row">
+        <h3 style="margin:0;color:var(--gold);" id="libraryStoryModalTitle"></h3>
+        <button class="icon-btn" onclick="closeLibraryStoryModal()">✕</button>
+      </div>
+      <span class="pill-badge" id="libraryStoryModalSource" style="margin-top:4px;display:inline-block;"></span>
+      <p class="muted" id="libraryStoryModalBody" style="white-space:pre-line;font-size:14px;margin-top:12px;"></p>
+      <a class="gold-btn mt-14" style="width:100%;justify-content:center;text-decoration:none;display:none;" id="libraryStoryModalLink" target="_blank" rel="noopener">
+        <span data-i18n="storyLibraryReadMore">مصدر القصة</span> ↗
       </a>
     </div>
   </div>
@@ -1337,8 +1347,9 @@
       { key: 'inspireOnThisDay',tab: 'inspire', elIds: ['secOnThisDay'],  ar: 'حدث في مثل هذا اليوم',       en: 'On this day' },
       { key: 'inspireRiddle',   tab: 'inspire', elIds: ['secRiddle'],     ar: 'فزورة اليوم',                en: 'Daily riddle' },
       { key: 'inspirePoll',     tab: 'inspire', elIds: ['secPoll'],       ar: 'استطلاع اليوم',              en: 'Daily poll' },
-      { key: 'astroMoon',       tab: 'astro',   elIds: ['secMoon'],       ar: 'طور القمر',                  en: 'Moon phase' },
-      { key: 'astroHoroscopes', tab: 'astro',   elIds: ['secHoroscopes'], ar: 'الأبراج',                    en: 'Horoscopes' },
+      { key: 'astroMoon',       tab: 'inspire', elIds: ['secMoon'],       ar: 'طور القمر',                  en: 'Moon phase' },
+      { key: 'astroHoroscopes', tab: 'inspire', elIds: ['secHoroscopes'], ar: 'الأبراج',                    en: 'Horoscopes' },
+      { key: 'inspireLibrary',  tab: 'inspire', elIds: ['secStoryLibrary'], ar: 'قصص ملهمة',                en: 'Inspiring stories' },
       { key: 'moreTrendingCard',tab: 'more',    elIds: ['secTrending'],   ar: 'الأكثر بحثاً',               en: 'Trending searches' },
       { key: 'moreNearby',      tab: 'services',elIds: ['secNearby'],     ar: 'حولك الآن (خرائط)',          en: 'Nearby places (maps)' }
     ];
@@ -2207,6 +2218,57 @@
         authPasswordUpdated: 'تم تحديث كلمة السر بنجاح ✓',
         calcTitle: 'حاسبة الذهب والمصنعية', weightLbl: 'الوزن (جرام)', karatLbl: 'العيار', makingLbl: 'المصنعية للجرام', calcBtn: 'احسب السعر الإجمالي',
         storyTag: 'اقتباس ملهم', readTime: 'يتجدد كل ٦ ساعات', storyArchiveLabel: 'اقتباسات سابقة',
+        storyLibraryTitle: 'قصص ملهمة', storyLibraryDesc: 'قصص نجاح عربية وعالمية كاملة، مجمّعة من عدة مصادر، اضغط على أي قصة عشان تقرأها كاملة.', storyLibraryReadMore: 'مصدر القصة',
+        inspireLibrary: [
+          {
+            title: 'تاجر: من مشكلة بسيطة إلى منصة تجارة إلكترونية بالملايين',
+            teaser: 'أربعة شباب مصريين حوّلوا مشكلة يومية للبائعين عبر الإنترنت إلى شركة تخدم آلاف التجّار.',
+            body: 'بدأت فكرة "تاجر" من ملاحظة بسيطة: البائعون الصغار عبر الإنترنت في مصر كانوا يضيعون وقتهم وجهدهم في التعامل مع الموردين والشحن والتحصيل بدل التركيز على البيع نفسه. أسّس أربعة شباب منصة رقمية تربط بين الموردين وهؤلاء البائعين، وتتولى عنهم كل التفاصيل التشغيلية المرهقة. بعد ست سنوات فقط من الانطلاق، تحوّلت الفكرة إلى منصة متكاملة تخدم آلاف رواد التجارة الإلكترونية في مصر والمنطقة العربية، وأصبحت واحدة من أبرز قصص النجاح الريادية المصرية في هذا المجال. الدرس الأهم في القصة: أفضل الشركات غالبًا ما تبدأ من حل مشكلة صغيرة وشخصية قبل أن تتحول إلى نموذج أعمال كبير.',
+            source: 'مقتبس بتصرف من arabfounders.net', url: 'https://arabfounders.net/taager-egypt-success-story/'
+          },
+          {
+            title: 'سوبر بي: من حاضنة بنكية إلى جائزة "الفرصة"',
+            teaser: 'شركة ناشئة مصرية في التجارة الإلكترونية تفوز بجائزة كبرى بعد منافسة قوية مع عشرات الشركات.',
+            body: 'انطلقت منصة "سوبر بي" في مجال التجارة الإلكترونية وهي محتضنة ضمن مبادرة "رواد النيل" التابعة للبنك المركزي المصري، وهي من المبادرات التي تدعم الشركات الناشئة الواعدة. بعد منافسة قوية مع عدد كبير من الشركات الأخرى، فازت "سوبر بي" بجائزة برنامج "الفرصة مع لميس الحديدي"، وهو برنامج يستعرض قصص نجاح أصحاب الشركات الصغيرة والمتوسطة أمام لجنة تحكيم متخصصة على مدار عدة حلقات، وقدّم للفائز جائزة مالية بلغت 250 ألف جنيه لدعم توسّع المشروع. القصة تعكس كيف يمكن لبرامج الدعم المؤسسي والمسابقات الإعلامية أن تمنح الشركات الناشئة دفعة حقيقية نحو النمو والانتشار.',
+            source: 'مقتبس بتصرف من bnok24.com', url: 'https://www.bnok24.com/tag/برنامج-الفرصة/'
+          },
+          {
+            title: 'سلمى عثمان: من حب التصميم إلى علامة لفساتين الزفاف',
+            teaser: 'رائدة أعمال مصرية حوّلت شغفها بالموضة إلى مشروع عائلي ناجح لتصميم فساتين الزفاف.',
+            body: 'أسّست سلمى عثمان شركتها الخاصة لتصميم فساتين الزفاف قبل خمس سنوات، بعد أن قررت العمل في مجال تستمتع به بالفعل بدلًا من وظيفة تقليدية. بدأت الرحلة بتصميم ملابس السهرة، قبل أن تتحول الشركة بالكامل للتركيز على فساتين الزفاف، وانضمت والدتها إلى المشروع بخبرتها الطويلة في عالم الموضة. لم تكن الرحلة سهلة؛ فإطلاق الشركة مباشرة بعد التخرج جعل التوازن بين الحياة الشخصية والعمل تحديًا حقيقيًا، بين ساعات عمل طويلة ومحاولات متكررة لبناء فريق متماسك. ورغم ذلك، ترى سلمى أن أجمل لحظة في عملها هي مشاركة العروس وأمها في تصميم أهم فستان في حياتها، وهي اللحظة التي تنسيها كل التعب.',
+            source: 'مقتبس بتصرف من enterpriseam.com', url: 'https://enterpriseam.com/egypt-ar/2023/04/18/رائدة-الأسبوع-سلمى-عثمان-مؤسسة-منصة-بر/'
+          },
+          {
+            title: 'محمد يونس: الأستاذ الجامعي الذي أسّس "بنك الفقراء"',
+            teaser: 'اقتصادي حوّل فكرة بسيطة لمساعدة فقراء قريته إلى بنك عالمي حصل بسببه على جائزة نوبل للسلام.',
+            body: 'كان محمد يونس أستاذًا جامعيًا للاقتصاد في بنغلاديش، يعيش حياة أكاديمية مرموقة ومستقرة. لكنه كان يراقب عن كثب تدهور الأوضاع الاقتصادية لبلاده وارتفاع نسب الفقر رغم كل النظريات الاقتصادية التي كان يدرّسها. قرر مع مجموعة من طلابه زيارة إحدى القرى لعمل مسح ميداني عن أصحاب الأعمال الصغيرة جدًا فيها، فوجدوا أكثر من أربعين شخصًا يعملون بهوامش ربح ضئيلة بسبب حاجتهم لقروض صغيرة لا يقدّمها لهم أي بنك تقليدي. من هذه الملاحظة، بدأ مشروع تمويل صغير تحوّل لاحقًا إلى "بنك الفقراء" (جرامين بنك)، الذي ساعد ملايين الأسر الفقيرة على بدء مشروعاتهم الخاصة، ونال بسببه محمد يونس جائزة نوبل للسلام عام 2006 تقديرًا لمساهمته الكبيرة في محاربة الفقر حول العالم.',
+            source: 'مقتبس بتصرف من arabfounders.net', url: 'https://arabfounders.net/mohammed-youness-gramin-bank/'
+          },
+          {
+            title: 'إبداع مصر: منصة واحدة لريادة الأعمال والابتكار في مصر',
+            teaser: 'منصة وطنية تجمع رواد الأعمال والمستثمرين والجهات الحكومية في مكان رقمي واحد.',
+            body: 'أطلقت هيئة تنمية صناعة تكنولوجيا المعلومات (إيتيدا) نسخة مطوّرة من منصة "إبداع مصر" (Egypt Innovate)، لتكون أول منصة وطنية متكاملة لريادة الأعمال والابتكار في مصر، يتم تطويرها وتشغيلها عبر تحالف من مؤسسات تمثل منظومة ريادة الأعمال المصرية بقيادة شركة "انطلاق". تضم المنصة اليوم أكثر من 81 ألف مستخدم مسجّل من رواد أعمال ومبتكرين وداعمين للمنظومة، إضافة إلى شبكة من أكثر من عشرين خبيرًا متخصصًا يشكّلون نواة مجتمع استشاري لدعم الشركات الناشئة. تهدف المنصة إلى أن تكون نقطة التقاء رقمية موحّدة تربط بين السياسات الحكومية والقطاع الخاص، وتسريع تحويل الأفكار المبتكرة إلى مشروعات قابلة للنمو والتوسع.',
+            source: 'مقتبس بتصرف من itweb.africa وإيتيدا', url: 'https://itweb.africa/article/egypt-innovate-platform-to-connect-start-ups-with-investors/Gb3Bw7Waxo9q2k6V'
+          },
+          {
+            title: 'محمد العبار: من إدارة صغيرة إلى عمالقة العقارات في دبي',
+            teaser: 'بدايات متواضعة في العقارات تحوّلت إلى واحدة من أكبر شركات التطوير العقاري في العالم.',
+            body: 'بدأ محمد العبار مسيرته في قطاع العقارات ببدايات صغيرة نسبيًا، قبل أن يتولى قيادة تأسيس وإدارة شركة "إعمار العقارية"، التي تحوّلت خلال سنوات قليلة إلى واحدة من أكبر وأهم شركات التطوير العقاري في دبي والمنطقة، ومسؤولة عن مشروعات ضخمة غيّرت ملامح المدينة. تُعد قصة "إعمار" نموذجًا يُحتذى به في منطقة الخليج على قدرة الرؤية طويلة المدى والجرأة في تنفيذ مشروعات عملاقة على تحويل مدينة صحراوية صغيرة نسبيًا إلى مركز عالمي للأعمال والسياحة والعقارات الفاخرة، وهي قصة يستشهد بها كثيرًا في منطقتنا العربية كمثال على ريادة الأعمال في قطاع التطوير العقاري.',
+            source: 'مقتبس بتصرف من small-projects.org', url: 'https://small-projects.org/category/%D9%82%D8%B5%D8%B5-%D9%86%D8%AC%D8%A7%D8%AD/'
+          },
+          {
+            title: 'جاك ما: من المعلم الفقير إلى مؤسس إمبراطورية علي بابا',
+            teaser: 'رجل رُفض من عشرات الوظائف قبل أن يبني واحدة من أضخم منصات التجارة الإلكترونية في العالم.',
+            body: 'قبل أن يصبح جاك ما أحد أكثر رواد الأعمال تأثيرًا في العالم، تعرّض لسلسلة طويلة من الرفض؛ رُفض من وظائف كثيرة، ولم يُقبل في جامعات عدة، لكنه لم يتوقف عن المحاولة. بعد زيارة انبهر خلالها بإمكانيات شبكة الإنترنت، عاد إلى الصين ومعه رؤية لإنشاء منصة تربط الشركات الصينية الصغيرة بالعالم، فأسّس شركة "علي بابا". جاء الإنجاز الأكبر عام 2003 مع إطلاق منصة "تاوباو" التي تربط المستهلكين ببعضهم، والتي تفوّقت سريعًا على منافسين عالميين كبار في السوق الصينية. اليوم لا يُقاس نجاح جاك ما بإنجازات علي بابا المالية فقط، بل بالتأثير العميق الذي أحدثه في التجارة الإلكترونية العالمية وطريقة تفكير جيل كامل من رواد الأعمال.',
+            source: 'مقتبس بتصرف من for9a.com', url: 'https://www.for9a.com/learn/%D8%A3%D8%AC%D9%85%D9%84-5-%D9%82%D8%B5%D8%B5-%D9%86%D8%AC%D8%A7%D8%AD-%D8%B1%D9%8A%D8%A7%D8%AF%D9%8A%D8%A9-%D9%82%D8%B5%D9%8A%D8%B1%D8%A9-%D9%85%D9%84%D9%87%D9%85%D8%A9'
+          },
+          {
+            title: 'التكنولوجيا الزراعية في مصر: شباب يبتكرون حلولًا لفلاحين حقيقيين',
+            teaser: 'شركات ناشئة مصرية صغيرة تستخدم الابتكار لحل مشكلات حقيقية يواجهها المزارعون كل يوم.',
+            body: 'في إطار مشروع لدعم صمود المجتمعات الزراعية في مصر، بالتعاون مع وزارة التخطيط والتنمية الاقتصادية وبتمويل من حكومة اليابان، برزت عدة شركات ناشئة مصرية صغيرة قدّمت حلولًا تقنية مبتكرة لمشكلات يومية يواجهها المزارعون، من ترشيد استخدام المياه إلى تحسين سلاسل التوريد الزراعية وتقليل الفاقد بعد الحصاد. من بين عشرات المشروعات الواعدة، برزت أربعة حلول كانت الأكثر تأثيرًا وجاهزية للتوسع والوصول إلى أسواق أوسع. تؤكد هذه التجربة أن الابتكار الزراعي في مصر لا يقتصر على الشركات الكبرى، بل يمكن أن يبدأ من فكرة بسيطة لشاب أو شابة لديهما رغبة حقيقية في تحسين حياة المزارع المصري.',
+            source: 'مقتبس بتصرف من برنامج الأمم المتحدة الإنمائي (UNDP)', url: 'https://www.undp.org/node/528521'
+          }
+        ],
         searchTitle: 'البحث في الموقع', searchPlaceholder: 'دور على سعر، مؤشر، خبر، خدمة...', noSearchResults: 'مفيش نتائج، جرّب كلمة تانية',
         favoritesTab: 'المفضلة', noFavoritesYet: 'لسه مفيش حاجة في المفضلة. اضغط ⭐ جنب أي خبر لحفظه هنا.',
         chatSendBtn: 'إرسال', chatWelcome: 'أهلاً! اسألني عن سعر الدولار أو الذهب، الطقس، الأخبار، المباريات، أو أي خدمة بتدور عليها.',
@@ -2215,7 +2277,7 @@
         pollTitle: 'استطلاع اليوم', yes: 'نعم', no: 'لا',
         moonTitle: 'طور القمر اليوم', moonFull: 'هلال متناقص • الإضاءة 24%', moonFact: 'يقترب القمر من نهاية الدورة القمرية وبداية شهر هجري جديد.',
         horoscopesTitle: 'الأبراج اليومية', zodiacCalcBtn: 'احسب برجي', zodiacCalcEmpty: 'اختر تاريخ ميلادك الأول عشان أحسبلك برجك.', nearbyTitle: 'حولك الآن • خرائط جوجل', nearbyDesc: 'اضغط على أي خدمة لفتح أقرب مكان لك مباشرة عبر خرائط جوجل:',
-        navHome: 'اليوم', navMarkets: 'الأسعار', navInspire: 'إلهام', navAstro: 'الفلك', navPrayer: 'الصلاة', navMore: 'الأخبار', navWeather: 'الطقس', shareBtn: 'مشاركة',
+        navHome: 'اليوم', navMarkets: 'الأسعار', navInspire: 'عالم الإلهام', navPrayer: 'الصلاة', navMore: 'الأخبار', navWeather: 'الطقس', shareBtn: 'مشاركة',
         launcherTitle: 'معلوماتك اليومية', launcherSubtitle: 'كل المعلومات المهمة في مكان واحد', askTitle: 'اسألني',
         nextPrayerLabel: 'الصلاة القادمة', prayerTimesTitle: 'مواقيت الصلاة اليوم • القاهرة',
         prayerSourceNote: 'البيانات محدّثة تلقائيًا كل يوم من AlAdhan (مصدر مفتوح ومجاني) بطريقة حساب الهيئة المصرية العامة للمساحة',
@@ -2330,6 +2392,57 @@
         authPasswordUpdated: 'Password updated successfully ✓',
         calcTitle: 'Gold & Making Calculator', weightLbl: 'Weight (grams)', karatLbl: 'Karat', makingLbl: 'Making Fee / gram', calcBtn: 'Calculate Total',
         storyTag: 'Inspiring Quote', readTime: 'Refreshes every 6h', storyArchiveLabel: 'Earlier quotes',
+        storyLibraryTitle: 'Inspiring Stories', storyLibraryDesc: 'Complete Arabic and global success stories, gathered from several sources. Tap any story to read it in full.', storyLibraryReadMore: 'Story source',
+        inspireLibrary: [
+          {
+            title: 'Taager: From a Simple Problem to a Multimillion-Dollar Platform',
+            teaser: 'Four young Egyptians turned a daily headache for online sellers into a company serving thousands of merchants.',
+            body: 'Taager began from a simple observation: small online sellers in Egypt were losing time and energy dealing with suppliers, shipping and collections instead of focusing on selling. Four young founders built a digital platform connecting suppliers with these sellers, handling all the exhausting operational details for them. Within just six years of launch, the idea had grown into a comprehensive platform serving thousands of e-commerce entrepreneurs across Egypt and the wider Arab region, becoming one of the standout Egyptian entrepreneurial success stories in the sector. The biggest lesson: the best companies often start by solving one small, personal problem before growing into a much bigger business model.',
+            source: 'Adapted from arabfounders.net', url: 'https://arabfounders.net/taager-egypt-success-story/'
+          },
+          {
+            title: 'Super Be: From a Central Bank Incubator to a National Award',
+            teaser: 'An Egyptian e-commerce startup wins a major award after strong competition with dozens of other companies.',
+            body: 'Super Be, an e-commerce startup, grew inside the Central Bank of Egypt\'s "Nile Preneurs" incubation initiative, which supports promising young companies. After strong competition against many other startups, Super Be won the "Al Forsa with Lamis El Hadidy" award, a televised program that showcases small and medium business success stories over several episodes in front of a specialized judging panel, with the winner receiving 250,000 Egyptian pounds to support further growth. The story shows how institutional support programs and media competitions can give young startups a genuine push toward growth and visibility.',
+            source: 'Adapted from bnok24.com', url: 'https://www.bnok24.com/tag/برنامج-الفرصة/'
+          },
+          {
+            title: 'Salma Osman: From a Love of Design to a Bridal Fashion Brand',
+            teaser: 'An Egyptian entrepreneur turned her passion for fashion into a thriving family-run bridal business.',
+            body: 'Salma Osman founded her own wedding-dress design company five years ago, choosing to work in something she genuinely enjoyed rather than a conventional job. The journey began with evening-wear design before the company shifted entirely to focus on bridal gowns, with her mother — long experienced in fashion — joining the venture. The path wasn\'t easy: launching right after graduation made balancing personal life and work a real challenge, between long hours, setbacks, and the struggle to build a solid team. Still, Salma says the most beautiful part of her work is sharing in designing the most important dress of a bride\'s life — the moment that makes all the exhaustion worth it.',
+            source: 'Adapted from enterpriseam.com', url: 'https://enterpriseam.com/egypt-ar/2023/04/18/رائدة-الأسبوع-سلمى-عثمان-مؤسسة-منصة-بر/'
+          },
+          {
+            title: 'Muhammad Yunus: The Professor Who Founded the "Bank for the Poor"',
+            teaser: 'An economist turned a simple idea to help his village\'s poor into a global bank — and a Nobel Peace Prize.',
+            body: 'Muhammad Yunus was a university economics professor in Bangladesh living a comfortable, respected academic life. But he closely watched his country\'s worsening economic conditions and rising poverty, despite all the economic theories he taught. He and a group of his students visited a village to survey its very small business owners, finding over forty people earning razor-thin margins because no traditional bank would give them small loans. From that observation grew a microfinance project that became the Grameen Bank — the "Bank for the Poor" — which has helped millions of poor families start their own small businesses, earning Yunus the Nobel Peace Prize in 2006 for his contribution to fighting poverty worldwide.',
+            source: 'Adapted from arabfounders.net', url: 'https://arabfounders.net/mohammed-youness-gramin-bank/'
+          },
+          {
+            title: 'Egypt Innovate: One Platform for Entrepreneurship and Innovation in Egypt',
+            teaser: 'A national platform bringing entrepreneurs, investors, and government bodies together in one digital space.',
+            body: 'Egypt\'s Information Technology Industry Development Agency (ITIDA) launched a revamped version of the "Egypt Innovate" platform, the country\'s first fully integrated national hub for entrepreneurship and innovation, developed and operated by a consortium representing Egypt\'s entrepreneurial ecosystem led by Entlaq. The platform now counts over 81,000 registered users — entrepreneurs, innovators and ecosystem supporters — alongside a network of more than twenty specialized experts forming the core of an advisory community. Its goal is to serve as a unified digital meeting point bridging government policy and the private sector, accelerating the journey from innovative ideas to scalable ventures.',
+            source: 'Adapted from itweb.africa and ITIDA', url: 'https://itweb.africa/article/egypt-innovate-platform-to-connect-start-ups-with-investors/Gb3Bw7Waxo9q2k6V'
+          },
+          {
+            title: 'Mohamed Alabbar: From Modest Beginnings to Dubai\'s Real Estate Giant',
+            teaser: 'A relatively small start in real estate grew into one of the world\'s largest property developers.',
+            body: 'Mohamed Alabbar began his career in real estate with relatively modest beginnings before leading the founding and management of Emaar Properties, which within a few years grew into one of the largest and most significant property developers in Dubai and the wider region, responsible for massive projects that reshaped the city\'s skyline. Emaar\'s story is held up across the Gulf as a model of how long-term vision and the boldness to execute giant projects can turn a relatively small desert city into a global hub for business, tourism and luxury real estate — a story frequently cited across the Arab world as an example of entrepreneurship in property development.',
+            source: 'Adapted from small-projects.org', url: 'https://small-projects.org/category/%D9%82%D8%B5%D8%B5-%D9%86%D8%AC%D8%A7%D8%AD/'
+          },
+          {
+            title: 'Jack Ma: From a Poor Teacher to Founder of the Alibaba Empire',
+            teaser: 'A man rejected from dozens of jobs went on to build one of the world\'s largest e-commerce platforms.',
+            body: 'Before becoming one of the world\'s most influential entrepreneurs, Jack Ma faced a long string of rejections — turned down from many jobs and not accepted into several universities — yet he never stopped trying. After a trip that left him amazed by the internet\'s potential, he returned to China with a vision to build a platform connecting small Chinese businesses with the world, founding Alibaba. The biggest breakthrough came in 2003 with the launch of Taobao, a consumer-to-consumer marketplace that quickly outpaced major global competitors in the Chinese market. Today, Jack Ma\'s success is measured not just by Alibaba\'s financial achievements, but by the deep impact he had on global e-commerce and on how an entire generation of entrepreneurs thinks.',
+            source: 'Adapted from for9a.com', url: 'https://www.for9a.com/learn/%D8%A3%D8%AC%D9%85%D9%84-5-%D9%82%D8%B5%D8%B5-%D9%86%D8%AC%D8%A7%D8%AD-%D8%B1%D9%8A%D8%A7%D8%AF%D9%8A%D8%A9-%D9%82%D8%B5%D9%8A%D8%B1%D8%A9-%D9%85%D9%84%D9%87%D9%85%D8%A9'
+          },
+          {
+            title: 'Agri-Tech in Egypt: Young Innovators Solving Real Farmers\' Problems',
+            teaser: 'Small Egyptian startups use innovation to solve everyday problems facing real farmers.',
+            body: 'As part of a project supporting the resilience of Egypt\'s agricultural communities, run with the Ministry of Planning and Economic Development and funded by the Government of Japan, several small Egyptian startups emerged offering innovative technical solutions to farmers\' everyday problems — from smarter water use to better agricultural supply chains and reduced post-harvest losses. Among dozens of promising ventures, four solutions stood out as the most impactful and ready to scale into wider markets. The experience underscores that agricultural innovation in Egypt isn\'t limited to big corporations — it can start from one small idea by a young person who genuinely wants to improve the Egyptian farmer\'s life.',
+            source: 'Adapted from the UNDP', url: 'https://www.undp.org/node/528521'
+          }
+        ],
         searchTitle: 'Search the site', searchPlaceholder: 'Search a price, index, news, service...', noSearchResults: 'No results, try another word',
         favoritesTab: 'Favorites', noFavoritesYet: 'Nothing saved yet. Tap ⭐ next to a news item to save it here.',
         chatSendBtn: 'Send', chatWelcome: 'Hi! Ask me about the dollar or gold price, the weather, news, fixtures, or any service you need.',
@@ -2338,7 +2451,7 @@
         pollTitle: 'Daily Poll', yes: 'Yes', no: 'No',
         moonTitle: "Today's Moon Phase", moonFull: 'Waning Crescent • 24% Lit', moonFact: 'The Moon is nearing the end of its lunar cycle ahead of a new Hijri month.',
         horoscopesTitle: 'Daily Horoscopes', zodiacCalcBtn: 'Find My Sign', zodiacCalcEmpty: 'Pick your birth date first so I can work out your sign.', nearbyTitle: 'Nearby • Google Maps', nearbyDesc: 'Tap any service to open the nearest location directly in Google Maps:',
-        navHome: 'Today', navMarkets: 'Markets', navInspire: 'Inspire', navAstro: 'Astro', navPrayer: 'Prayer', navMore: 'News', navWeather: 'Weather', shareBtn: 'Share',
+        navHome: 'Today', navMarkets: 'Markets', navInspire: 'Inspiration', navPrayer: 'Prayer', navMore: 'News', navWeather: 'Weather', shareBtn: 'Share',
         launcherTitle: 'Your Daily Info', launcherSubtitle: 'Everything important, in one place', askTitle: 'Ask me',
         nextPrayerLabel: 'Next Prayer', prayerTimesTitle: "Today's Prayer Times • Cairo",
         prayerSourceNote: 'Auto-updated daily from AlAdhan (free, open source), using the Egyptian General Authority of Survey method',
@@ -2590,6 +2703,38 @@
       document.getElementById('zcMeta').textContent = [zSign.dateRange, zSign.element].filter(Boolean).join(' • ');
       document.getElementById('zcTraits').textContent = zSign.traits || '';
       document.getElementById('zcTip').textContent = zSign.tip ? (isAr ? '✨ نصيحة اليوم: ' : "✨ Today's tip: ") + zSign.tip : '';
+
+      // Inspiring stories library — a curated set of complete, paraphrased success
+      // stories gathered from several Arabic/global sources, opened in their own modal.
+      const libWrap = document.getElementById('storyLibraryList');
+      if (libWrap) {
+        libWrap.innerHTML = '';
+        (t.inspireLibrary || []).forEach((s, i) => {
+          const row = document.createElement('div');
+          row.className = 'list-row stock-row-clickable';
+          if (i > 0) row.style.borderTop = '1px solid var(--white-3)';
+          row.style.alignItems = 'flex-start';
+          row.style.padding = '10px 0';
+          row.onclick = () => openLibraryStoryModal(i);
+          const left = document.createElement('div');
+          left.style.flex = '1';
+          const titleEl = document.createElement('div');
+          titleEl.style.cssText = 'font-weight:700;font-size:13px;margin-bottom:3px;';
+          titleEl.textContent = s.title;
+          const teaserEl = document.createElement('div');
+          teaserEl.className = 'muted';
+          teaserEl.style.fontSize = '11.5px';
+          teaserEl.textContent = s.teaser;
+          left.appendChild(titleEl);
+          left.appendChild(teaserEl);
+          const arrow = document.createElement('span');
+          arrow.style.cssText = 'color:var(--gold);font-size:16px;margin-top:2px;';
+          arrow.textContent = isAr ? '‹' : '›';
+          row.appendChild(left);
+          row.appendChild(arrow);
+          libWrap.appendChild(row);
+        });
+      }
 
       // Maps
       const mChips = document.getElementById('mapChips');
@@ -2861,7 +3006,7 @@
         palWrap.appendChild(b);
       });
 
-      const tabLabels = { home: t.navHome, markets: t.navMarkets, inspire: t.navInspire, astro: t.navAstro, more: t.navMore, services: t.moreServices };
+      const tabLabels = { home: t.navHome, markets: t.navMarkets, inspire: t.navInspire, more: t.navMore, services: t.moreServices };
       const secWrap = document.getElementById('sectionToggles');
       secWrap.innerHTML = '';
       let lastTab = null;
@@ -3206,6 +3351,26 @@
     }
     function closeStockModal() { document.getElementById('stockModal').classList.remove('open'); }
 
+    // --- Inspiring story library modal ---
+    function openLibraryStoryModal(i) {
+      const t = i18n[state.lang];
+      const s = (t.inspireLibrary || [])[i];
+      if (!s) return;
+      document.getElementById('libraryStoryModalTitle').textContent = s.title;
+      document.getElementById('libraryStoryModalSource').textContent = s.source || '';
+      document.getElementById('libraryStoryModalSource').style.display = s.source ? 'inline-block' : 'none';
+      document.getElementById('libraryStoryModalBody').textContent = s.body;
+      const linkBtn = document.getElementById('libraryStoryModalLink');
+      if (s.url) {
+        linkBtn.href = s.url;
+        linkBtn.style.display = 'flex';
+      } else {
+        linkBtn.style.display = 'none';
+      }
+      document.getElementById('libraryStoryModal').classList.add('open');
+    }
+    function closeLibraryStoryModal() { document.getElementById('libraryStoryModal').classList.remove('open'); }
+
     // --- Favorites (news items saved by the visitor, stored locally) ---
     function getFavorites() {
       try { return JSON.parse(localStorage.getItem('elyoum_favorites') || '[]'); }
@@ -3279,9 +3444,10 @@
       });
       (t.services || []).forEach((s) => idx.push({ title: s.label, subtitle: isAr ? 'الخدمات' : 'Services', tab: 'services', url: s.url }));
       (t.opportunities || []).forEach((s) => idx.push({ title: s.label, subtitle: isAr ? 'الفرص' : 'Opportunities', tab: 'more', subtab: 'opportunities', url: s.url }));
-      idx.push({ title: t.storyTag, subtitle: isAr ? 'إلهام' : 'Inspire', tab: 'inspire' });
-      idx.push({ title: t.horoscopesTitle || (isAr ? 'الأبراج اليومية' : 'Daily horoscopes'), subtitle: isAr ? 'إلهام' : 'Inspire', tab: 'inspire' });
-      idx.push({ title: isAr ? 'طور القمر' : 'Moon phase', subtitle: isAr ? 'الفلك' : 'Astro', tab: 'astro' });
+      idx.push({ title: t.storyTag, subtitle: isAr ? 'عالم الإلهام' : 'Inspiration', tab: 'inspire' });
+      idx.push({ title: t.horoscopesTitle || (isAr ? 'الأبراج اليومية' : 'Daily horoscopes'), subtitle: isAr ? 'عالم الإلهام' : 'Inspiration', tab: 'inspire' });
+      idx.push({ title: isAr ? 'طور القمر' : 'Moon phase', subtitle: isAr ? 'عالم الإلهام' : 'Inspiration', tab: 'inspire' });
+      (t.inspireLibrary || []).forEach((s) => idx.push({ title: s.title, subtitle: isAr ? 'قصص ملهمة' : 'Inspiring Stories', tab: 'inspire' }));
       return idx;
     }
 
@@ -3394,7 +3560,7 @@
         return t.zodiacs.map(z => `${z.symbol || ''} ${z.name}`).join('، ');
       }
       if (/قمر|moon/.test(q)) {
-        return (isAr ? 'طور القمر الليلة: ' : "Tonight's moon phase: ") + (t.moonPhaseText || (isAr ? 'راجع تبويب الفلك' : 'Check the Astro tab'));
+        return (isAr ? 'طور القمر الليلة: ' : "Tonight's moon phase: ") + (t.moonPhaseText || (isAr ? 'راجع تبويب عالم الإلهام' : 'Check the Inspiration tab'));
       }
       if (/خبر|اخبار|أخبار|news/.test(q)) {
         const items = [...state.news.egypt, ...state.news.world].slice(0, 3);
