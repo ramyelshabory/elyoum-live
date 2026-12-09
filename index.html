@@ -823,6 +823,8 @@
             <div style="font-weight:700;color:var(--gold);" id="mBtcUsd">—</div>
           </div>
         </div>
+        <div style="font-weight:700;color:var(--gold);font-size:13px;margin:16px 0 8px;" data-i18n="altcoinsTitle">أهم 9 عملات رقمية أخرى</div>
+        <div class="glass" id="altcoinList" style="padding:14px;"></div>
         <div class="muted" style="font-size:11px;margin-top:10px;text-align:center;" data-i18n="cryptoSourceNote">البيانات محدّثة تلقائيًا كل ساعة من CoinGecko (مصدر مفتوح ومجاني)</div>
       </div>
     </main>
@@ -1238,6 +1240,10 @@
       }
     };
     const LIGHT_TEXT = '#2B2210', LIGHT_MUTED = '#8C7A52', LIGHT_GREEN = '#0E8F5E', LIGHT_RED = '#B3261E';
+
+    // Top 9 cryptocurrencies shown after Bitcoin in the Crypto tab (order matches
+    // the `altcoins` i18n arrays and the *_prices columns synced from CoinGecko).
+    const ALTCOIN_KEYS = ['eth', 'bnb', 'xrp', 'sol', 'doge', 'ada', 'trx', 'ton', 'avax'];
     const DARK_TEXT = '#F3ECDA', DARK_MUTED = '#B3A58A', DARK_GREEN = '#34D399', DARK_RED = '#F87171';
 
     // Config for the settings panel's show/hide toggles: elIds are card
@@ -1275,10 +1281,14 @@
       sparkPoints: null,
       isIosSafari: /iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase()) && !/crios|fxios/.test(navigator.userAgent.toLowerCase()),
       trends: { gold21Pct: '+0.4%', usdAmt: '+0.05' },
-      prices: JSON.parse(localStorage.getItem('elyoum_prices') || 'null') || {
+      altcoinChange: {},
+      prices: Object.assign({
         gold24: 4285, gold21: 3750, gold18: 3214, goldPound: 30000, silver999: 52,
-        usd: 49.20, eur: 52.10, sar: 13.10, btcUsd: 0, btcEgp: 0
-      },
+        usd: 49.20, eur: 52.10, sar: 13.10, btcUsd: 0, btcEgp: 0,
+        ethUsd: 0, ethEgp: 0, bnbUsd: 0, bnbEgp: 0, xrpUsd: 0, xrpEgp: 0,
+        solUsd: 0, solEgp: 0, dogeUsd: 0, dogeEgp: 0, adaUsd: 0, adaEgp: 0,
+        trxUsd: 0, trxEgp: 0, tonUsd: 0, tonEgp: 0, avaxUsd: 0, avaxEgp: 0
+      }, JSON.parse(localStorage.getItem('elyoum_prices') || 'null') || {}),
       indices: [
         { key: 'egx30', nameAr: 'مؤشر EGX30', nameEn: 'EGX 30 (Egypt)', value: 31500, changePercent: 0.3, url: 'https://finance.yahoo.com/quote/%5ECASE30' },
         { key: 'sp500', nameAr: 'S&P 500', nameEn: 'S&P 500', value: 6050, changePercent: 0.2, url: 'https://finance.yahoo.com/quote/%5EGSPC' },
@@ -1949,8 +1959,21 @@
             eur: pick('eur', state.prices.eur),
             sar: pick('sar', state.prices.sar),
             btcUsd: pick('btcUsd', state.prices.btcUsd),
-            btcEgp: pick('btcEgp', state.prices.btcEgp)
+            btcEgp: pick('btcEgp', state.prices.btcEgp),
+            ethUsd: pick('ethUsd', state.prices.ethUsd), ethEgp: pick('ethEgp', state.prices.ethEgp),
+            bnbUsd: pick('bnbUsd', state.prices.bnbUsd), bnbEgp: pick('bnbEgp', state.prices.bnbEgp),
+            xrpUsd: pick('xrpUsd', state.prices.xrpUsd), xrpEgp: pick('xrpEgp', state.prices.xrpEgp),
+            solUsd: pick('solUsd', state.prices.solUsd), solEgp: pick('solEgp', state.prices.solEgp),
+            dogeUsd: pick('dogeUsd', state.prices.dogeUsd), dogeEgp: pick('dogeEgp', state.prices.dogeEgp),
+            adaUsd: pick('adaUsd', state.prices.adaUsd), adaEgp: pick('adaEgp', state.prices.adaEgp),
+            trxUsd: pick('trxUsd', state.prices.trxUsd), trxEgp: pick('trxEgp', state.prices.trxEgp),
+            tonUsd: pick('tonUsd', state.prices.tonUsd), tonEgp: pick('tonEgp', state.prices.tonEgp),
+            avaxUsd: pick('avaxUsd', state.prices.avaxUsd), avaxEgp: pick('avaxEgp', state.prices.avaxEgp)
           };
+          ALTCOIN_KEYS.forEach((k) => {
+            const row = byKey[k + 'Usd'];
+            state.altcoinChange[k] = row && row.change_percent != null ? Number(row.change_percent) : 0;
+          });
           if (byKey.gold21 && Array.isArray(byKey.gold21.sparkline_points) && byKey.gold21.sparkline_points.length > 1) {
             state.sparkPoints = byKey.gold21.sparkline_points.map(Number);
           }
@@ -2069,6 +2092,18 @@
         indicesSourceNote: 'البيانات محدّثة تلقائيًا كل ساعة من Yahoo Finance (مصدر مفتوح ومجاني)',
         indicesSourceBtn: 'تابع كل مؤشرات البورصة العالمية مباشرة',
         btcLabel: 'بيتكوين (BTC)', cryptoSourceNote: 'البيانات محدّثة تلقائيًا كل ساعة من CoinGecko (مصدر مفتوح ومجاني)',
+        altcoinsTitle: 'أهم 9 عملات رقمية أخرى',
+        altcoins: [
+          { key: 'eth', name: 'إيثريوم', ticker: 'ETH' },
+          { key: 'bnb', name: 'بينانس كوين', ticker: 'BNB' },
+          { key: 'xrp', name: 'ريبل', ticker: 'XRP' },
+          { key: 'sol', name: 'سولانا', ticker: 'SOL' },
+          { key: 'doge', name: 'دوجكوين', ticker: 'DOGE' },
+          { key: 'ada', name: 'كاردانو', ticker: 'ADA' },
+          { key: 'trx', name: 'ترون', ticker: 'TRX' },
+          { key: 'ton', name: 'تونكوين', ticker: 'TON' },
+          { key: 'avax', name: 'أفالانش', ticker: 'AVAX' }
+        ],
         settingsTitle: 'الإعدادات', paletteLabel: 'نظام الألوان', darkModeLabel: 'وضع ليلي غامق', sectionsLabel: 'ما يظهر في التطبيق',
         accountLabel: 'الحساب', accountGuestDesc: 'سجّل دخولك اختياريًا (بالإيميل) عشان تحفظ مهامك وتذكيراتك وملاحظاتك وتوصلك من أي جهاز. التطبيق شغال تمام من غيره.',
         accountLoginBtn: 'تسجيل الدخول', accountSignupBtn: 'حساب جديد', accountLogoutBtn: 'خروج',
@@ -2178,6 +2213,18 @@
         indicesSourceNote: 'Auto-updated hourly from Yahoo Finance (free, open source)',
         indicesSourceBtn: 'Follow all world market indices live',
         btcLabel: 'Bitcoin (BTC)', cryptoSourceNote: 'Auto-updated hourly from CoinGecko (free, open source)',
+        altcoinsTitle: 'Top 9 Other Cryptocurrencies',
+        altcoins: [
+          { key: 'eth', name: 'Ethereum', ticker: 'ETH' },
+          { key: 'bnb', name: 'BNB', ticker: 'BNB' },
+          { key: 'xrp', name: 'XRP', ticker: 'XRP' },
+          { key: 'sol', name: 'Solana', ticker: 'SOL' },
+          { key: 'doge', name: 'Dogecoin', ticker: 'DOGE' },
+          { key: 'ada', name: 'Cardano', ticker: 'ADA' },
+          { key: 'trx', name: 'TRON', ticker: 'TRX' },
+          { key: 'ton', name: 'Toncoin', ticker: 'TON' },
+          { key: 'avax', name: 'Avalanche', ticker: 'AVAX' }
+        ],
         settingsTitle: 'Settings', paletteLabel: 'Color Theme', darkModeLabel: 'Dark Night Mode', sectionsLabel: "What's shown in the app",
         accountLabel: 'Account', accountGuestDesc: "Optionally sign in with email to save your tasks, reminders and notes and sync them across devices. The app works fully without it.",
         accountLoginBtn: 'Log In', accountSignupBtn: 'Create Account', accountLogoutBtn: 'Log Out',
@@ -2347,6 +2394,44 @@
       document.getElementById('mSilver').textContent = `${fmtNum(p.silver999)} ${u}`;
       document.getElementById('mBtcEgp').textContent = p.btcEgp ? `${fmtNum(p.btcEgp)} ${u}` : '—';
       document.getElementById('mBtcUsd').textContent = p.btcUsd ? `$${fmtNum(p.btcUsd)}` : '—';
+
+      // Top 9 altcoins (after Bitcoin)
+      const altWrap = document.getElementById('altcoinList');
+      if (altWrap) {
+        altWrap.innerHTML = '';
+        t.altcoins.forEach((coin, i) => {
+          const usdPrice = p[coin.key + 'Usd'];
+          const egpPrice = p[coin.key + 'Egp'];
+          const pct = state.altcoinChange[coin.key] || 0;
+          const pctClass = pct >= 0 ? 'trend-up' : 'trend-down';
+          const pctTxt = (pct >= 0 ? '+' : '') + fmtNum(pct.toFixed(2)) + '%';
+          const row = document.createElement('div');
+          row.className = 'list-row';
+          row.style.cssText = (i > 0 ? 'border-top:1px solid var(--white-3);padding-top:10px;' : '') + 'padding-bottom:10px;';
+          const name = document.createElement('div');
+          const label = document.createElement('div');
+          label.className = 'card-label';
+          label.textContent = `${coin.name} (${coin.ticker})`;
+          const val = document.createElement('div');
+          val.className = 'med-price';
+          val.textContent = egpPrice ? `${fmtNum(egpPrice)} ${u}` : '—';
+          name.appendChild(label);
+          name.appendChild(val);
+          const side = document.createElement('div');
+          side.style.textAlign = 'end';
+          const usdEl = document.createElement('div');
+          usdEl.style.cssText = 'font-size:12px;color:var(--muted);';
+          usdEl.textContent = usdPrice ? `$${fmtNum(usdPrice, { maximumFractionDigits: usdPrice < 1 ? 4 : 2 })}` : '—';
+          const pctEl = document.createElement('span');
+          pctEl.className = pctClass;
+          pctEl.textContent = pctTxt;
+          side.appendChild(usdEl);
+          side.appendChild(pctEl);
+          row.appendChild(name);
+          row.appendChild(side);
+          altWrap.appendChild(row);
+        });
+      }
 
       // Trends
       document.getElementById('homeGold21Trend').textContent = state.trends.gold21Pct;
