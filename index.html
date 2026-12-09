@@ -1644,6 +1644,13 @@
       const t = i18n[state.lang];
       const errEl = document.getElementById('qiblaError');
       errEl.style.display = 'none';
+
+      // iOS Safari only grants device-orientation/compass access when
+      // requestPermission() is called synchronously from a user gesture (this
+      // click) — calling it later, inside an async geolocation callback, silently
+      // fails. So this must run first and right here, not after geolocation.
+      enableLiveQiblaCompass();
+
       if (!navigator.geolocation) {
         errEl.textContent = t.qiblaNotSupported;
         errEl.style.display = 'block';
@@ -1659,10 +1666,8 @@
         document.getElementById('qiblaResult').style.display = 'block';
         document.getElementById('qiblaBearingText').textContent = t.qiblaBearingTpl.replace('{deg}', fmtNum(Math.round(bearing)));
         document.getElementById('qiblaDistanceText').textContent = t.qiblaDistanceTpl.replace('{dist}', fmtNum(Math.round(dist)));
-        document.getElementById('qiblaHintText').textContent = t.qiblaStaticHint;
+        document.getElementById('qiblaHintText').textContent = state.qiblaCompassLive ? t.qiblaLiveHint : t.qiblaStaticHint;
         setQiblaArrowRotation(bearing);
-
-        enableLiveQiblaCompass();
       }, () => {
         errEl.textContent = t.qiblaPermissionDenied;
         errEl.style.display = 'block';
@@ -1672,32 +1677,39 @@
     function enableLiveQiblaCompass() {
       // Progressive enhancement only: if the device exposes an orientation/compass
       // sensor and grants permission, rotate the arrow live with device heading.
-      // Otherwise the static bearing above (from true north) remains fully correct.
+      // Otherwise the static bearing (from true north) shown once geolocation
+      // resolves remains fully correct on its own.
+      if (state.qiblaDeviceHeadingHandler || typeof DeviceOrientationEvent === 'undefined') return;
       const t = i18n[state.lang];
       const onOrientation = (e) => {
         let heading = null;
         if (typeof e.webkitCompassHeading === 'number') {
           heading = e.webkitCompassHeading; // iOS Safari: already a true compass heading
-        } else if (e.absolute && typeof e.alpha === 'number') {
-          heading = (360 - e.alpha) % 360; // best-effort for Android browsers
+        } else if (typeof e.alpha === 'number') {
+          // Best-effort for Android/other browsers: most devices report a usable
+          // heading here even when the spec-pure "absolute" flag is false.
+          heading = (360 - e.alpha) % 360;
         }
         if (heading == null || state.qiblaBearing == null) return;
+        state.qiblaCompassLive = true;
         const relative = (state.qiblaBearing - heading + 360) % 360;
         setQiblaArrowRotation(relative);
-        document.getElementById('qiblaHintText').textContent = t.qiblaLiveHint;
+        const hintEl = document.getElementById('qiblaHintText');
+        if (hintEl) hintEl.textContent = t.qiblaLiveHint;
       };
 
-      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-        DeviceOrientationEvent.requestPermission().then((perm) => {
-          if (perm === 'granted') {
-            window.addEventListener('deviceorientation', onOrientation);
-            state.qiblaDeviceHeadingHandler = onOrientation;
-          }
-        }).catch(() => {});
-      } else if (typeof DeviceOrientationEvent !== 'undefined') {
+      const attach = () => {
         window.addEventListener('deviceorientationabsolute', onOrientation);
         window.addEventListener('deviceorientation', onOrientation);
         state.qiblaDeviceHeadingHandler = onOrientation;
+      };
+
+      if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+        DeviceOrientationEvent.requestPermission().then((perm) => {
+          if (perm === 'granted') attach();
+        }).catch(() => {});
+      } else {
+        attach();
       }
     }
 
