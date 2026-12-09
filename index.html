@@ -151,17 +151,15 @@
     .section { display: none; animation: fadeIn 0.25s ease; }
     .section.active { display: block; }
 
-    /* Today screen: horizontal quick-access shortcuts row */
+    /* Today screen: quick-access shortcuts grid (fits in two rows, no horizontal scroll) */
     .quick-scroll {
-      display: flex;
-      gap: 12px;
-      overflow-x: auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px 4px;
       padding: 4px 2px 10px;
-      scrollbar-width: none;
       margin-bottom: 2px;
     }
-    .quick-scroll::-webkit-scrollbar { display: none; }
-    .quick-tile { flex: 0 0 auto; width: 66px; text-align: center; cursor: pointer; }
+    .quick-tile { text-align: center; cursor: pointer; }
     .quick-tile .qt-icon {
       width: 52px; height: 52px;
       border-radius: 16px;
@@ -653,18 +651,46 @@
 
     <!-- TAB: TODAY (merged home dashboard + quick-access launcher) -->
     <main id="tab-home" class="section active">
-      <div style="text-align:center;margin-bottom:6px;">
+      <div class="glass" id="secHero">
+        <div class="hero-row">
+          <div>
+            <div class="date-main" id="gregDate"></div>
+            <div class="date-hijri" id="hijriDate"></div>
+            <div style="font-size:26px;font-weight:700;color:var(--gold);margin-top:6px;letter-spacing:0.5px;" id="liveClock">--:--:--</div>
+            <span class="pill-badge">● <span data-i18n="cairoLabel">القاهرة</span> • <span id="lastUpdated"></span></span>
+          </div>
+          <div class="weather-box">
+            <div style="font-size:34px;" id="weatherIcon">☀️</div>
+            <div class="weather-temp" id="weatherTemp">22°</div>
+            <div class="weather-desc" id="weatherDesc">مشمس</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="text-align:center;margin:14px 0 6px;">
         <h2 style="margin:0;font-size:20px;color:var(--gold);" data-i18n="launcherTitle">معلوماتك اليومية</h2>
         <p class="muted" style="margin:4px 0 0;font-size:13px;" data-i18n="launcherSubtitle">كل المعلومات المهمة في مكان واحد</p>
       </div>
       <div class="quick-scroll" id="quickShortcuts">
+        <div class="quick-tile" onclick="navigateToResult('markets')">
+          <div class="qt-icon">💰</div>
+          <div class="qt-label" data-i18n="navMarkets">الأسعار</div>
+        </div>
         <div class="quick-tile" onclick="navigateToResult('services')">
           <div class="qt-icon">🏛️</div>
           <div class="qt-label" data-i18n="moreServices">الخدمات</div>
         </div>
-        <div class="quick-tile" onclick="navigateToResult('markets')">
-          <div class="qt-icon">💰</div>
-          <div class="qt-label" data-i18n="navMarkets">الأسعار</div>
+        <div class="quick-tile" onclick="navigateToResult('prayer')">
+          <div class="qt-icon">🕌</div>
+          <div class="qt-label" data-i18n="navPrayer">الصلاة</div>
+        </div>
+        <div class="quick-tile" onclick="navigateToResult('remind')">
+          <div class="qt-icon">🔔</div>
+          <div class="qt-label" data-i18n="navRemind">ذكرني</div>
+        </div>
+        <div class="quick-tile" onclick="openChatModal()">
+          <div class="qt-icon">💬</div>
+          <div class="qt-label" data-i18n="askTitle">اسألني</div>
         </div>
         <div class="quick-tile" onclick="navigateToResult('more','news')">
           <div class="qt-icon">📰</div>
@@ -681,34 +707,6 @@
         <div class="quick-tile" onclick="navigateToResult('inspire')">
           <div class="qt-icon">🌙✨</div>
           <div class="qt-label" data-i18n="navInspire">إلهام</div>
-        </div>
-        <div class="quick-tile" onclick="navigateToResult('prayer')">
-          <div class="qt-icon">🕌</div>
-          <div class="qt-label" data-i18n="navPrayer">الصلاة</div>
-        </div>
-        <div class="quick-tile" onclick="navigateToResult('remind')">
-          <div class="qt-icon">🔔</div>
-          <div class="qt-label" data-i18n="navRemind">ذكرني</div>
-        </div>
-        <div class="quick-tile" onclick="openChatModal()">
-          <div class="qt-icon">💬</div>
-          <div class="qt-label" data-i18n="askTitle">اسألني</div>
-        </div>
-      </div>
-
-      <div class="glass mt-14" id="secHero">
-        <div class="hero-row">
-          <div>
-            <div class="date-main" id="gregDate"></div>
-            <div class="date-hijri" id="hijriDate"></div>
-            <div style="font-size:26px;font-weight:700;color:var(--gold);margin-top:6px;letter-spacing:0.5px;" id="liveClock">--:--:--</div>
-            <span class="pill-badge">● <span data-i18n="cairoLabel">القاهرة</span> • <span id="lastUpdated"></span></span>
-          </div>
-          <div class="weather-box">
-            <div style="font-size:34px;" id="weatherIcon">☀️</div>
-            <div class="weather-temp" id="weatherTemp">22°</div>
-            <div class="weather-desc" id="weatherDesc">مشمس</div>
-          </div>
         </div>
       </div>
 
@@ -1121,25 +1119,25 @@
         <span class="dock-icon">☀️</span>
         <span data-i18n="navHome">اليوم</span>
       </button>
-      <button class="dock-btn" data-tab="more" onclick="switchTab('more', this)">
-        <span class="dock-icon">📰</span>
-        <span data-i18n="navMore">الأخبار</span>
+      <button class="dock-btn" data-tab="markets" onclick="switchTab('markets', this)">
+        <span class="dock-icon">📈</span>
+        <span data-i18n="navMarkets">الأسعار</span>
       </button>
       <button class="dock-btn" data-tab="services" onclick="switchTab('services', this)">
         <span class="dock-icon">🏛️</span>
         <span data-i18n="moreServices">الخدمات</span>
       </button>
-      <button class="dock-btn" data-tab="markets" onclick="switchTab('markets', this)">
-        <span class="dock-icon">📈</span>
-        <span data-i18n="navMarkets">الأسعار</span>
+      <button class="dock-btn" data-tab="prayer" onclick="switchTab('prayer', this)">
+        <span class="dock-icon">🕌</span>
+        <span data-i18n="navPrayer">الصلاة</span>
+      </button>
+      <button class="dock-btn" data-tab="more" onclick="switchTab('more', this)">
+        <span class="dock-icon">📰</span>
+        <span data-i18n="navMore">الأخبار</span>
       </button>
       <button class="dock-btn" data-tab="inspire" onclick="switchTab('inspire', this)">
         <span class="dock-icon">🌙✨</span>
         <span data-i18n="navInspire">إلهام</span>
-      </button>
-      <button class="dock-btn" data-tab="prayer" onclick="switchTab('prayer', this)">
-        <span class="dock-icon">🕌</span>
-        <span data-i18n="navPrayer">الصلاة</span>
       </button>
       <button class="dock-btn" data-tab="remind" onclick="switchTab('remind', this)">
         <span class="dock-icon">🔔</span>
