@@ -245,6 +245,38 @@
     #secBento .trend-up, #secBento .trend-down { font-size: 10px; margin-top: 2px; padding: 1px 6px; }
     #secBento .sparkline { height: 30px; margin-top: 6px; }
 
+    /* Qibla compass */
+    .qibla-compass { display: flex; justify-content: center; }
+    .qibla-dial {
+      position: relative;
+      width: 170px; height: 170px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 42%, rgba(var(--glass-rgb),0.9), rgba(236,215,138,0.25));
+      border: 2px solid var(--gold-border);
+      box-shadow: 0 10px 28px rgba(138, 106, 20, 0.18);
+    }
+    .qibla-n {
+      position: absolute;
+      top: 8px; left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+    .qibla-arrow {
+      position: absolute;
+      top: 50%; left: 50%;
+      width: 100%; height: 100%;
+      display: flex; justify-content: center;
+      transform-origin: center center;
+      transform: translate(-50%, -50%) rotate(0deg);
+      transition: transform 0.2s ease;
+      font-size: 26px;
+      line-height: 1;
+      padding-top: 14px;
+      box-sizing: border-box;
+    }
+
     /* Buttons & Inputs */
     .gold-btn {
       background: linear-gradient(135deg, var(--gold-2), var(--gold-1));
@@ -994,6 +1026,34 @@
         <div id="prayerTimesList"></div>
         <div class="muted" style="font-size:11px;margin-top:10px;text-align:center;" data-i18n="prayerSourceNote">البيانات محدّثة تلقائيًا كل يوم من AlAdhan (مصدر مفتوح ومجاني) بطريقة حساب الهيئة المصرية العامة للمساحة</div>
       </div>
+
+      <div class="glass mt-14" id="secQibla">
+        <div style="color:var(--gold);font-weight:700;font-size:13px;margin-bottom:8px;">🕋 <span data-i18n="qiblaTitle">اتجاه القبلة</span></div>
+        <p class="muted" style="font-size:12px;margin:0 0 12px;" data-i18n="qiblaDesc">احسب اتجاه القبلة من موقعك الحالي بدقة، بالاعتماد على إحداثيات الكعبة المشرفة.</p>
+
+        <div id="qiblaIdle" style="text-align:center;">
+          <button class="gold-btn" style="width:100%;justify-content:center;" onclick="requestQibla()" data-i18n="qiblaBtn">📍 احسب اتجاه القبلة من موقعي</button>
+        </div>
+
+        <div id="qiblaResult" style="display:none;text-align:center;">
+          <div class="qibla-compass">
+            <div class="qibla-dial">
+              <span class="qibla-n">N</span>
+              <div class="qibla-arrow" id="qiblaArrow">🕋</div>
+            </div>
+          </div>
+          <div style="font-size:16px;font-weight:700;color:var(--gold);margin-top:10px;" id="qiblaBearingText">—</div>
+          <div class="muted" style="font-size:11.5px;margin-top:2px;" id="qiblaDistanceText">—</div>
+          <div class="muted" id="qiblaHintText" style="font-size:11px;margin-top:10px;line-height:1.7;"></div>
+        </div>
+
+        <div id="qiblaError" class="muted" style="display:none;font-size:12px;text-align:center;margin-top:6px;"></div>
+      </div>
+
+      <div class="glass mt-14" id="secQiblaHistory">
+        <div style="color:var(--gold);font-weight:700;font-size:13px;margin-bottom:8px;">📜 <span data-i18n="qiblaHistoryTitle">كيف حدّد القدماء اتجاه القبلة قبل ظهور الأجهزة؟</span></div>
+        <p class="muted" id="qiblaHistoryText" data-i18n="qiblaHistoryText" style="font-size:12.5px;line-height:2;margin:0;"></p>
+      </div>
     </main>
 
     <!-- TAB: REMIND ME (Tasks + Voice Reminders + Notes) -->
@@ -1547,6 +1607,98 @@
           <strong style="${isNext ? 'color:var(--gold);' : ''}">${state.prayer.times[e.key]}</strong>
         </div>`;
       }).join('');
+    }
+
+    // --- Qibla direction (great-circle bearing to the Kaaba, computed from the
+    // visitor's real geolocation — correct for anywhere, not just Cairo) ---
+    const KAABA_LAT = 21.422487;
+    const KAABA_LNG = 39.826206;
+    state.qiblaDeviceHeadingHandler = null;
+
+    function toRad(d) { return d * Math.PI / 180; }
+    function toDeg(r) { return r * 180 / Math.PI; }
+
+    function qiblaBearing(lat, lng) {
+      const φ1 = toRad(lat), φ2 = toRad(KAABA_LAT);
+      const Δλ = toRad(KAABA_LNG - lng);
+      const y = Math.sin(Δλ) * Math.cos(φ2);
+      const x = Math.cos(φ1) * Math.sin(φ2) - Math.sin(φ1) * Math.cos(φ2) * Math.cos(Δλ);
+      return (toDeg(Math.atan2(y, x)) + 360) % 360;
+    }
+
+    function qiblaDistanceKm(lat, lng) {
+      const R = 6371;
+      const φ1 = toRad(lat), φ2 = toRad(KAABA_LAT);
+      const Δφ = toRad(KAABA_LAT - lat);
+      const Δλ = toRad(KAABA_LNG - lng);
+      const a = Math.sin(Δφ / 2) ** 2 + Math.cos(φ1) * Math.cos(φ2) * Math.sin(Δλ / 2) ** 2;
+      return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+    }
+
+    function setQiblaArrowRotation(deg) {
+      const arrow = document.getElementById('qiblaArrow');
+      if (arrow) arrow.style.transform = `translate(-50%, -50%) rotate(${deg}deg)`;
+    }
+
+    function requestQibla() {
+      const t = i18n[state.lang];
+      const errEl = document.getElementById('qiblaError');
+      errEl.style.display = 'none';
+      if (!navigator.geolocation) {
+        errEl.textContent = t.qiblaNotSupported;
+        errEl.style.display = 'block';
+        return;
+      }
+      navigator.geolocation.getCurrentPosition((pos) => {
+        const { latitude, longitude } = pos.coords;
+        const bearing = qiblaBearing(latitude, longitude);
+        const dist = qiblaDistanceKm(latitude, longitude);
+        state.qiblaBearing = bearing;
+
+        document.getElementById('qiblaIdle').style.display = 'none';
+        document.getElementById('qiblaResult').style.display = 'block';
+        document.getElementById('qiblaBearingText').textContent = t.qiblaBearingTpl.replace('{deg}', fmtNum(Math.round(bearing)));
+        document.getElementById('qiblaDistanceText').textContent = t.qiblaDistanceTpl.replace('{dist}', fmtNum(Math.round(dist)));
+        document.getElementById('qiblaHintText').textContent = t.qiblaStaticHint;
+        setQiblaArrowRotation(bearing);
+
+        enableLiveQiblaCompass();
+      }, () => {
+        errEl.textContent = t.qiblaPermissionDenied;
+        errEl.style.display = 'block';
+      }, { enableHighAccuracy: true, timeout: 10000 });
+    }
+
+    function enableLiveQiblaCompass() {
+      // Progressive enhancement only: if the device exposes an orientation/compass
+      // sensor and grants permission, rotate the arrow live with device heading.
+      // Otherwise the static bearing above (from true north) remains fully correct.
+      const t = i18n[state.lang];
+      const onOrientation = (e) => {
+        let heading = null;
+        if (typeof e.webkitCompassHeading === 'number') {
+          heading = e.webkitCompassHeading; // iOS Safari: already a true compass heading
+        } else if (e.absolute && typeof e.alpha === 'number') {
+          heading = (360 - e.alpha) % 360; // best-effort for Android browsers
+        }
+        if (heading == null || state.qiblaBearing == null) return;
+        const relative = (state.qiblaBearing - heading + 360) % 360;
+        setQiblaArrowRotation(relative);
+        document.getElementById('qiblaHintText').textContent = t.qiblaLiveHint;
+      };
+
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        DeviceOrientationEvent.requestPermission().then((perm) => {
+          if (perm === 'granted') {
+            window.addEventListener('deviceorientation', onOrientation);
+            state.qiblaDeviceHeadingHandler = onOrientation;
+          }
+        }).catch(() => {});
+      } else if (typeof DeviceOrientationEvent !== 'undefined') {
+        window.addEventListener('deviceorientationabsolute', onOrientation);
+        window.addEventListener('deviceorientation', onOrientation);
+        state.qiblaDeviceHeadingHandler = onOrientation;
+      }
     }
 
     // --- "ذكرني": To-Do list + voice reminders (all local, audio never leaves the device) ---
@@ -2298,6 +2450,16 @@
         launcherTitle: 'معلوماتك اليومية', launcherSubtitle: 'كل المعلومات المهمة في مكان واحد', askTitle: 'اسألني',
         nextPrayerLabel: 'الصلاة القادمة', prayerTimesTitle: 'مواقيت الصلاة اليوم • القاهرة',
         prayerSourceNote: 'البيانات محدّثة تلقائيًا كل يوم من AlAdhan (مصدر مفتوح ومجاني) بطريقة حساب الهيئة المصرية العامة للمساحة',
+        qiblaTitle: 'اتجاه القبلة', qiblaDesc: 'احسب اتجاه القبلة من موقعك الحالي بدقة، بالاعتماد على إحداثيات الكعبة المشرفة.',
+        qiblaBtn: '📍 احسب اتجاه القبلة من موقعي',
+        qiblaBearingTpl: 'اتجاه القبلة: {deg}° من الشمال',
+        qiblaDistanceTpl: 'المسافة إلى الكعبة المشرفة: {dist} كم',
+        qiblaLiveHint: 'السهم يتحرك مباشرة مع دوران جهازك (تم تفعيل البوصلة). وجّه السهم لأعلى الشاشة تمامًا لتكون متجهًا للقبلة.',
+        qiblaStaticHint: 'هذه الزاوية محسوبة من الشمال الحقيقي. استخدم بوصلة حقيقية أو تطبيق بوصلة لتحديد اتجاه الشمال أولًا، ثم أدر نفسك بمقدار هذه الزاوية جهة اليمين لتكون متجهًا للقبلة.',
+        qiblaPermissionDenied: 'تعذّر الوصول لموقعك. فعّل إذن الموقع من إعدادات المتصفح وحاول مرة أخرى.',
+        qiblaNotSupported: 'جهازك لا يدعم تحديد الموقع الجغرافي.',
+        qiblaHistoryTitle: 'كيف حدّد القدماء اتجاه القبلة قبل ظهور الأجهزة؟',
+        qiblaHistoryText: 'قبل البوصلة المغناطيسية والأقمار الصناعية، اعتمد علماء المسلمين على الفلك والرياضيات لتحديد القبلة بدقة مذهلة. كانوا يغرسون عصا رأسية في الأرض (المزولة) ويراقبون اتجاه الظل عند الظهيرة لتحديد خط الشمال-الجنوب بدقة، ثم يحسبون زاوية الانحراف نحو مكة باستخدام علم المثلثات الكروية الذي طوّره علماء مثل البيروني والبتاني. وفي الليل، كان النجم القطبي (الجدي) مرجعًا ثابتًا لمعرفة اتجاه الشمال. أما أدق طريقة على الإطلاق فكانت "رصد القبلة": يومان في السنة (أواخر مايو ومنتصف يوليو) تكون الشمس عمودية تمامًا فوق الكعبة وقت الظهر بتوقيت مكة، فيتجه ظل أي عصا رأسية في أي مكان بالعالم بعيدًا عن القبلة تمامًا في تلك اللحظة، فكان الناس يستغلونها لتثبيت اتجاه مساجدهم بدقة. أما من لم يمتلك هذه الحسابات، فاعتمد على خبرة الحجاج العائدين من مكة، أو اتجاه قوافل الحج، أو محاذاة أقرب مسجد سبق أن حدّده الفلكيون.',
         prayerFajr: 'الفجر', prayerSunrise: 'الشروق', prayerDhuhr: 'الظهر', prayerAsr: 'العصر', prayerMaghrib: 'المغرب', prayerIsha: 'العشاء',
         navRemind: 'ذكرني',
         remindTodoTab: 'قائمة المهام', remindVoiceTab: 'تذكيرات صوتية', remindNotesTab: 'معلومات',
@@ -2471,6 +2633,16 @@
         launcherTitle: 'Your Daily Info', launcherSubtitle: 'Everything important, in one place', askTitle: 'Ask me',
         nextPrayerLabel: 'Next Prayer', prayerTimesTitle: "Today's Prayer Times • Cairo",
         prayerSourceNote: 'Auto-updated daily from AlAdhan (free, open source), using the Egyptian General Authority of Survey method',
+        qiblaTitle: 'Qibla Direction', qiblaDesc: 'Precisely calculate the Qibla direction from your current location, based on the Kaaba\'s coordinates.',
+        qiblaBtn: '📍 Find Qibla from My Location',
+        qiblaBearingTpl: 'Qibla direction: {deg}° from North',
+        qiblaDistanceTpl: 'Distance to the Kaaba: {dist} km',
+        qiblaLiveHint: 'The arrow tracks your device\'s rotation live (compass enabled). Turn so the arrow points straight up to face the Qibla.',
+        qiblaStaticHint: 'This angle is measured from true north. Use a real compass or compass app to find north first, then turn yourself by this angle (clockwise) to face the Qibla.',
+        qiblaPermissionDenied: 'Could not access your location. Enable location permission in your browser settings and try again.',
+        qiblaNotSupported: 'Your device doesn\'t support geolocation.',
+        qiblaHistoryTitle: 'How did people find the Qibla before modern devices?',
+        qiblaHistoryText: 'Long before the magnetic compass or satellites, Muslim scholars used astronomy and mathematics to pinpoint the Qibla with remarkable accuracy. They planted a vertical stick in the ground (a gnomon) and tracked its midday shadow to establish a precise north-south line, then calculated the angle toward Mecca using spherical trigonometry developed by scholars such as Al-Biruni and Al-Battani. At night, the Pole Star served as a fixed reference for true north. The single most precise method, though, was "Rasd al-Qibla": twice a year (around late May and mid-July), the sun sits directly over the Kaaba at Mecca noon, so a vertical stick\'s shadow anywhere on Earth points exactly away from the Qibla at that exact moment — people used this to align their mosques with pinpoint accuracy. Those without access to such calculations relied on the experience of pilgrims returning from Mecca, the direction taken by Hajj caravans, or aligning with the nearest mosque already oriented by astronomers.',
         prayerFajr: 'Fajr', prayerSunrise: 'Sunrise', prayerDhuhr: 'Dhuhr', prayerAsr: 'Asr', prayerMaghrib: 'Maghrib', prayerIsha: 'Isha',
         navRemind: 'Remind Me',
         remindTodoTab: 'Task List', remindVoiceTab: 'Voice Reminders', remindNotesTab: 'Notes',
