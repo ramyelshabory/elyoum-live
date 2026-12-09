@@ -661,7 +661,7 @@
       <div class="glass" id="secStory">
         <div class="list-row" style="margin-bottom:10px;">
           <span style="color:var(--gold);font-weight:700;font-size:13px;">🏆 <span data-i18n="storyTag">قصة نجاح اليوم</span></span>
-          <span class="pill-badge" data-i18n="readTime">قراءة في دقيقتين</span>
+          <span class="pill-badge" data-i18n="readTime" id="storyFreshBadge">قراءة في دقيقتين</span>
         </div>
         <div style="font-size:19px;font-weight:700;margin-bottom:8px;" id="storyTitle"></div>
         <p class="muted" id="storySummary" style="margin:0 0 14px;"></p>
@@ -807,6 +807,10 @@
       </div>
       <p class="muted" id="modalStoryBody" style="white-space:pre-line;font-size:14px;"></p>
       <button class="gold-btn mt-14" style="width:100%;justify-content:center;" onclick="shareTip()" data-i18n="shareBtn">مشاركة</button>
+      <div id="storyArchiveWrap" style="margin-top:16px;display:none;">
+        <div class="settings-group-label" data-i18n="storyArchiveLabel">اقتباسات سابقة</div>
+        <div id="storyArchiveList"></div>
+      </div>
     </div>
   </div>
 
@@ -857,7 +861,7 @@
       { key: 'marketsSilver',   tab: 'markets', subtab: 'silver',         ar: 'سعر الفضة',                  en: 'Silver price' },
       { key: 'marketsCalc',     tab: 'markets', subtab: 'calc',           ar: 'حاسبة الذهب',                en: 'Gold calculator' },
       { key: 'marketsIndices',  tab: 'markets', subtab: 'indices',        ar: 'مؤشرات البورصة',             en: 'Stock indices' },
-      { key: 'inspireStory',    tab: 'inspire', elIds: ['secStory'],      ar: 'قصة النجاح',                 en: 'Success story' },
+      { key: 'inspireStory',    tab: 'inspire', elIds: ['secStory'],      ar: 'الاقتباس الملهم',            en: 'Inspiring quote' },
       { key: 'inspireOnThisDay',tab: 'inspire', elIds: ['secOnThisDay'],  ar: 'حدث في مثل هذا اليوم',       en: 'On this day' },
       { key: 'inspireRiddle',   tab: 'inspire', elIds: ['secRiddle'],     ar: 'فزورة اليوم',                en: 'Daily riddle' },
       { key: 'inspirePoll',     tab: 'inspire', elIds: ['secPoll'],       ar: 'استطلاع اليوم',              en: 'Daily poll' },
@@ -895,7 +899,8 @@
       standings: [],
       upcomingFixtures: [],
       resultFixtures: [],
-      weather: JSON.parse(localStorage.getItem('elyoum_weather') || 'null') || { temp: 22, code: 0, isDay: 1 }
+      weather: JSON.parse(localStorage.getItem('elyoum_weather') || 'null') || { temp: 22, code: 0, isDay: 1 },
+      inspireQuotes: []
     };
 
     // WMO weather codes (used by Open-Meteo) → icon + bilingual label
@@ -1034,7 +1039,8 @@
       if (!sb) return;
       try {
         const [{ data: prices }, { data: daily }, { data: astro }, { data: poll }, { data: indices },
-               { data: newsRows }, { data: trendingRows }, { data: standingsRows }, { data: fixtureRows }] = await Promise.all([
+               { data: newsRows }, { data: trendingRows }, { data: standingsRows }, { data: fixtureRows },
+               { data: inspireRows }] = await Promise.all([
           sb.from('market_prices').select('*'),
           sb.from('daily_content').select('*').eq('publish_date', todayKey).maybeSingle(),
           sb.from('astronomy_daily').select('*').eq('publish_date', todayKey).maybeSingle(),
@@ -1043,7 +1049,8 @@
           sb.from('news_items').select('*').order('category').order('rank'),
           sb.from('trending_today').select('*').order('rank'),
           sb.from('league_standings').select('*').eq('league_key', 'egypt_premier').order('rank'),
-          sb.from('sports_fixtures').select('*').order('kind').order('team_key').order('rank_in_group')
+          sb.from('sports_fixtures').select('*').order('kind').order('team_key').order('rank_in_group'),
+          sb.from('inspire_quotes').select('*').order('created_at', { ascending: false }).limit(12)
         ]);
 
         if (prices && prices.length) {
@@ -1091,6 +1098,19 @@
           if (Array.isArray(daily.riddle_options_en) && daily.riddle_options_en.length) i18n.en.riddleOpts = daily.riddle_options_en;
           if (daily.riddle_answer_ar) i18n.ar.riddleCorrect = daily.riddle_answer_ar;
           if (daily.riddle_answer_en) i18n.en.riddleCorrect = daily.riddle_answer_en;
+        }
+
+        if (inspireRows && inspireRows.length) {
+          state.inspireQuotes = inspireRows;
+          const latest = inspireRows[0];
+          const byLabel = latest.author ? ('اقتباس من ' + latest.author) : 'اقتباس ملهم';
+          const enLabel = latest.author ? ('A quote from ' + latest.author) : 'An inspiring quote';
+          i18n.ar.storyTitle = byLabel;
+          i18n.en.storyTitle = enLabel;
+          i18n.ar.storySummary = latest.quote_text;
+          i18n.en.storySummary = latest.quote_text;
+          i18n.ar.storyBody = latest.quote_text + (latest.author ? ('\n\n— ' + latest.author) : '');
+          i18n.en.storyBody = latest.quote_text + (latest.author ? ('\n\n— ' + latest.author) : '');
         }
 
         if (astro) {
@@ -1165,7 +1185,7 @@
         indicesSourceBtn: 'تابع كل مؤشرات البورصة العالمية مباشرة',
         settingsTitle: 'الإعدادات', paletteLabel: 'نظام الألوان', sectionsLabel: 'ما يظهر في التطبيق',
         calcTitle: 'حاسبة الذهب والمصنعية', weightLbl: 'الوزن (جرام)', karatLbl: 'العيار', makingLbl: 'المصنعية للجرام', calcBtn: 'احسب السعر الإجمالي',
-        storyTag: 'قصة نجاح اليوم', readTime: 'قراءة في دقيقتين', onThisDay: 'حدث في مثل هذا اليوم', riddleTitle: 'فزورة اليوم',
+        storyTag: 'اقتباس ملهم', readTime: 'يتجدد كل ٦ ساعات', storyArchiveLabel: 'اقتباسات سابقة', onThisDay: 'حدث في مثل هذا اليوم', riddleTitle: 'فزورة اليوم',
         pollTitle: 'استطلاع اليوم', yes: 'نعم', no: 'لا',
         moonTitle: 'طور القمر اليوم', moonFull: 'هلال متناقص • الإضاءة 24%', moonFact: 'يقترب القمر من نهاية الدورة القمرية وبداية شهر هجري جديد.',
         horoscopesTitle: 'الأبراج اليومية', nearbyTitle: 'حولك الآن • خرائط جوجل', nearbyDesc: 'اضغط على أي خدمة لفتح أقرب مكان لك مباشرة عبر خرائط جوجل:',
@@ -1231,7 +1251,7 @@
         indicesSourceBtn: 'Follow all world market indices live',
         settingsTitle: 'Settings', paletteLabel: 'Color Theme', sectionsLabel: "What's shown in the app",
         calcTitle: 'Gold & Making Calculator', weightLbl: 'Weight (grams)', karatLbl: 'Karat', makingLbl: 'Making Fee / gram', calcBtn: 'Calculate Total',
-        storyTag: 'Success Story of the Day', readTime: '2 min read', onThisDay: 'On This Day', riddleTitle: 'Daily Riddle',
+        storyTag: 'Inspiring Quote', readTime: 'Refreshes every 6h', storyArchiveLabel: 'Earlier quotes', onThisDay: 'On This Day', riddleTitle: 'Daily Riddle',
         pollTitle: 'Daily Poll', yes: 'Yes', no: 'No',
         moonTitle: "Today's Moon Phase", moonFull: 'Waning Crescent • 24% Lit', moonFact: 'The Moon is nearing the end of its lunar cycle ahead of a new Hijri month.',
         horoscopesTitle: 'Daily Horoscopes', nearbyTitle: 'Nearby • Google Maps', nearbyDesc: 'Tap any service to open the nearest location directly in Google Maps:',
@@ -1355,6 +1375,7 @@
       document.getElementById('storySummary').textContent = t.storySummary;
       document.getElementById('modalStoryTitle').textContent = t.storyTitle;
       document.getElementById('modalStoryBody').textContent = t.storyBody;
+      renderStoryArchive();
       document.getElementById('onThisDayText').textContent = t.onThisDayText;
       document.getElementById('riddleQ').textContent = t.riddleQ;
       document.getElementById('pollQuestion').textContent = t.pollQ;
@@ -1566,6 +1587,32 @@
       renderLinkChips('opportunitiesChips', t.opportunities);
 
       applyVisibility();
+    }
+
+    function renderStoryArchive() {
+      const wrap = document.getElementById('storyArchiveWrap');
+      const list = document.getElementById('storyArchiveList');
+      if (!wrap || !list) return;
+      const older = state.inspireQuotes.slice(1);
+      if (!older.length) { wrap.style.display = 'none'; return; }
+      const isAr = state.lang === 'ar';
+      list.innerHTML = '';
+      older.forEach((q) => {
+        const row = document.createElement('div');
+        row.style.cssText = 'padding:10px 0;border-top:1px solid var(--gold-border);';
+        const quote = document.createElement('div');
+        quote.style.cssText = 'font-size:13px;color:var(--ink,#333);margin-bottom:4px;';
+        quote.textContent = '"' + q.quote_text + '"' + (q.author ? ' — ' + q.author : '');
+        const meta = document.createElement('div');
+        meta.className = 'muted';
+        meta.style.cssText = 'font-size:11px;';
+        const d = new Date(q.created_at);
+        meta.textContent = d.toLocaleString(isAr ? 'ar-EG' : 'en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+        row.appendChild(quote);
+        row.appendChild(meta);
+        list.appendChild(row);
+      });
+      wrap.style.display = 'block';
     }
 
     function renderSettingsModal() {
