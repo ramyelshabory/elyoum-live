@@ -284,6 +284,56 @@
     }
     .chip.active { background: var(--gold); color: var(--white-1); }
     .chip.correct { background: var(--green); color: var(--white-1); border-color: var(--green); }
+
+    /* Services grid: 3D-looking app-style icons, 3 per row */
+    .svc-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px 10px;
+      margin-top: 12px;
+    }
+    .svc-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      text-align: center;
+      cursor: pointer;
+      background: none;
+      border: none;
+      font-family: inherit;
+      padding: 0;
+    }
+    .svc-icon {
+      width: 62px;
+      height: 62px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      background: linear-gradient(145deg, #FFFEFA, #F3E8CC);
+      border: 1px solid var(--gold-border);
+      box-shadow:
+        inset 1.5px 1.5px 3px rgba(255,255,255,0.9),
+        inset -2px -2px 5px rgba(138,106,20,0.18),
+        0 8px 16px rgba(138,106,20,0.22),
+        0 2px 4px rgba(138,106,20,0.12);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .svc-tile:active .svc-icon {
+      transform: translateY(2px) scale(0.96);
+      box-shadow:
+        inset 2px 2px 5px rgba(138,106,20,0.25),
+        inset -1px -1px 2px rgba(255,255,255,0.6),
+        0 2px 4px rgba(138,106,20,0.15);
+    }
+    .svc-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.35;
+    }
     .chip.wrong { background: var(--red); color: var(--white-1); border-color: var(--red); }
 
     .poll-opt {
@@ -941,7 +991,7 @@
       <div id="mo-services" style="display:none;">
         <div class="glass">
           <div style="color:var(--gold);font-weight:700;font-size:13px;margin-bottom:10px;">🏛️ <span data-i18n="servicesTitle">أهم الخدمات الحكومية الإلكترونية</span></div>
-          <div class="chip-wrap" id="servicesChips"></div>
+          <div class="svc-grid" id="servicesChips"></div>
         </div>
       </div>
 
@@ -2315,7 +2365,22 @@
           wrap.appendChild(b);
         });
       }
-      renderLinkChips('servicesChips', t.services);
+      function renderServiceIcons(elId, list) {
+        const wrap = document.getElementById(elId);
+        if (!wrap) return;
+        wrap.innerHTML = '';
+        list.forEach((it) => {
+          const m = it.label.match(/^(\S+)\s+(.*)$/);
+          const icon = m ? m[1] : '🔗';
+          const text = m ? m[2] : it.label;
+          const b = document.createElement('button');
+          b.className = 'svc-tile';
+          b.innerHTML = `<div class="svc-icon">${icon}</div><div class="svc-label">${escapeHtml(text)}</div>`;
+          b.onclick = () => window.open(it.url, '_blank', 'noopener');
+          wrap.appendChild(b);
+        });
+      }
+      renderServiceIcons('servicesChips', t.services);
       renderLinkChips('opportunitiesChips', t.opportunities);
       renderFavorites();
 
