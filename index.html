@@ -496,9 +496,9 @@
             <span class="pill-badge">● <span data-i18n="cairoLabel">القاهرة</span> • <span id="lastUpdated"></span></span>
           </div>
           <div class="weather-box">
-            <div style="font-size:34px;">☀️</div>
+            <div style="font-size:34px;" id="weatherIcon">☀️</div>
             <div class="weather-temp" id="weatherTemp">22°</div>
-            <div class="weather-desc" data-i18n="weatherSunny">مشمس</div>
+            <div class="weather-desc" id="weatherDesc">مشمس</div>
           </div>
         </div>
       </div>
@@ -894,8 +894,54 @@
       trending: [],
       standings: [],
       upcomingFixtures: [],
-      resultFixtures: []
+      resultFixtures: [],
+      weather: JSON.parse(localStorage.getItem('elyoum_weather') || 'null') || { temp: 22, code: 0, isDay: 1 }
     };
+
+    // WMO weather codes (used by Open-Meteo) → icon + bilingual label
+    const WMO_CODES = {
+      0:  { icon: '☀️', ar: 'صافٍ', en: 'Clear' },
+      1:  { icon: '🌤️', ar: 'صافٍ غالبًا', en: 'Mostly clear' },
+      2:  { icon: '⛅', ar: 'غائم جزئيًا', en: 'Partly cloudy' },
+      3:  { icon: '☁️', ar: 'غائم', en: 'Overcast' },
+      45: { icon: '🌫️', ar: 'ضباب', en: 'Fog' },
+      48: { icon: '🌫️', ar: 'ضباب كثيف', en: 'Dense fog' },
+      51: { icon: '🌦️', ar: 'رذاذ خفيف', en: 'Light drizzle' },
+      53: { icon: '🌦️', ar: 'رذاذ', en: 'Drizzle' },
+      55: { icon: '🌧️', ar: 'رذاذ كثيف', en: 'Dense drizzle' },
+      61: { icon: '🌦️', ar: 'مطر خفيف', en: 'Light rain' },
+      63: { icon: '🌧️', ar: 'مطر', en: 'Rain' },
+      65: { icon: '🌧️', ar: 'مطر غزير', en: 'Heavy rain' },
+      71: { icon: '🌨️', ar: 'ثلج خفيف', en: 'Light snow' },
+      73: { icon: '🌨️', ar: 'ثلج', en: 'Snow' },
+      75: { icon: '❄️', ar: 'ثلج كثيف', en: 'Heavy snow' },
+      80: { icon: '🌦️', ar: 'زخات مطر', en: 'Rain showers' },
+      81: { icon: '🌧️', ar: 'زخات مطر', en: 'Rain showers' },
+      82: { icon: '⛈️', ar: 'زخات غزيرة', en: 'Violent showers' },
+      95: { icon: '⛈️', ar: 'عاصفة رعدية', en: 'Thunderstorm' },
+      96: { icon: '⛈️', ar: 'عاصفة رعدية وبرد', en: 'Thunderstorm, hail' },
+      99: { icon: '⛈️', ar: 'عاصفة رعدية شديدة', en: 'Severe thunderstorm' }
+    };
+    function weatherInfo(code, isDay) {
+      const info = WMO_CODES[code] || WMO_CODES[0];
+      if (code === 0 && isDay === 0) return { icon: '🌙', ar: 'صافٍ', en: 'Clear' };
+      if (code === 1 && isDay === 0) return { icon: '🌙', ar: 'صافٍ غالبًا', en: 'Mostly clear' };
+      return info;
+    }
+
+    async function fetchWeather() {
+      try {
+        const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=30.0444&longitude=31.2357&current=temperature_2m,weather_code,is_day&timezone=Africa%2FCairo');
+        if (!res.ok) throw new Error('weather fetch failed: ' + res.status);
+        const data = await res.json();
+        const c = data.current;
+        state.weather = { temp: Math.round(c.temperature_2m), code: c.weather_code, isDay: c.is_day };
+        localStorage.setItem('elyoum_weather', JSON.stringify(state.weather));
+        render();
+      } catch (e) {
+        console.warn('Weather fetch failed, keeping last known value:', e);
+      }
+    }
 
     function applyPalette(key) {
       const p = PALETTES[key] || PALETTES.sims;
@@ -1269,6 +1315,12 @@
       } catch {
         document.getElementById('hijriDate').textContent = isAr ? '٢٨ جمادى الآخرة ١٤٤٨ هـ' : '28 Jumada II 1448 AH';
       }
+
+      // Weather — live from Open-Meteo (Cairo), no API key needed
+      const w = weatherInfo(state.weather.code, state.weather.isDay);
+      document.getElementById('weatherIcon').textContent = w.icon;
+      document.getElementById('weatherTemp').textContent = fmtNum(state.weather.temp) + '°';
+      document.getElementById('weatherDesc').textContent = isAr ? w.ar : w.en;
 
       // Prices
       const u = t.currencyUnit;
@@ -1656,8 +1708,10 @@
     applyPalette(state.palette);
     render();
     fetchLiveData();
+    fetchWeather();
     setInterval(() => { render(); }, 60000); // keep "updated X minutes ago" accurate
     setInterval(fetchLiveData, 5 * 60000); // re-sync prices every 5 minutes
+    setInterval(fetchWeather, 20 * 60000); // re-sync weather every 20 minutes
 
     // --- Install-as-app banner ---
     let deferredInstallPrompt = null;
