@@ -869,6 +869,21 @@
     </nav>
   </div>
 
+  <!-- Chat / Ask Modal -->
+  <div class="modal-backdrop" id="chatModal" onclick="if(event.target===this) closeChatModal()">
+    <div class="modal-sheet">
+      <div class="list-row">
+        <h3 style="margin:0;color:var(--gold);" data-i18n="askTitle">اسألني</h3>
+        <button class="icon-btn" onclick="closeChatModal()">✕</button>
+      </div>
+      <div id="chatMessages" style="max-height:50vh;overflow-y:auto;margin-top:8px;display:flex;flex-direction:column;gap:10px;"></div>
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <input type="text" id="chatInput" class="input-field" style="flex:1;" onkeydown="if(event.key==='Enter') sendChatMessage();" />
+        <button class="gold-btn" onclick="sendChatMessage()" data-i18n="chatSendBtn">إرسال</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Search Modal -->
   <div class="modal-backdrop" id="searchModal" onclick="if(event.target===this) closeSearchModal()">
     <div class="modal-sheet">
@@ -1271,6 +1286,8 @@
         storyTag: 'اقتباس ملهم', readTime: 'يتجدد كل ٦ ساعات', storyArchiveLabel: 'اقتباسات سابقة',
         searchTitle: 'البحث في الموقع', searchPlaceholder: 'دور على سعر، مؤشر، خبر، خدمة...', noSearchResults: 'مفيش نتائج، جرّب كلمة تانية',
         favoritesTab: 'المفضلة', noFavoritesYet: 'لسه مفيش حاجة في المفضلة. اضغط ⭐ جنب أي خبر لحفظه هنا.',
+        chatSendBtn: 'إرسال', chatWelcome: 'أهلاً! اسألني عن سعر الدولار أو الذهب، الطقس، الأخبار، المباريات، أو أي خدمة بتدور عليها.',
+        chatFallback: 'ده سؤال عام مش هقدر أجاوبه بدقة دلوقتي — أنا بجاوب بس من بيانات الموقع الحية (أسعار، طقس، أخبار، رياضة، خدمات). جرّب تسأل بطريقة تانية.',
         onThisDay: 'حدث في مثل هذا اليوم', riddleTitle: 'فزورة اليوم',
         pollTitle: 'استطلاع اليوم', yes: 'نعم', no: 'لا',
         moonTitle: 'طور القمر اليوم', moonFull: 'هلال متناقص • الإضاءة 24%', moonFact: 'يقترب القمر من نهاية الدورة القمرية وبداية شهر هجري جديد.',
@@ -1344,6 +1361,8 @@
         storyTag: 'Inspiring Quote', readTime: 'Refreshes every 6h', storyArchiveLabel: 'Earlier quotes',
         searchTitle: 'Search the site', searchPlaceholder: 'Search a price, index, news, service...', noSearchResults: 'No results, try another word',
         favoritesTab: 'Favorites', noFavoritesYet: 'Nothing saved yet. Tap ⭐ next to a news item to save it here.',
+        chatSendBtn: 'Send', chatWelcome: 'Hi! Ask me about the dollar or gold price, the weather, news, fixtures, or any service you need.',
+        chatFallback: "That's a general question I can't answer precisely right now — I only answer from the site's live data (prices, weather, news, sports, services). Try asking differently.",
         onThisDay: 'On This Day', riddleTitle: 'Daily Riddle',
         pollTitle: 'Daily Poll', yes: 'Yes', no: 'No',
         moonTitle: "Today's Moon Phase", moonFull: 'Waning Crescent • 24% Lit', moonFact: 'The Moon is nearing the end of its lunar cycle ahead of a new Hijri month.',
@@ -1957,6 +1976,101 @@
         };
         wrap.appendChild(row);
       });
+    }
+
+    // --- Ask-me chat: answers only from data already live on the page ---
+    let chatHistory = [];
+
+    function openChatModal() {
+      document.getElementById('chatModal').classList.add('open');
+      if (!chatHistory.length) {
+        const t = i18n[state.lang];
+        addChatBubble('bot', t.chatWelcome);
+      }
+      setTimeout(() => document.getElementById('chatInput').focus(), 50);
+    }
+    function closeChatModal() { document.getElementById('chatModal').classList.remove('open'); }
+
+    function addChatBubble(who, text) {
+      chatHistory.push({ who, text });
+      const wrap = document.getElementById('chatMessages');
+      const bubble = document.createElement('div');
+      const isAr = state.lang === 'ar';
+      const mine = who === 'user';
+      bubble.style.cssText = 'max-width:85%;padding:10px 14px;border-radius:14px;font-size:13px;line-height:1.6;white-space:pre-line;' +
+        (mine
+          ? `align-self:${isAr ? 'flex-start' : 'flex-end'};background:var(--gold);color:#fff;`
+          : `align-self:${isAr ? 'flex-end' : 'flex-start'};background:var(--white-2);color:inherit;`);
+      bubble.textContent = text;
+      wrap.appendChild(bubble);
+      wrap.scrollTop = wrap.scrollHeight;
+    }
+
+    function sendChatMessage() {
+      const input = document.getElementById('chatInput');
+      const q = input.value.trim();
+      if (!q) return;
+      addChatBubble('user', q);
+      input.value = '';
+      const reply = answerChatQuery(q);
+      setTimeout(() => addChatBubble('bot', reply), 150);
+    }
+
+    function answerChatQuery(raw) {
+      const t = i18n[state.lang];
+      const isAr = state.lang === 'ar';
+      const q = raw.trim().toLowerCase();
+
+      const priceLine = (labelAr, labelEn, val) => (isAr ? labelAr : labelEn) + ': ' + fmtNum(val) + ' ' + (isAr ? 'جنيه' : 'EGP');
+
+      if (/دولار|usd|\$/.test(q)) return priceLine('الدولار', 'USD', state.prices.usd);
+      if (/يورو|euro|eur/.test(q)) return priceLine('اليورو', 'Euro', state.prices.eur);
+      if (/ريال|sar/.test(q)) return priceLine('الريال السعودي', 'Saudi Riyal', state.prices.sar);
+      if (/فضة|silver/.test(q)) return priceLine('الفضة', 'Silver', state.prices.silver999);
+      if (/عيار\s*21|gold\s*21/.test(q)) return priceLine('ذهب عيار 21', 'Gold 21k', state.prices.gold21);
+      if (/عيار\s*24|gold\s*24/.test(q)) return priceLine('ذهب عيار 24', 'Gold 24k', state.prices.gold24);
+      if (/عيار\s*18|gold\s*18/.test(q)) return priceLine('ذهب عيار 18', 'Gold 18k', state.prices.gold18);
+      if (/جنيه\s*ذهب|gold\s*pound/.test(q)) return priceLine('جنيه الذهب', 'Gold pound', state.prices.goldPound);
+      if (/ذهب|gold/.test(q)) {
+        return [
+          priceLine('عيار 24', 'Gold 24k', state.prices.gold24),
+          priceLine('عيار 21', 'Gold 21k', state.prices.gold21),
+          priceLine('عيار 18', 'Gold 18k', state.prices.gold18)
+        ].join('\n');
+      }
+      if (/مؤشر|البورصة|index|indices/.test(q) && state.indices.length) {
+        return state.indices.slice(0, 5).map(ix => (isAr ? ix.nameAr : ix.nameEn) + ': ' + fmtNum(ix.value)).join('\n');
+      }
+      if (/الطقس|الجو|weather/.test(q)) {
+        const w = weatherInfo(state.weather.code, state.weather.isDay);
+        return (isAr ? 'الطقس في القاهرة الآن: ' : 'Weather in Cairo now: ') + fmtNum(state.weather.temp) + '° ' + (isAr ? w.ar : w.en);
+      }
+      if (/اقتباس|قصة|quote/.test(q) && state.inspireQuotes.length) {
+        const latest = state.inspireQuotes[0];
+        return '"' + latest.quote_text + '"' + (latest.author ? ' — ' + latest.author : '');
+      }
+      if (/برج|zodiac|horoscope/.test(q)) {
+        const match = t.zodiacs.find(z => q.includes(z.name.toLowerCase()));
+        if (match) return match.name + ': ' + match.tip;
+        return t.zodiacs.map(z => z.name).join('، ');
+      }
+      if (/قمر|moon/.test(q)) {
+        return (isAr ? 'طور القمر الليلة: ' : "Tonight's moon phase: ") + (t.moonPhaseText || (isAr ? 'راجع تبويب الفلك' : 'Check the Astro tab'));
+      }
+      if (/خبر|اخبار|أخبار|news/.test(q)) {
+        const items = [...state.news.egypt, ...state.news.world].slice(0, 3);
+        if (items.length) return items.map(n => '• ' + n.title).join('\n');
+      }
+      if (/مباراة|مباريات|الدوري|نتيجة|نتائج|match|league/.test(q) && state.standings.length) {
+        return state.standings.slice(0, 5).map((r, i) => (i + 1) + '. ' + (isAr ? r.teamName : (r.teamNameEn || r.teamName)) + ' — ' + r.points + (isAr ? ' نقطة' : ' pts')).join('\n');
+      }
+
+      // Fallback: search across everything loaded, same index used by the search modal
+      const results = buildSearchIndex().filter(r => r.title && q.split(/\s+/).some(w => w.length > 1 && r.title.toLowerCase().includes(w)));
+      if (results.length) {
+        return (isAr ? 'لقيت ده على الموقع:\n' : 'Found this on the site:\n') + results.slice(0, 5).map(r => '• ' + r.title).join('\n');
+      }
+      return t.chatFallback;
     }
 
     function navigateToResult(tab, subtab) {
