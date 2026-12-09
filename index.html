@@ -970,6 +970,10 @@
         <span class="dock-icon">☀️</span>
         <span data-i18n="navHome">اليوم</span>
       </button>
+      <button class="dock-btn" data-tab="more" onclick="switchTab('more', this)">
+        <span class="dock-icon">📰</span>
+        <span data-i18n="navMore">الأخبار</span>
+      </button>
       <button class="dock-btn" data-tab="markets" onclick="switchTab('markets', this)">
         <span class="dock-icon">📈</span>
         <span data-i18n="navMarkets">الأسعار</span>
@@ -989,10 +993,6 @@
       <button class="dock-btn" data-tab="remind" onclick="switchTab('remind', this)">
         <span class="dock-icon">🔔</span>
         <span data-i18n="navRemind">ذكرني</span>
-      </button>
-      <button class="dock-btn" data-tab="more" onclick="switchTab('more', this)">
-        <span class="dock-icon">📰</span>
-        <span data-i18n="navMore">المزيد</span>
       </button>
     </nav>
   </div>
@@ -1844,7 +1844,7 @@
         pollTitle: 'استطلاع اليوم', yes: 'نعم', no: 'لا',
         moonTitle: 'طور القمر اليوم', moonFull: 'هلال متناقص • الإضاءة 24%', moonFact: 'يقترب القمر من نهاية الدورة القمرية وبداية شهر هجري جديد.',
         horoscopesTitle: 'الأبراج اليومية', nearbyTitle: 'حولك الآن • خرائط جوجل', nearbyDesc: 'اضغط على أي خدمة لفتح أقرب مكان لك مباشرة عبر خرائط جوجل:',
-        navHome: 'اليوم', navMarkets: 'الأسعار', navInspire: 'إلهام', navAstro: 'الفلك', navPrayer: 'الصلاة', navMore: 'المزيد', navLauncher: 'الرئيسية', navWeather: 'الطقس', shareBtn: 'مشاركة',
+        navHome: 'اليوم', navMarkets: 'الأسعار', navInspire: 'إلهام', navAstro: 'الفلك', navPrayer: 'الصلاة', navMore: 'الأخبار', navLauncher: 'الرئيسية', navWeather: 'الطقس', shareBtn: 'مشاركة',
         launcherTitle: 'معلوماتك اليومية', launcherSubtitle: 'كل المعلومات المهمة في مكان واحد',
         launcherServicesSub: 'حكومية', launcherWeatherSub: 'حالة الجو', launcherPricesSub: 'دولار وذهب',
         launcherOppsSub: 'وظائف واستثمار', launcherNewsSub: 'مصر والعالم', launcherSportsSub: 'مباريات ونتائج',
@@ -1938,7 +1938,7 @@
         pollTitle: 'Daily Poll', yes: 'Yes', no: 'No',
         moonTitle: "Today's Moon Phase", moonFull: 'Waning Crescent • 24% Lit', moonFact: 'The Moon is nearing the end of its lunar cycle ahead of a new Hijri month.',
         horoscopesTitle: 'Daily Horoscopes', nearbyTitle: 'Nearby • Google Maps', nearbyDesc: 'Tap any service to open the nearest location directly in Google Maps:',
-        navHome: 'Today', navMarkets: 'Markets', navInspire: 'Inspire', navAstro: 'Astro', navPrayer: 'Prayer', navMore: 'More', navLauncher: 'Home', navWeather: 'Weather', shareBtn: 'Share',
+        navHome: 'Today', navMarkets: 'Markets', navInspire: 'Inspire', navAstro: 'Astro', navPrayer: 'Prayer', navMore: 'News', navLauncher: 'Home', navWeather: 'Weather', shareBtn: 'Share',
         launcherTitle: 'Your Daily Info', launcherSubtitle: 'Everything important, in one place',
         launcherServicesSub: 'Government', launcherWeatherSub: 'Current conditions', launcherPricesSub: 'USD & gold',
         launcherOppsSub: 'Jobs & investment', launcherNewsSub: 'Egypt & world', launcherSportsSub: 'Fixtures & results',
