@@ -59,6 +59,8 @@
       --red: #B3261E;
       --text: #2B2210; /* warm near-black, kept for body-text legibility */
       --muted: #8C7A52;
+      --on-gold: #2B2210; /* fixed dark text used on solid gold-accent surfaces, in both modes */
+      --glass-rgb: 255,255,255; /* frosted-card overlay tint; swapped to a dark triple in night mode */
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
@@ -118,7 +120,7 @@
       gap: 8px;
     }
     .lang-btn, .icon-btn {
-      background: rgba(255, 255, 255, 0.06);
+      background: rgba(var(--glass-rgb), 0.06);
       border: 1px solid var(--gold-border);
       color: var(--gold);
       border-radius: 999px;
@@ -138,7 +140,7 @@
 
     /* Glass Card */
     .glass {
-      background: linear-gradient(135deg, rgba(255,255,255,0.72), rgba(236,215,138,0.20));
+      background: linear-gradient(135deg, rgba(var(--glass-rgb),0.72), rgba(236,215,138,0.20));
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--gold-border);
@@ -213,7 +215,7 @@
     /* Buttons & Inputs */
     .gold-btn {
       background: linear-gradient(135deg, var(--gold-2), var(--gold-1));
-      color: var(--text);
+      color: var(--on-gold);
       border: none;
       border-radius: 999px;
       padding: 10px 18px;
@@ -252,7 +254,7 @@
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
     .input-field {
       width: 100%;
-      background: rgba(255,255,255,0.55);
+      background: rgba(var(--glass-rgb),0.55);
       border: 1px solid var(--gold-border);
       border-radius: 14px;
       padding: 11px 12px;
@@ -272,7 +274,7 @@
     /* Interactive Chips & Poll */
     .chip-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .chip {
-      background: rgba(255,255,255,0.5);
+      background: rgba(var(--glass-rgb),0.5);
       border: 1px solid var(--gold-border);
       color: var(--text);
       padding: 8px 14px;
@@ -338,7 +340,7 @@
 
     .poll-opt {
       width: 100%;
-      background: rgba(255,255,255,0.5);
+      background: rgba(var(--glass-rgb),0.5);
       border: 1px solid var(--gold-border);
       border-radius: 14px;
       padding: 11px 14px;
@@ -372,7 +374,7 @@
       width: calc(100% - 32px);
       max-width: 428px;
       height: 68px;
-      background: rgba(255, 253, 246, 0.85);
+      background: rgba(var(--glass-rgb), 0.85);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
       border: 1px solid var(--gold-border);
@@ -435,7 +437,7 @@
       display: none;
       align-items: center;
       gap: 10px;
-      background: linear-gradient(135deg, rgba(255,255,255,0.85), rgba(236,215,138,0.35));
+      background: linear-gradient(135deg, rgba(var(--glass-rgb),0.85), rgba(236,215,138,0.35));
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--gold-border);
@@ -451,7 +453,7 @@
     .install-banner-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
     .install-banner-btn {
       background: linear-gradient(135deg, var(--gold-2), var(--gold-1));
-      color: var(--text);
+      color: var(--on-gold);
       border: none;
       border-radius: 999px;
       padding: 8px 16px;
@@ -1112,6 +1114,13 @@
       </div>
 
       <div class="settings-group-label" data-i18n="paletteLabel">نظام الألوان</div>
+      <div class="toggle-row">
+        <span data-i18n="darkModeLabel">وضع ليلي غامق</span>
+        <label class="toggle-switch">
+          <input type="checkbox" id="darkModeToggle" onchange="toggleDarkMode(this.checked)">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
       <div class="palette-row" id="paletteSwatches"></div>
       <div class="settings-group-label" style="margin-top:0;" data-i18n="sectionsLabel">ما يظهر في التطبيق</div>
       <div id="sectionToggles"></div>
@@ -1162,12 +1171,34 @@
 
     // --- Color themes: "Sims" is the original gold+off-white palette; pick
     // any theme to apply it app-wide (3 shades of each color, as requested).
+    // Each palette now has a "light" variant (the original look) and a "dark"
+    // / night-mode variant (same hue family, inverted for a dark background),
+    // so any color theme — including Sims — can be switched between its day
+    // and night look via the dark-mode toggle in Settings.
     const PALETTES = {
-      sims:     { nameAr: 'السيمز',  nameEn: 'Sims',     white1: '#FFFDF6', white2: '#F7EEDA', white3: '#EAE0C2', gold1: '#C9A227', gold2: '#ECD78A', gold3: '#8A6A14', softRgb: '138, 106, 20' },
-      emerald:  { nameAr: 'زمردي',   nameEn: 'Emerald',  white1: '#FFFDF6', white2: '#F2F7F0', white3: '#DCEAD6', gold1: '#2F9E6B', gold2: '#9FDCC0', gold3: '#1F6B49', softRgb: '31, 107, 73' },
-      sapphire: { nameAr: 'ياقوتي',  nameEn: 'Sapphire', white1: '#FFFDF6', white2: '#EEF2F8', white3: '#D7E1EF', gold1: '#3B6EA8', gold2: '#A7C4E3', gold3: '#234A77', softRgb: '35, 74, 119' },
-      rose:     { nameAr: 'وردي',    nameEn: 'Rose',     white1: '#FFFDF6', white2: '#FBEEF0', white3: '#F2D8DC', gold1: '#B8597A', gold2: '#E8AFC0', gold3: '#7E3650', softRgb: '126, 54, 80' }
+      sims: {
+        nameAr: 'السيمز', nameEn: 'Sims',
+        light: { white1: '#FFFDF6', white2: '#F7EEDA', white3: '#EAE0C2', gold1: '#C9A227', gold2: '#ECD78A', gold3: '#8A6A14', softRgb: '138, 106, 20' },
+        dark:  { white1: '#15110A', white2: '#1F1911', white3: '#2C2416', gold1: '#D4AF37', gold2: '#F0DFA0', gold3: '#F0CC6B', softRgb: '212, 175, 55', glassRgb: '31, 25, 17' }
+      },
+      emerald: {
+        nameAr: 'زمردي', nameEn: 'Emerald',
+        light: { white1: '#FFFDF6', white2: '#F2F7F0', white3: '#DCEAD6', gold1: '#2F9E6B', gold2: '#9FDCC0', gold3: '#1F6B49', softRgb: '31, 107, 73' },
+        dark:  { white1: '#0E1611', white2: '#162019', white3: '#203027', gold1: '#38B37E', gold2: '#9FDCC0', gold3: '#6EE7B0', softRgb: '56, 179, 126', glassRgb: '22, 32, 25' }
+      },
+      sapphire: {
+        nameAr: 'ياقوتي', nameEn: 'Sapphire',
+        light: { white1: '#FFFDF6', white2: '#EEF2F8', white3: '#D7E1EF', gold1: '#3B6EA8', gold2: '#A7C4E3', gold3: '#234A77', softRgb: '35, 74, 119' },
+        dark:  { white1: '#0E131C', white2: '#161F2B', white3: '#20303F', gold1: '#4C86C9', gold2: '#A7C4E3', gold3: '#8FC0F2', softRgb: '76, 134, 201', glassRgb: '22, 31, 43' }
+      },
+      rose: {
+        nameAr: 'وردي', nameEn: 'Rose',
+        light: { white1: '#FFFDF6', white2: '#FBEEF0', white3: '#F2D8DC', gold1: '#B8597A', gold2: '#E8AFC0', gold3: '#7E3650', softRgb: '126, 54, 80' },
+        dark:  { white1: '#190F14', white2: '#241720', white3: '#33202B', gold1: '#C96D90', gold2: '#E8AFC0', gold3: '#F2A9C4', softRgb: '201, 109, 144', glassRgb: '36, 23, 32' }
+      }
     };
+    const LIGHT_TEXT = '#2B2210', LIGHT_MUTED = '#8C7A52', LIGHT_GREEN = '#0E8F5E', LIGHT_RED = '#B3261E';
+    const DARK_TEXT = '#F3ECDA', DARK_MUTED = '#B3A58A', DARK_GREEN = '#34D399', DARK_RED = '#F87171';
 
     // Config for the settings panel's show/hide toggles: elIds are card
     // containers; subtab marks a Markets sub-tab button + panel instead.
@@ -1194,6 +1225,7 @@
     const state = {
       lang: localStorage.getItem('elyoum_lang') || 'ar',
       palette: localStorage.getItem('elyoum_palette') || 'sims',
+      darkMode: localStorage.getItem('elyoum_dark') === '1',
       visibility: Object.assign({}, defaultVisibility, JSON.parse(localStorage.getItem('elyoum_visibility') || '{}')),
       selectedSign: 0,
       riddlePicked: null,
@@ -1688,29 +1720,53 @@
       }).join('');
     }
 
-    function applyPalette(key) {
+    function paletteVariant(key) {
       const p = PALETTES[key] || PALETTES.sims;
+      return state.darkMode ? p.dark : p.light;
+    }
+
+    // Applies the current palette + light/dark mode combination to the page.
+    function applyTheme() {
+      const v = paletteVariant(state.palette);
       const r = document.documentElement.style;
-      r.setProperty('--white-1', p.white1);
-      r.setProperty('--white-2', p.white2);
-      r.setProperty('--white-3', p.white3);
-      r.setProperty('--gold-1', p.gold1);
-      r.setProperty('--gold-2', p.gold2);
-      r.setProperty('--gold-3', p.gold3);
-      r.setProperty('--gold-soft', `rgba(${p.softRgb}, 0.14)`);
-      r.setProperty('--gold-border', `rgba(${p.softRgb}, 0.30)`);
-      state.palette = key;
-      localStorage.setItem('elyoum_palette', key);
+      r.setProperty('--white-1', v.white1);
+      r.setProperty('--white-2', v.white2);
+      r.setProperty('--white-3', v.white3);
+      r.setProperty('--gold-1', v.gold1);
+      r.setProperty('--gold-2', v.gold2);
+      r.setProperty('--gold-3', v.gold3);
+      r.setProperty('--gold-soft', `rgba(${v.softRgb}, 0.14)`);
+      r.setProperty('--gold-border', `rgba(${v.softRgb}, 0.30)`);
+      r.setProperty('--glass-rgb', state.darkMode ? v.glassRgb : '255,255,255');
+      r.setProperty('--text', state.darkMode ? DARK_TEXT : LIGHT_TEXT);
+      r.setProperty('--muted', state.darkMode ? DARK_MUTED : LIGHT_MUTED);
+      r.setProperty('--green', state.darkMode ? DARK_GREEN : LIGHT_GREEN);
+      r.setProperty('--red', state.darkMode ? DARK_RED : LIGHT_RED);
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', v.white1);
       // Inline SVG icons use plain attributes (not CSS vars), recolor them directly.
       document.querySelectorAll('.brand-icon svg').forEach((svg) => {
-        svg.setAttribute('stroke', p.gold1);
-        svg.querySelectorAll('path[fill]').forEach((el) => el.setAttribute('fill', p.gold1));
+        svg.setAttribute('stroke', v.gold1);
+        svg.querySelectorAll('path[fill]').forEach((el) => el.setAttribute('fill', v.gold1));
       });
-      document.querySelectorAll('#gFill stop').forEach((stop) => stop.setAttribute('stop-color', p.gold1));
+      document.querySelectorAll('#gFill stop').forEach((stop) => stop.setAttribute('stop-color', v.gold1));
       const sparkLine = document.getElementById('sparkLine');
-      if (sparkLine) sparkLine.setAttribute('stroke', p.gold1);
+      if (sparkLine) sparkLine.setAttribute('stroke', v.gold1);
       const sparkDot = document.getElementById('sparkDot');
-      if (sparkDot) sparkDot.setAttribute('fill', p.gold1);
+      if (sparkDot) sparkDot.setAttribute('fill', v.gold1);
+    }
+
+    function applyPalette(key) {
+      state.palette = key;
+      localStorage.setItem('elyoum_palette', key);
+      applyTheme();
+    }
+
+    function toggleDarkMode(on) {
+      state.darkMode = !!on;
+      localStorage.setItem('elyoum_dark', state.darkMode ? '1' : '0');
+      applyTheme();
+      renderSettingsModal();
     }
 
     function applyVisibility() {
@@ -1926,7 +1982,7 @@
         indicesSourceNote: 'البيانات محدّثة تلقائيًا كل ساعة من Yahoo Finance (مصدر مفتوح ومجاني)',
         indicesSourceBtn: 'تابع كل مؤشرات البورصة العالمية مباشرة',
         btcLabel: 'بيتكوين (BTC)', cryptoSourceNote: 'البيانات محدّثة تلقائيًا كل ساعة من CoinGecko (مصدر مفتوح ومجاني)',
-        settingsTitle: 'الإعدادات', paletteLabel: 'نظام الألوان', sectionsLabel: 'ما يظهر في التطبيق',
+        settingsTitle: 'الإعدادات', paletteLabel: 'نظام الألوان', darkModeLabel: 'وضع ليلي غامق', sectionsLabel: 'ما يظهر في التطبيق',
         accountLabel: 'الحساب', accountGuestDesc: 'سجّل دخولك اختياريًا (بالإيميل) عشان تحفظ مهامك وتذكيراتك وملاحظاتك وتوصلك من أي جهاز. التطبيق شغال تمام من غيره.',
         accountLoginBtn: 'تسجيل الدخول', accountSignupBtn: 'حساب جديد', accountLogoutBtn: 'خروج',
         authEmailLbl: 'البريد الإلكتروني', authPasswordLbl: 'كلمة السر',
@@ -2029,7 +2085,7 @@
         indicesSourceNote: 'Auto-updated hourly from Yahoo Finance (free, open source)',
         indicesSourceBtn: 'Follow all world market indices live',
         btcLabel: 'Bitcoin (BTC)', cryptoSourceNote: 'Auto-updated hourly from CoinGecko (free, open source)',
-        settingsTitle: 'Settings', paletteLabel: 'Color Theme', sectionsLabel: "What's shown in the app",
+        settingsTitle: 'Settings', paletteLabel: 'Color Theme', darkModeLabel: 'Dark Night Mode', sectionsLabel: "What's shown in the app",
         accountLabel: 'Account', accountGuestDesc: "Optionally sign in with email to save your tasks, reminders and notes and sync them across devices. The app works fully without it.",
         accountLoginBtn: 'Log In', accountSignupBtn: 'Create Account', accountLogoutBtn: 'Log Out',
         authEmailLbl: 'Email', authPasswordLbl: 'Password',
@@ -2480,13 +2536,17 @@
       const t = i18n[state.lang];
       const isAr = state.lang === 'ar';
 
+      const darkToggle = document.getElementById('darkModeToggle');
+      if (darkToggle) darkToggle.checked = state.darkMode;
+
       const palWrap = document.getElementById('paletteSwatches');
       palWrap.innerHTML = '';
       Object.entries(PALETTES).forEach(([key, p]) => {
+        const variant = state.darkMode ? p.dark : p.light;
         const b = document.createElement('button');
         b.className = 'palette-swatch' + (state.palette === key ? ' active' : '');
-        b.style.setProperty('--sw1', p.white2);
-        b.style.setProperty('--sw2', p.gold1);
+        b.style.setProperty('--sw1', variant.white2);
+        b.style.setProperty('--sw2', variant.gold1);
         b.innerHTML = `<span class="sw-circle"></span><span class="sw-label">${isAr ? p.nameAr : p.nameEn}</span>`;
         b.onclick = () => { applyPalette(key); renderSettingsModal(); };
         palWrap.appendChild(b);
@@ -3014,7 +3074,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
     }
-    applyPalette(state.palette);
+    applyTheme();
     render();
     fetchLiveData();
     fetchWeather();
