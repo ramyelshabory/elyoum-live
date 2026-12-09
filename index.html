@@ -364,6 +364,28 @@
       scrollbar-width: none;
     }
     .zodiac-scroll::-webkit-scrollbar { display: none; }
+    .zodiac-chip-symbol { font-size: 14px; margin-inline-end: 4px; }
+    .zodiac-card {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 16px;
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+    }
+    .zc-top { display: flex; align-items: center; gap: 10px; }
+    .zc-symbol {
+      font-size: 28px;
+      width: 46px; height: 46px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(var(--glass-rgb), 0.5);
+      border: 1px solid var(--gold-border);
+      flex-shrink: 0;
+    }
+    .zc-name { font-weight: 700; color: var(--gold); font-size: 15px; }
+    .zc-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .zc-traits { font-size: 13px; color: var(--text); line-height: 1.7; margin: 10px 0 0; }
+    .zc-tip { font-size: 12px; color: var(--muted); line-height: 1.6; margin: 8px 0 0; font-style: italic; }
 
     /* Floating Dock */
     .dock {
@@ -851,7 +873,17 @@
       <div class="glass mt-14" id="secHoroscopes">
         <div style="color:var(--gold);font-weight:700;font-size:14px;margin-bottom:10px;">✨ <span data-i18n="horoscopesTitle">الأبراج اليومية</span></div>
         <div class="zodiac-scroll" id="zodiacList"></div>
-        <p class="muted" id="zodiacTip" style="margin:12px 0 0;"></p>
+        <div class="zodiac-card" id="zodiacCard">
+          <div class="zc-top">
+            <span class="zc-symbol" id="zcSymbol"></span>
+            <div>
+              <div class="zc-name" id="zcName"></div>
+              <div class="zc-meta" id="zcMeta"></div>
+            </div>
+          </div>
+          <p class="zc-traits" id="zcTraits"></p>
+          <p class="zc-tip" id="zcTip"></p>
+        </div>
       </div>
 
       <div class="glass mt-14" id="secNearby">
@@ -2054,12 +2086,18 @@
         riddleCorrect: 'الصدى',
         pollQ: 'هل تتوقع ارتفاع أسعار الذهب هذا الأسبوع؟',
         zodiacs: [
-          { name: 'الحمل', tip: 'يوم مثالي للمبادرة والتركيز على خطوة عملية جديدة.' },
-          { name: 'الثور', tip: 'الهدوء المالي والترتيب يمنحانك راحة كبيرة اليوم.' },
-          { name: 'الجوزاء', tip: 'تواصل مثمر يفتح لك باباً لفكرة أو شراكة مميزة.' },
-          { name: 'السرطان', tip: 'اهتم بتوازنك الشخصي وخصص وقتاً للراحة.' },
-          { name: 'الأسد', tip: 'حضورك القيادي لافت اليوم، استثمره بحكمة.' },
-          { name: 'العذراء', tip: 'التفاصيل الصغيرة تصنع فرقاً كبيراً في عملك اليوم.' }
+          { name: 'الحمل', symbol: '♈', dateRange: '21 مارس - 19 أبريل', element: 'نار', traits: 'شجاع ومتحمس، يحب المبادرة والريادة، وما بيستحملش الانتظار.', tip: 'يوم مثالي للمبادرة والتركيز على خطوة عملية جديدة.' },
+          { name: 'الثور', symbol: '♉', dateRange: '20 أبريل - 20 مايو', element: 'تراب', traits: 'صبور وعملي، بيقدّر الاستقرار والراحة المادية، ومخلص لمن يحب.', tip: 'الهدوء المالي والترتيب يمنحانك راحة كبيرة اليوم.' },
+          { name: 'الجوزاء', symbol: '♊', dateRange: '21 مايو - 20 يونيو', element: 'هواء', traits: 'فضولي واجتماعي، سريع البديهة، وبيحب التنوع والتواصل مع الناس.', tip: 'تواصل مثمر يفتح لك باباً لفكرة أو شراكة مميزة.' },
+          { name: 'السرطان', symbol: '♋', dateRange: '21 يونيو - 22 يوليو', element: 'ماء', traits: 'حساس وعاطفي، شديد الحرص على عائلته وبيته، وحدسه قوي جدًا.', tip: 'اهتم بتوازنك الشخصي وخصص وقتاً للراحة.' },
+          { name: 'الأسد', symbol: '♌', dateRange: '23 يوليو - 22 أغسطس', element: 'نار', traits: 'واثق وكريم، بيحب الظهور والقيادة، ومخلص جدًا لأصدقائه.', tip: 'حضورك القيادي لافت اليوم، استثمره بحكمة.' },
+          { name: 'العذراء', symbol: '♍', dateRange: '23 أغسطس - 22 سبتمبر', element: 'تراب', traits: 'منظم ودقيق وتحليلي، وبيسعى للكمال في كل التفاصيل.', tip: 'التفاصيل الصغيرة تصنع فرقاً كبيراً في عملك اليوم.' },
+          { name: 'الميزان', symbol: '♎', dateRange: '23 سبتمبر - 22 أكتوبر', element: 'هواء', traits: 'دبلوماسي، بيحب التوازن والجمال، اجتماعي وودود مع الكل.', tip: 'فرصة جيدة لتسوية خلاف أو اتخاذ قرار متوازن اليوم.' },
+          { name: 'العقرب', symbol: '♏', dateRange: '23 أكتوبر - 21 نوفمبر', element: 'ماء', traits: 'قوي الإرادة وغامض وشغوف، وبيحب الأمور بعمق مش بسطحية.', tip: 'ثق بحدسك اليوم في قرار مهم يخصك.' },
+          { name: 'القوس', symbol: '♐', dateRange: '22 نوفمبر - 21 ديسمبر', element: 'نار', traits: 'متفائل ومحب للمغامرة والسفر، صريح ومستقل برأيه.', tip: 'فكرة جديدة أو خطة سفر ممكن تشغل بالك بشكل إيجابي اليوم.' },
+          { name: 'الجدي', symbol: '♑', dateRange: '22 ديسمبر - 19 يناير', element: 'تراب', traits: 'طموح ومنضبط وصبور، بيبني أهدافه خطوة بخطوة.', tip: 'التزامك وانضباطك اليوم بيقرّبوك من هدف بعيد المدى.' },
+          { name: 'الدلو', symbol: '♒', dateRange: '20 يناير - 18 فبراير', element: 'هواء', traits: 'مستقل ومبدع وإنساني التفكير، بيحب التجديد والاختلاف.', tip: 'فكرة غير تقليدية ممكن تحل مشكلة كانت تبدو معقدة.' },
+          { name: 'الحوت', symbol: '♓', dateRange: '19 فبراير - 20 مارس', element: 'ماء', traits: 'حالم وحساس وفنان بطبعه، بيتعاطف بسهولة مع الآخرين.', tip: 'استمع لحدسك ولا تهمل جانبك الإبداعي اليوم.' }
         ],
         maps: [
           { label: '💊 صيدلية', q: 'صيدلية قريبة' },
@@ -2157,12 +2195,18 @@
         riddleCorrect: 'An Echo',
         pollQ: 'Do you expect gold prices to rise this week?',
         zodiacs: [
-          { name: 'Aries', tip: 'A great day to take initiative and focus on a practical milestone.' },
-          { name: 'Taurus', tip: 'Calm financial planning brings strong peace of mind today.' },
-          { name: 'Gemini', tip: 'A productive conversation opens the door to a promising idea.' },
-          { name: 'Cancer', tip: 'Prioritize personal balance and set aside time to recharge.' },
-          { name: 'Leo', tip: 'Your leadership shines today—channel it with clarity.' },
-          { name: 'Virgo', tip: 'Small details will make a remarkable difference in your work.' }
+          { name: 'Aries', symbol: '♈', dateRange: 'Mar 21 - Apr 19', element: 'Fire', traits: 'Bold and energetic, a natural starter who dislikes waiting around.', tip: 'A great day to take initiative and focus on a practical milestone.' },
+          { name: 'Taurus', symbol: '♉', dateRange: 'Apr 20 - May 20', element: 'Earth', traits: 'Patient and practical, values stability, comfort, and loyalty.', tip: 'Calm financial planning brings strong peace of mind today.' },
+          { name: 'Gemini', symbol: '♊', dateRange: 'May 21 - Jun 20', element: 'Air', traits: 'Curious and sociable, quick-witted, thrives on variety and conversation.', tip: 'A productive conversation opens the door to a promising idea.' },
+          { name: 'Cancer', symbol: '♋', dateRange: 'Jun 21 - Jul 22', element: 'Water', traits: 'Sensitive and emotional, deeply protective of home and family, strong intuition.', tip: 'Prioritize personal balance and set aside time to recharge.' },
+          { name: 'Leo', symbol: '♌', dateRange: 'Jul 23 - Aug 22', element: 'Fire', traits: 'Confident and generous, loves the spotlight and leading, fiercely loyal to friends.', tip: 'Your leadership shines today—channel it with clarity.' },
+          { name: 'Virgo', symbol: '♍', dateRange: 'Aug 23 - Sep 22', element: 'Earth', traits: 'Organized and precise, analytical, a perfectionist in the details.', tip: 'Small details will make a remarkable difference in your work.' },
+          { name: 'Libra', symbol: '♎', dateRange: 'Sep 23 - Oct 22', element: 'Air', traits: 'Diplomatic, values balance and beauty, sociable and friendly.', tip: 'A good opportunity to settle a disagreement or make a balanced decision today.' },
+          { name: 'Scorpio', symbol: '♏', dateRange: 'Oct 23 - Nov 21', element: 'Water', traits: 'Strong-willed and mysterious, passionate, prefers depth over small talk.', tip: 'Trust your intuition today on something important.' },
+          { name: 'Sagittarius', symbol: '♐', dateRange: 'Nov 22 - Dec 21', element: 'Fire', traits: 'Optimistic and adventurous, loves travel, outspoken and independent.', tip: 'A new idea or travel plan could occupy your thoughts in a good way today.' },
+          { name: 'Capricorn', symbol: '♑', dateRange: 'Dec 22 - Jan 19', element: 'Earth', traits: 'Ambitious and disciplined, patient, builds goals step by step.', tip: 'Your discipline today brings you closer to a long-term goal.' },
+          { name: 'Aquarius', symbol: '♒', dateRange: 'Jan 20 - Feb 18', element: 'Air', traits: 'Independent and inventive, humanitarian-minded, loves novelty and being different.', tip: 'An unconventional idea may solve something that felt complicated.' },
+          { name: 'Pisces', symbol: '♓', dateRange: 'Feb 19 - Mar 20', element: 'Water', traits: 'Dreamy and sensitive, naturally artistic, empathizes easily with others.', tip: "Listen to your intuition and don't neglect your creative side today." }
         ],
         maps: [
           { label: '💊 Pharmacy', q: 'pharmacy near me' },
@@ -2305,17 +2349,22 @@
       document.getElementById('pollYesPct').textContent = state.pollVoted ? fmtNum(yesPct) + '%' : '';
       document.getElementById('pollNoPct').textContent = state.pollVoted ? fmtNum(noPct) + '%' : '';
 
-      // Zodiacs
+      // Zodiacs — all 12 signs, each with its own traits
       const zList = document.getElementById('zodiacList');
       zList.innerHTML = '';
       t.zodiacs.forEach((z, idx) => {
         const b = document.createElement('button');
         b.className = 'chip' + (state.selectedSign === idx ? ' active' : '');
-        b.textContent = z.name;
+        b.innerHTML = `<span class="zodiac-chip-symbol">${z.symbol || ''}</span>${z.name}`;
         b.onclick = () => { state.selectedSign = idx; render(); };
         zList.appendChild(b);
       });
-      document.getElementById('zodiacTip').textContent = `${t.zodiacs[state.selectedSign].name}: ${t.zodiacs[state.selectedSign].tip}`;
+      const zSign = t.zodiacs[state.selectedSign] || t.zodiacs[0];
+      document.getElementById('zcSymbol').textContent = zSign.symbol || '';
+      document.getElementById('zcName').textContent = zSign.name;
+      document.getElementById('zcMeta').textContent = [zSign.dateRange, zSign.element].filter(Boolean).join(' • ');
+      document.getElementById('zcTraits').textContent = zSign.traits || '';
+      document.getElementById('zcTip').textContent = zSign.tip ? (isAr ? '✨ نصيحة اليوم: ' : "✨ Today's tip: ") + zSign.tip : '';
 
       // Maps
       const mChips = document.getElementById('mapChips');
@@ -3032,8 +3081,8 @@
       }
       if (/برج|zodiac|horoscope/.test(q)) {
         const match = t.zodiacs.find(z => q.includes(z.name.toLowerCase()));
-        if (match) return match.name + ': ' + match.tip;
-        return t.zodiacs.map(z => z.name).join('، ');
+        if (match) return `${match.symbol || ''} ${match.name} (${match.dateRange}): ${match.traits}\n${match.tip}`;
+        return t.zodiacs.map(z => `${z.symbol || ''} ${z.name}`).join('، ');
       }
       if (/قمر|moon/.test(q)) {
         return (isAr ? 'طور القمر الليلة: ' : "Tonight's moon phase: ") + (t.moonPhaseText || (isAr ? 'راجع تبويب الفلك' : 'Check the Astro tab'));
