@@ -5,8 +5,8 @@
   "start_url": "/index.html",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#070B19",
-  "theme_color": "#070B19",
+  "background_color": "#FFFDF6",
+  "theme_color": "#FFFDF6",
   "dir": "rtl",
   "lang": "ar",
   "icons": [

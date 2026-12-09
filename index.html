@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>اليوم مباشر - Elyoum Live</title>
   <link rel="manifest" href="/manifest.json">
-  <meta name="theme-color" content="#070B19">
+  <meta name="theme-color" content="#FFFDF6">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="apple-touch-icon" href="/icon-512.png">
@@ -14,23 +14,31 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
   <style>
     :root {
-      --bg: #070B19;
-      --surface: #0F172A;
-      --gold: #F59E0B;
-      --gold-soft: rgba(245, 158, 11, 0.16);
-      --gold-border: rgba(245, 158, 11, 0.25);
-      --green: #10B981;
-      --red: #EF4444;
-      --text: #FFFFFF;
-      --muted: #94A3B8;
+      /* Palette: 3 shades of off-white + 3 shades of gold */
+      --white-1: #FFFDF6; /* lightest off-white — page background */
+      --white-2: #F7EEDA; /* mid off-white — card/glass surfaces */
+      --white-3: #EAE0C2; /* deepest off-white — dividers, inactive fills */
+      --gold-1: #C9A227;  /* primary gold — fills, buttons, borders */
+      --gold-2: #ECD78A;  /* light gold — soft highlights, glows */
+      --gold-3: #8A6A14;  /* deep gold — text/icon accents on light surfaces */
+
+      --bg: var(--white-1);
+      --surface: var(--white-2);
+      --gold: var(--gold-3);
+      --gold-soft: rgba(138, 106, 20, 0.14);
+      --gold-border: rgba(138, 106, 20, 0.30);
+      --green: #0E8F5E;
+      --red: #B3261E;
+      --text: #2B2210; /* warm near-black, kept for body-text legibility */
+      --muted: #8C7A52;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
       font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
       background:
-        radial-gradient(circle at 85% 5%, rgba(245, 158, 11, 0.12), transparent 38%),
-        radial-gradient(circle at 15% 25%, rgba(30, 58, 138, 0.28), transparent 45%),
+        radial-gradient(circle at 85% 5%, rgba(236, 215, 138, 0.45), transparent 40%),
+        radial-gradient(circle at 15% 25%, rgba(201, 162, 39, 0.16), transparent 45%),
         var(--bg);
       color: var(--text);
       min-height: 100vh;
@@ -63,8 +71,8 @@
       border: 1.5px solid var(--gold);
       display: grid;
       place-items: center;
-      background: rgba(245, 158, 11, 0.08);
-      box-shadow: 0 0 18px rgba(245, 158, 11, 0.2);
+      background: rgba(201, 162, 39, 0.12);
+      box-shadow: 0 0 18px rgba(201, 162, 39, 0.25);
     }
     .brand-title {
       font-size: 20px;
@@ -102,13 +110,13 @@
 
     /* Glass Card */
     .glass {
-      background: linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.025));
+      background: linear-gradient(135deg, rgba(255,255,255,0.72), rgba(236,215,138,0.20));
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--gold-border);
       border-radius: 22px;
       padding: 18px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 12px 32px rgba(138, 106, 20, 0.16);
     }
     .section { display: none; animation: fadeIn 0.25s ease; }
     .section.active { display: block; }
@@ -123,8 +131,8 @@
       align-items: center;
       gap: 6px;
       background: var(--gold-soft);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      color: #FDE68A;
+      border: 1px solid var(--gold-border);
+      color: var(--gold-3);
       font-size: 11px;
       padding: 4px 10px;
       border-radius: 999px;
@@ -158,8 +166,8 @@
 
     /* Buttons & Inputs */
     .gold-btn {
-      background: linear-gradient(135deg, #F59E0B, #D97706);
-      color: #070B19;
+      background: linear-gradient(135deg, var(--gold-2), var(--gold-1));
+      color: var(--text);
       border: none;
       border-radius: 999px;
       padding: 10px 18px;
@@ -196,16 +204,16 @@
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
     .input-field {
       width: 100%;
-      background: rgba(255,255,255,0.05);
-      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.55);
+      border: 1px solid var(--gold-border);
       border-radius: 14px;
       padding: 11px 12px;
-      color: #fff;
+      color: var(--text);
       font-family: inherit;
       font-size: 14px;
       margin-top: 6px;
     }
-    .input-field option { background: #0F172A; color: #fff; }
+    .input-field option { background: var(--white-1); color: var(--text); }
     .list-row {
       display: flex;
       justify-content: space-between;
@@ -216,7 +224,7 @@
     /* Interactive Chips & Poll */
     .chip-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .chip {
-      background: rgba(255,255,255,0.06);
+      background: rgba(255,255,255,0.5);
       border: 1px solid var(--gold-border);
       color: var(--text);
       padding: 8px 14px;
@@ -226,17 +234,17 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .chip.active { background: var(--gold); color: var(--bg); }
-    .chip.correct { background: var(--green); color: #070B19; border-color: var(--green); }
-    .chip.wrong { background: var(--red); color: #fff; border-color: var(--red); }
+    .chip.active { background: var(--gold); color: var(--white-1); }
+    .chip.correct { background: var(--green); color: var(--white-1); border-color: var(--green); }
+    .chip.wrong { background: var(--red); color: var(--white-1); border-color: var(--red); }
 
     .poll-opt {
       width: 100%;
-      background: rgba(255,255,255,0.05);
-      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.5);
+      border: 1px solid var(--gold-border);
       border-radius: 14px;
       padding: 11px 14px;
-      color: #fff;
+      color: var(--text);
       font-family: inherit;
       font-size: 13px;
       font-weight: 600;
@@ -266,7 +274,7 @@
       width: calc(100% - 32px);
       max-width: 428px;
       height: 68px;
-      background: rgba(15, 23, 42, 0.82);
+      background: rgba(255, 253, 246, 0.85);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
       border: 1px solid var(--gold-border);
@@ -275,7 +283,7 @@
       grid-template-columns: repeat(4, 1fr);
       align-items: center;
       padding: 0 8px;
-      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 14px 40px rgba(138, 106, 20, 0.22);
       z-index: 50;
     }
     .dock-btn {
@@ -309,13 +317,55 @@
     .modal-sheet {
       width: 100%;
       max-width: 460px;
-      background: #0F172A;
+      background: var(--white-1);
       border: 1px solid var(--gold-border);
       border-radius: 28px 28px 0 0;
       padding: 24px 20px 30px;
       max-height: 82vh;
       overflow-y: auto;
     }
+    /* Install-as-app banner */
+    .install-banner {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.85), rgba(236,215,138,0.35));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--gold-border);
+      border-radius: 18px;
+      padding: 12px 12px 12px 10px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 22px rgba(138, 106, 20, 0.16);
+    }
+    .install-banner.show { display: flex; }
+    .install-banner-icon { font-size: 20px; line-height: 1; flex-shrink: 0; }
+    .install-banner-text { flex: 1; min-width: 0; }
+    .install-banner-title { font-size: 13px; font-weight: 700; color: var(--text); }
+    .install-banner-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .install-banner-btn {
+      background: linear-gradient(135deg, var(--gold-2), var(--gold-1));
+      color: var(--text);
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .install-banner-close {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 14px;
+      cursor: pointer;
+      padding: 4px;
+      flex-shrink: 0;
+    }
+
     .footer-links {
       text-align: center;
       margin-top: 20px;
@@ -329,13 +379,23 @@
 </head>
 <body>
   <div class="app-shell">
+    <!-- Install-as-app banner -->
+    <div class="install-banner" id="installBanner">
+      <div class="install-banner-icon">⬇️</div>
+      <div class="install-banner-text">
+        <div class="install-banner-title" id="installTitle">ثبّت التطبيق على جهازك</div>
+        <div class="install-banner-sub" id="installSub">وصول أسرع، ويعمل حتى بدون إنترنت</div>
+      </div>
+      <button class="install-banner-btn" id="installBtn" onclick="handleInstallClick()">تثبيت</button>
+      <button class="install-banner-close" id="installClose" onclick="dismissInstallBanner()" aria-label="إغلاق">✕</button>
+    </div>
     <!-- Header -->
     <header class="header">
       <div class="brand">
         <div class="brand-icon">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="1.8">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C9A227" stroke-width="1.8">
             <circle cx="12" cy="12" r="9"/>
-            <path d="M12 3a7 7 0 0 0 0 18 5 5 0 0 1 0-18z" fill="#F59E0B"/>
+            <path d="M12 3a7 7 0 0 0 0 18 5 5 0 0 1 0-18z" fill="#C9A227"/>
             <circle cx="15" cy="12" r="3"/>
           </svg>
         </div>
@@ -377,13 +437,13 @@
           <svg class="sparkline" viewBox="0 0 160 48" fill="none">
             <defs>
               <linearGradient id="gFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.35"/>
-                <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+                <stop offset="0%" stop-color="#C9A227" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#C9A227" stop-opacity="0"/>
               </linearGradient>
             </defs>
             <path id="sparkFill" d="M2 40 C30 28, 55 34, 80 22 C105 10, 130 18, 156 6 L156 48 L2 48 Z" fill="url(#gFill)"/>
-            <path id="sparkLine" d="M2 40 C30 28, 55 34, 80 22 C105 10, 130 18, 156 6" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round"/>
-            <circle id="sparkDot" cx="156" cy="6" r="4" fill="#F59E0B"/>
+            <path id="sparkLine" d="M2 40 C30 28, 55 34, 80 22 C105 10, 130 18, 156 6" stroke="#C9A227" stroke-width="2.5" stroke-linecap="round"/>
+            <circle id="sparkDot" cx="156" cy="6" r="4" fill="#C9A227"/>
           </svg>
         </div>
 
@@ -624,6 +684,7 @@
       pollCounts: { yes: 68, no: 32 },
       lastUpdatedAt: null,
       sparkPoints: null,
+      isIosSafari: /iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase()) && !/crios|fxios/.test(navigator.userAgent.toLowerCase()),
       trends: { gold21Pct: '+0.4%', usdAmt: '+0.05' },
       prices: JSON.parse(localStorage.getItem('elyoum_prices') || 'null') || {
         gold24: 4285, gold21: 3750, gold18: 3214, goldPound: 30000, silver999: 52,
@@ -767,6 +828,8 @@
         horoscopesTitle: 'الأبراج اليومية', nearbyTitle: 'حولك الآن • خرائط جوجل', nearbyDesc: 'اضغط على أي خدمة لفتح أقرب مكان لك مباشرة عبر خرائط جوجل:',
         navHome: 'اليوم', navMarkets: 'الأسعار', navInspire: 'إلهام', navAstro: 'الفلك', shareBtn: 'مشاركة',
         currencyUnit: 'ج.م',
+        installTitle: 'ثبّت التطبيق على جهازك', installSub: 'وصول أسرع، ويعمل حتى بدون إنترنت', installBtn: 'تثبيت',
+        installIosSub: 'اضغط زر المشاركة ⬆️ ثم "إضافة إلى الشاشة الرئيسية"',
         tipText: '«ابدأ يومك بشغف، فكل عقبة تجاوزتها بالأمس هي حجر أساس لقصة نجاحك اليوم.»',
         storyTitle: 'من فكرة بسيطة إلى شركة رائدة',
         storySummary: 'رحلة ملهمة لمهندس عربي حوّل ورشة متواضعة إلى مؤسسة تخدم الآلاف يومياً.',
@@ -807,6 +870,8 @@
         horoscopesTitle: 'Daily Horoscopes', nearbyTitle: 'Nearby • Google Maps', nearbyDesc: 'Tap any service to open the nearest location directly in Google Maps:',
         navHome: 'Today', navMarkets: 'Markets', navInspire: 'Inspire', navAstro: 'Astro', shareBtn: 'Share',
         currencyUnit: 'EGP',
+        installTitle: 'Install the app', installSub: 'Faster access, works offline too', installBtn: 'Install',
+        installIosSub: 'Tap the Share button ⬆️ then "Add to Home Screen"',
         tipText: '"Start your day with passion; every obstacle you overcame yesterday is a stepping stone to today’s success."',
         storyTitle: 'From a Small Idea to a Leading Company',
         storySummary: 'An inspiring journey of an Arab engineer who turned a modest workshop into an enterprise serving thousands.',
@@ -840,6 +905,10 @@
       document.documentElement.lang = isAr ? 'ar' : 'en';
       document.documentElement.dir = isAr ? 'rtl' : 'ltr';
       document.getElementById('langBtn').textContent = isAr ? 'EN' : 'عربي';
+
+      document.getElementById('installTitle').textContent = t.installTitle;
+      document.getElementById('installSub').textContent = state.isIosSafari ? t.installIosSub : t.installSub;
+      document.getElementById('installBtn').style.display = state.isIosSafari ? 'none' : 'inline-flex';
 
       document.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
@@ -1022,6 +1091,50 @@
     fetchLiveData();
     setInterval(() => { render(); }, 60000); // keep "updated X minutes ago" accurate
     setInterval(fetchLiveData, 5 * 60000); // re-sync prices every 5 minutes
+
+    // --- Install-as-app banner ---
+    let deferredInstallPrompt = null;
+    const INSTALL_DISMISS_KEY = 'elyoum_install_dismissed_at';
+    const INSTALL_DISMISS_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000; // re-offer after a week
+
+    function isStandalone() {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    function showInstallBanner() {
+      if (isStandalone()) return; // already installed/running as an app
+      const dismissedAt = Number(localStorage.getItem(INSTALL_DISMISS_KEY) || 0);
+      if (dismissedAt && Date.now() - dismissedAt < INSTALL_DISMISS_COOLDOWN_MS) return;
+      document.getElementById('installBanner').classList.add('show');
+    }
+
+    function dismissInstallBanner() {
+      document.getElementById('installBanner').classList.remove('show');
+      localStorage.setItem(INSTALL_DISMISS_KEY, String(Date.now()));
+    }
+
+    async function handleInstallClick() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      try { await deferredInstallPrompt.userChoice; } catch {}
+      deferredInstallPrompt = null;
+      document.getElementById('installBanner').classList.remove('show');
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      showInstallBanner();
+    });
+
+    window.addEventListener('appinstalled', () => {
+      document.getElementById('installBanner').classList.remove('show');
+      localStorage.removeItem(INSTALL_DISMISS_KEY);
+    });
+
+    // iOS Safari never fires beforeinstallprompt — show the manual "Add to
+    // Home Screen" hint instead, if not already dismissed/installed.
+    if (state.isIosSafari) showInstallBanner();
   </script>
 </body>
 </html>
