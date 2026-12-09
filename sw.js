@@ -1,4 +1,4 @@
-const CACHE_NAME = 'elyoum-live-v21';
+const CACHE_NAME = 'elyoum-live-v22';
 const ASSETS = [
   '/',
   '/index.html',
@@ -6,7 +6,8 @@ const ASSETS = [
   '/privacy.html',
   '/install.html',
   '/manifest.json',
-  '/icon-512.png'
+  '/icon-512.png',
+  '/icon-192.png'
 ];
 
 self.addEventListener('install', (event) => {
