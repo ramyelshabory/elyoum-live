@@ -323,10 +323,21 @@
     .stock-metric {
       flex: 0 0 auto;
       white-space: nowrap;
-      color: var(--muted);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 700;
+      min-width: 48px;
+      text-align: end;
+    }
+    .stock-header {
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--white-3);
+    }
+    .stock-head-label {
+      color: var(--gold);
+      font-weight: 700;
       font-size: 11px;
     }
-    .stock-metric b { color: var(--text); font-weight: 700; }
     .stock-change {
       flex: 0 0 auto;
       white-space: nowrap;
@@ -849,7 +860,10 @@
 
       <div id="m-indices" style="display:none;">
         <div style="color:var(--gold);font-weight:700;font-size:13px;margin-bottom:8px;">🇪🇬 <span data-i18n="indicesTitle">مؤشر EGX30 وأبرز أسهم البورصة المصرية</span></div>
-        <div class="glass" id="indicesList"></div>
+        <div class="glass">
+          <div class="stock-row stock-header" id="indicesHeader"></div>
+          <div id="indicesList"></div>
+        </div>
         <div class="muted" style="font-size:11px;margin-top:10px;text-align:center;" data-i18n="indicesSourceNote">البيانات محدّثة تلقائيًا كل ساعة من Yahoo Finance (مصدر مفتوح ومجاني)</div>
         <a class="gold-btn mt-14" style="width:100%;justify-content:center;text-decoration:none;" href="https://finance.yahoo.com/quote/%5ECASE30" target="_blank" rel="noopener">
           <span data-i18n="indicesSourceBtn">تابع مؤشر البورصة المصرية مباشرة</span> ↗
@@ -2564,7 +2578,28 @@
       });
 
       // Stock market indices — real values from Supabase when connected, sample otherwise.
-      // Each row is a single line: name — open — close — change%.
+      // Column headers (name / open / close / change%) sit once at the top;
+      // each row below is a single line of just the values.
+      const idxHeader = document.getElementById('indicesHeader');
+      if (idxHeader) {
+        idxHeader.innerHTML = '';
+        const hName = document.createElement('span');
+        hName.className = 'stock-name stock-head-label';
+        hName.textContent = isAr ? 'السهم' : 'Stock';
+        const hOpen = document.createElement('span');
+        hOpen.className = 'stock-metric stock-head-label';
+        hOpen.textContent = isAr ? 'فتح' : 'Open';
+        const hClose = document.createElement('span');
+        hClose.className = 'stock-metric stock-head-label';
+        hClose.textContent = isAr ? 'إغلاق' : 'Close';
+        const hChange = document.createElement('span');
+        hChange.className = 'stock-change stock-head-label';
+        hChange.textContent = isAr ? 'التغير' : 'Chg%';
+        idxHeader.appendChild(hName);
+        idxHeader.appendChild(hOpen);
+        idxHeader.appendChild(hClose);
+        idxHeader.appendChild(hChange);
+      }
       const idxWrap = document.getElementById('indicesList');
       if (idxWrap) {
         idxWrap.innerHTML = '';
@@ -2591,11 +2626,11 @@
 
           const openEl = document.createElement('span');
           openEl.className = 'stock-metric';
-          openEl.innerHTML = `${isAr ? 'فتح' : 'O'} <b>${idx.open != null ? fmtPrice(idx.open) : '—'}</b>`;
+          openEl.textContent = idx.open != null ? fmtPrice(idx.open) : '—';
 
           const closeEl = document.createElement('span');
           closeEl.className = 'stock-metric';
-          closeEl.innerHTML = `${isAr ? 'إغلاق' : 'C'} <b>${fmtPrice(idx.value)}</b>`;
+          closeEl.textContent = fmtPrice(idx.value);
 
           const pctEl = document.createElement('span');
           pctEl.className = 'stock-change ' + pctClass;
