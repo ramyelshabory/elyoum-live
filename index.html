@@ -190,6 +190,16 @@
       padding: 2px 8px;
       border-radius: 8px;
     }
+    .trend-down {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--red);
+      background: rgba(179, 38, 30, 0.12);
+      padding: 2px 8px;
+      border-radius: 8px;
+    }
     .sparkline { width: 100%; height: 48px; margin-top: 14px; }
 
     /* Buttons & Inputs */
@@ -394,6 +404,42 @@
       flex-shrink: 0;
     }
 
+    /* Settings: palette picker */
+    .palette-row { display: flex; gap: 10px; justify-content: space-around; flex-wrap: wrap; margin: 10px 0 18px; }
+    .palette-swatch {
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      background: none; border: none; cursor: pointer; padding: 6px; border-radius: 14px;
+      font-family: inherit;
+    }
+    .palette-swatch .sw-circle {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--sw1) 50%, var(--sw2) 50%);
+      border: 2px solid var(--white-3);
+    }
+    .palette-swatch.active .sw-circle { border-color: var(--gold-1); box-shadow: 0 0 0 3px var(--gold-soft); }
+    .palette-swatch .sw-label { font-size: 11px; color: var(--muted); }
+    .palette-swatch.active .sw-label { color: var(--gold); font-weight: 700; }
+    .settings-group-label { font-size: 12px; font-weight: 700; color: var(--gold); margin: 16px 0 6px; }
+    /* Settings: section visibility toggles */
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 2px; font-size: 13px; border-bottom: 1px solid var(--white-3);
+    }
+    .toggle-row:last-child { border-bottom: none; }
+    .toggle-switch { position: relative; width: 42px; height: 24px; flex-shrink: 0; }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider {
+      position: absolute; inset: 0; background: var(--white-3);
+      border-radius: 999px; cursor: pointer; transition: .2s;
+    }
+    .toggle-slider:before {
+      content: ''; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px;
+      background: #fff; border-radius: 50%; transition: .2s; box-shadow: 0 1px 3px rgba(0,0,0,.2);
+    }
+    input:checked + .toggle-slider { background: var(--gold-1); }
+    input:checked + .toggle-slider:before { transform: translateX(18px); }
+    html[dir="rtl"] input:checked + .toggle-slider:before { transform: translateX(-18px); }
+
     .footer-links {
       text-align: center;
       margin-top: 20px;
@@ -434,6 +480,7 @@
       </div>
       <div class="header-actions">
         <button class="icon-btn" id="notifyBtn" title="Notifications" onclick="toggleNotifications()">🔔</button>
+        <button class="icon-btn" id="settingsBtn" title="Settings" onclick="openSettingsModal()">⚙️</button>
         <button class="lang-btn" id="langBtn" onclick="toggleLanguage()">EN</button>
         <button class="icon-btn" title="Refresh" onclick="refreshToast()">↻</button>
       </div>
@@ -441,7 +488,7 @@
 
     <!-- TAB 1: TODAY -->
     <main id="tab-home" class="section active">
-      <div class="glass">
+      <div class="glass" id="secHero">
         <div class="hero-row">
           <div>
             <div class="date-main" id="gregDate"></div>
@@ -456,7 +503,7 @@
         </div>
       </div>
 
-      <div class="bento">
+      <div class="bento" id="secBento">
         <div class="glass" style="display:flex;flex-direction:column;justify-content:space-between;">
           <div>
             <div class="card-label">🪙 <span data-i18n="gold21">الذهب عيار 21</span></div>
@@ -490,7 +537,7 @@
         </div>
       </div>
 
-      <div class="glass mt-14">
+      <div class="glass mt-14" id="secTip">
         <div class="list-row" style="margin-bottom:8px;">
           <div style="font-weight:700;color:var(--gold);font-size:15px;">✨ <span data-i18n="tipTitle">نصيحة وقصة اليوم</span></div>
           <button class="icon-btn" style="width:32px;height:32px;" onclick="shareTip()">↗</button>
@@ -509,10 +556,11 @@
     <!-- TAB 2: MARKETS -->
     <main id="tab-markets" class="section">
       <div class="glass sub-tabs">
-        <button class="sub-tab active" onclick="switchMarketTab('gold', this)" data-i18n="mGold">الذهب</button>
-        <button class="sub-tab" onclick="switchMarketTab('fx', this)" data-i18n="mFx">العملات</button>
-        <button class="sub-tab" onclick="switchMarketTab('silver', this)" data-i18n="mSilver">الفضة</button>
-        <button class="sub-tab" onclick="switchMarketTab('calc', this)" data-i18n="mCalc">الحاسبة</button>
+        <button class="sub-tab active" data-subtab="gold" onclick="switchMarketTab('gold', this)" data-i18n="mGold">الذهب</button>
+        <button class="sub-tab" data-subtab="fx" onclick="switchMarketTab('fx', this)" data-i18n="mFx">العملات</button>
+        <button class="sub-tab" data-subtab="silver" onclick="switchMarketTab('silver', this)" data-i18n="mSilver">الفضة</button>
+        <button class="sub-tab" data-subtab="calc" onclick="switchMarketTab('calc', this)" data-i18n="mCalc">الحاسبة</button>
+        <button class="sub-tab" data-subtab="indices" onclick="switchMarketTab('indices', this)" data-i18n="mIndices">المؤشرات</button>
       </div>
 
       <div id="m-gold">
@@ -598,11 +646,19 @@
           <div id="calcResult" style="display:none;margin-top:14px;padding:12px;border-radius:14px;background:var(--gold-soft);border:1px solid var(--gold);text-align:center;font-weight:700;font-size:18px;color:var(--gold);"></div>
         </div>
       </div>
+
+      <div id="m-indices" style="display:none;">
+        <div class="glass" id="indicesList"></div>
+        <div class="muted" style="font-size:11px;margin-top:10px;text-align:center;" data-i18n="indicesSourceNote">البيانات محدّثة تلقائيًا كل ساعة من Yahoo Finance (مصدر مفتوح ومجاني)</div>
+        <a class="gold-btn mt-14" style="width:100%;justify-content:center;text-decoration:none;" href="https://finance.yahoo.com/world-indices/" target="_blank" rel="noopener">
+          <span data-i18n="indicesSourceBtn">تابع كل مؤشرات البورصة العالمية مباشرة</span> ↗
+        </a>
+      </div>
     </main>
 
     <!-- TAB 3: INSPIRATION -->
     <main id="tab-inspire" class="section">
-      <div class="glass">
+      <div class="glass" id="secStory">
         <div class="list-row" style="margin-bottom:10px;">
           <span style="color:var(--gold);font-weight:700;font-size:13px;">🏆 <span data-i18n="storyTag">قصة نجاح اليوم</span></span>
           <span class="pill-badge" data-i18n="readTime">قراءة في دقيقتين</span>
@@ -613,18 +669,18 @@
       </div>
 
       <div class="grid-2 mt-14">
-        <div class="glass">
+        <div class="glass" id="secOnThisDay">
           <div style="color:var(--gold);font-weight:700;font-size:12px;margin-bottom:8px;">📅 <span data-i18n="onThisDay">حدث في مثل هذا اليوم</span></div>
           <p class="muted" id="onThisDayText" style="margin:0;font-size:12px;"></p>
         </div>
-        <div class="glass">
+        <div class="glass" id="secRiddle">
           <div style="color:var(--gold);font-weight:700;font-size:12px;margin-bottom:8px;">💡 <span data-i18n="riddleTitle">فزورة اليوم</span></div>
           <div id="riddleQ" style="font-size:12px;margin-bottom:8px;"></div>
           <div class="chip-wrap" id="riddleOpts"></div>
         </div>
       </div>
 
-      <div class="glass mt-14">
+      <div class="glass mt-14" id="secPoll">
         <div style="color:var(--gold);font-weight:700;font-size:13px;margin-bottom:6px;">📊 <span data-i18n="pollTitle">استطلاع اليوم</span></div>
         <div id="pollQuestion" style="font-size:14px;font-weight:600;margin-bottom:6px;"></div>
         <button class="poll-opt" id="pollYes" onclick="votePoll('yes')"><span data-i18n="yes">نعم</span><span id="pollYesPct"></span></button>
@@ -634,7 +690,7 @@
 
     <!-- TAB 4: ASTRONOMY & MAPS -->
     <main id="tab-astro" class="section">
-      <div class="glass">
+      <div class="glass" id="secMoon">
         <div class="hero-row">
           <div style="font-size:44px;">🌘</div>
           <div style="flex:1;">
@@ -645,13 +701,13 @@
         </div>
       </div>
 
-      <div class="glass mt-14">
+      <div class="glass mt-14" id="secHoroscopes">
         <div style="color:var(--gold);font-weight:700;font-size:14px;margin-bottom:10px;">✨ <span data-i18n="horoscopesTitle">الأبراج اليومية</span></div>
         <div class="zodiac-scroll" id="zodiacList"></div>
         <p class="muted" id="zodiacTip" style="margin:12px 0 0;"></p>
       </div>
 
-      <div class="glass mt-14">
+      <div class="glass mt-14" id="secNearby">
         <div style="font-weight:700;font-size:14px;margin-bottom:6px;">📍 <span data-i18n="nearbyTitle">حولك الآن • خرائط جوجل</span></div>
         <div class="muted" style="font-size:12px;" data-i18n="nearbyDesc">اضغط على أي خدمة لفتح أقرب مكان لك مباشرة عبر خرائط جوجل:</div>
         <div class="chip-wrap" id="mapChips"></div>
@@ -691,6 +747,19 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="settingsModal" onclick="if(event.target===this) closeSettingsModal()">
+    <div class="modal-sheet">
+      <div class="list-row">
+        <h3 style="margin:0;color:var(--gold);" data-i18n="settingsTitle">الإعدادات</h3>
+        <button class="icon-btn" onclick="closeSettingsModal()">✕</button>
+      </div>
+      <div class="settings-group-label" style="margin-top:4px;" data-i18n="paletteLabel">نظام الألوان</div>
+      <div class="palette-row" id="paletteSwatches"></div>
+      <div class="settings-group-label" style="margin-top:0;" data-i18n="sectionsLabel">ما يظهر في التطبيق</div>
+      <div id="sectionToggles"></div>
+    </div>
+  </div>
+
   <script>
     // Fill these in to turn on live sync with Supabase (same project as
     // admin.html). Anon keys are meant to be public — the tables they can
@@ -705,8 +774,41 @@
 
     const todayKey = new Date().toISOString().slice(0, 10);
 
+    // --- Color themes: "Sims" is the original gold+off-white palette; pick
+    // any theme to apply it app-wide (3 shades of each color, as requested).
+    const PALETTES = {
+      sims:     { nameAr: 'السيمز',  nameEn: 'Sims',     white1: '#FFFDF6', white2: '#F7EEDA', white3: '#EAE0C2', gold1: '#C9A227', gold2: '#ECD78A', gold3: '#8A6A14', softRgb: '138, 106, 20' },
+      emerald:  { nameAr: 'زمردي',   nameEn: 'Emerald',  white1: '#FFFDF6', white2: '#F2F7F0', white3: '#DCEAD6', gold1: '#2F9E6B', gold2: '#9FDCC0', gold3: '#1F6B49', softRgb: '31, 107, 73' },
+      sapphire: { nameAr: 'ياقوتي',  nameEn: 'Sapphire', white1: '#FFFDF6', white2: '#EEF2F8', white3: '#D7E1EF', gold1: '#3B6EA8', gold2: '#A7C4E3', gold3: '#234A77', softRgb: '35, 74, 119' },
+      rose:     { nameAr: 'وردي',    nameEn: 'Rose',     white1: '#FFFDF6', white2: '#FBEEF0', white3: '#F2D8DC', gold1: '#B8597A', gold2: '#E8AFC0', gold3: '#7E3650', softRgb: '126, 54, 80' }
+    };
+
+    // Config for the settings panel's show/hide toggles: elIds are card
+    // containers; subtab marks a Markets sub-tab button + panel instead.
+    const SECTIONS = [
+      { key: 'heroCard',        tab: 'home',    elIds: ['secHero'],       ar: 'بطاقة التاريخ والطقس',       en: 'Date & weather card' },
+      { key: 'bentoCard',       tab: 'home',    elIds: ['secBento'],      ar: 'أسعار سريعة وفلك مصغر',      en: 'Quick prices & mini astro' },
+      { key: 'tipCard',         tab: 'home',    elIds: ['secTip'],        ar: 'نصيحة وقصة اليوم',           en: 'Daily tip & story' },
+      { key: 'marketsGold',     tab: 'markets', subtab: 'gold',           ar: 'سعر الذهب',                  en: 'Gold prices' },
+      { key: 'marketsFx',       tab: 'markets', subtab: 'fx',             ar: 'أسعار العملات',              en: 'FX rates' },
+      { key: 'marketsSilver',   tab: 'markets', subtab: 'silver',         ar: 'سعر الفضة',                  en: 'Silver price' },
+      { key: 'marketsCalc',     tab: 'markets', subtab: 'calc',           ar: 'حاسبة الذهب',                en: 'Gold calculator' },
+      { key: 'marketsIndices',  tab: 'markets', subtab: 'indices',        ar: 'مؤشرات البورصة',             en: 'Stock indices' },
+      { key: 'inspireStory',    tab: 'inspire', elIds: ['secStory'],      ar: 'قصة النجاح',                 en: 'Success story' },
+      { key: 'inspireOnThisDay',tab: 'inspire', elIds: ['secOnThisDay'],  ar: 'حدث في مثل هذا اليوم',       en: 'On this day' },
+      { key: 'inspireRiddle',   tab: 'inspire', elIds: ['secRiddle'],     ar: 'فزورة اليوم',                en: 'Daily riddle' },
+      { key: 'inspirePoll',     tab: 'inspire', elIds: ['secPoll'],       ar: 'استطلاع اليوم',              en: 'Daily poll' },
+      { key: 'astroMoon',       tab: 'astro',   elIds: ['secMoon'],       ar: 'طور القمر',                  en: 'Moon phase' },
+      { key: 'astroHoroscopes', tab: 'astro',   elIds: ['secHoroscopes'], ar: 'الأبراج',                    en: 'Horoscopes' },
+      { key: 'astroNearby',     tab: 'astro',   elIds: ['secNearby'],     ar: 'حولك الآن',                  en: 'Nearby places' }
+    ];
+    const defaultVisibility = {};
+    SECTIONS.forEach((s) => { defaultVisibility[s.key] = true; });
+
     const state = {
       lang: localStorage.getItem('elyoum_lang') || 'ar',
+      palette: localStorage.getItem('elyoum_palette') || 'sims',
+      visibility: Object.assign({}, defaultVisibility, JSON.parse(localStorage.getItem('elyoum_visibility') || '{}')),
       selectedSign: 0,
       riddlePicked: null,
       pollVoted: localStorage.getItem('elyoum_poll_voted_' + todayKey) || null,
@@ -718,8 +820,61 @@
       prices: JSON.parse(localStorage.getItem('elyoum_prices') || 'null') || {
         gold24: 4285, gold21: 3750, gold18: 3214, goldPound: 30000, silver999: 52,
         usd: 49.20, eur: 52.10, sar: 13.10
-      }
+      },
+      indices: [
+        { key: 'egx30', nameAr: 'مؤشر EGX30', nameEn: 'EGX 30 (Egypt)', value: 31500, changePercent: 0.3, url: 'https://finance.yahoo.com/quote/%5ECASE30' },
+        { key: 'sp500', nameAr: 'S&P 500', nameEn: 'S&P 500', value: 6050, changePercent: 0.2, url: 'https://finance.yahoo.com/quote/%5EGSPC' },
+        { key: 'dowjones', nameAr: 'داو جونز', nameEn: 'Dow Jones', value: 43800, changePercent: -0.1, url: 'https://finance.yahoo.com/quote/%5EDJI' },
+        { key: 'nasdaq', nameAr: 'ناسداك', nameEn: 'Nasdaq', value: 19500, changePercent: 0.4, url: 'https://finance.yahoo.com/quote/%5EIXIC' }
+      ]
     };
+
+    function applyPalette(key) {
+      const p = PALETTES[key] || PALETTES.sims;
+      const r = document.documentElement.style;
+      r.setProperty('--white-1', p.white1);
+      r.setProperty('--white-2', p.white2);
+      r.setProperty('--white-3', p.white3);
+      r.setProperty('--gold-1', p.gold1);
+      r.setProperty('--gold-2', p.gold2);
+      r.setProperty('--gold-3', p.gold3);
+      r.setProperty('--gold-soft', `rgba(${p.softRgb}, 0.14)`);
+      r.setProperty('--gold-border', `rgba(${p.softRgb}, 0.30)`);
+      state.palette = key;
+      localStorage.setItem('elyoum_palette', key);
+      // Inline SVG icons use plain attributes (not CSS vars), recolor them directly.
+      document.querySelectorAll('.brand-icon svg').forEach((svg) => {
+        svg.setAttribute('stroke', p.gold1);
+        svg.querySelectorAll('path[fill]').forEach((el) => el.setAttribute('fill', p.gold1));
+      });
+      document.querySelectorAll('#gFill stop').forEach((stop) => stop.setAttribute('stop-color', p.gold1));
+      const sparkLine = document.getElementById('sparkLine');
+      if (sparkLine) sparkLine.setAttribute('stroke', p.gold1);
+      const sparkDot = document.getElementById('sparkDot');
+      if (sparkDot) sparkDot.setAttribute('fill', p.gold1);
+    }
+
+    function applyVisibility() {
+      SECTIONS.forEach((s) => {
+        const show = state.visibility[s.key] !== false;
+        if (s.elIds) {
+          s.elIds.forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) el.style.display = show ? '' : 'none';
+          });
+        }
+        if (s.subtab) {
+          const btn = document.querySelector(`.sub-tab[data-subtab="${s.subtab}"]`);
+          if (btn) btn.style.display = show ? '' : 'none';
+        }
+      });
+      // If the active Markets sub-tab just got hidden, fall back to the first visible one.
+      const activeBtn = document.querySelector('.sub-tab.active');
+      if (activeBtn && activeBtn.style.display === 'none') {
+        const firstVisible = Array.from(document.querySelectorAll('.sub-tab')).find((b) => b.style.display !== 'none');
+        if (firstVisible) switchMarketTab(firstVisible.getAttribute('data-subtab'), firstVisible);
+      }
+    }
 
     function arabicDigits(str) {
       const map = { '0': '٠', '1': '١', '2': '٢', '3': '٣', '4': '٤', '5': '٥', '6': '٦', '7': '٧', '8': '٨', '9': '٩' };
@@ -764,11 +919,12 @@
     async function fetchLiveData() {
       if (!sb) return;
       try {
-        const [{ data: prices }, { data: daily }, { data: astro }, { data: poll }] = await Promise.all([
+        const [{ data: prices }, { data: daily }, { data: astro }, { data: poll }, { data: indices }] = await Promise.all([
           sb.from('market_prices').select('*'),
           sb.from('daily_content').select('*').eq('publish_date', todayKey).maybeSingle(),
           sb.from('astronomy_daily').select('*').eq('publish_date', todayKey).maybeSingle(),
-          sb.from('daily_polls').select('*').eq('publish_date', todayKey).maybeSingle()
+          sb.from('daily_polls').select('*').eq('publish_date', todayKey).maybeSingle(),
+          sb.from('market_indices').select('*')
         ]);
 
         if (prices && prices.length) {
@@ -834,6 +990,14 @@
           i18n.en.pollQ = poll.question_en || i18n.en.pollQ;
           state.pollCounts = { yes: poll.option_yes_count || 0, no: poll.option_no_count || 0 };
         }
+
+        if (indices && indices.length) {
+          state.indices = indices.map((r) => ({
+            key: r.item_key, nameAr: r.name_ar, nameEn: r.name_en,
+            value: Number(r.value), changePercent: Number(r.change_percent),
+            url: r.external_url
+          }));
+        }
       } catch (e) {
         // Live fetch failed (offline, misconfigured, or RLS not applied yet) — keep bundled sample data.
         console.warn('Live data fetch failed, showing sample data:', e);
@@ -849,7 +1013,10 @@
         silver999: 'الفضة عيار 999', perGram: 'سعر الجرام',
         astronomyShort: 'الفلك', moonPhaseShort: 'هلال متناقص', moonIllumShort: 'الإضاءة 24%',
         tipTitle: 'نصيحة وقصة اليوم', readStory: 'اقرأ القصة', privacyLink: 'سياسة الخصوصية', adminLink: 'لوحة التحكم',
-        mGold: 'الذهب', mFx: 'العملات', mSilver: 'الفضة', mCalc: 'الحاسبة',
+        mGold: 'الذهب', mFx: 'العملات', mSilver: 'الفضة', mCalc: 'الحاسبة', mIndices: 'المؤشرات',
+        indicesSourceNote: 'البيانات محدّثة تلقائيًا كل ساعة من Yahoo Finance (مصدر مفتوح ومجاني)',
+        indicesSourceBtn: 'تابع كل مؤشرات البورصة العالمية مباشرة',
+        settingsTitle: 'الإعدادات', paletteLabel: 'نظام الألوان', sectionsLabel: 'ما يظهر في التطبيق',
         calcTitle: 'حاسبة الذهب والمصنعية', weightLbl: 'الوزن (جرام)', karatLbl: 'العيار', makingLbl: 'المصنعية للجرام', calcBtn: 'احسب السعر الإجمالي',
         storyTag: 'قصة نجاح اليوم', readTime: 'قراءة في دقيقتين', onThisDay: 'حدث في مثل هذا اليوم', riddleTitle: 'فزورة اليوم',
         pollTitle: 'استطلاع اليوم', yes: 'نعم', no: 'لا',
@@ -891,7 +1058,10 @@
         silver999: '999 Fine Silver', perGram: 'Price per gram',
         astronomyShort: 'Astronomy', moonPhaseShort: 'Waning Crescent', moonIllumShort: '24% Illumination',
         tipTitle: 'Daily Tip & Story', readStory: 'Read Story', privacyLink: 'Privacy Policy', adminLink: 'Admin Panel',
-        mGold: 'Gold', mFx: 'FX Rates', mSilver: 'Silver', mCalc: 'Calculator',
+        mGold: 'Gold', mFx: 'FX Rates', mSilver: 'Silver', mCalc: 'Calculator', mIndices: 'Indices',
+        indicesSourceNote: 'Auto-updated hourly from Yahoo Finance (free, open source)',
+        indicesSourceBtn: 'Follow all world market indices live',
+        settingsTitle: 'Settings', paletteLabel: 'Color Theme', sectionsLabel: "What's shown in the app",
         calcTitle: 'Gold & Making Calculator', weightLbl: 'Weight (grams)', karatLbl: 'Karat', makingLbl: 'Making Fee / gram', calcBtn: 'Calculate Total',
         storyTag: 'Success Story of the Day', readTime: '2 min read', onThisDay: 'On This Day', riddleTitle: 'Daily Riddle',
         pollTitle: 'Daily Poll', yes: 'Yes', no: 'No',
@@ -1039,6 +1209,104 @@
         b.onclick = () => window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(m.q)}`, '_blank');
         mChips.appendChild(b);
       });
+
+      // Stock market indices — real values from Supabase when connected, sample otherwise
+      const idxWrap = document.getElementById('indicesList');
+      if (idxWrap) {
+        idxWrap.innerHTML = '';
+        state.indices.forEach((idx, i) => {
+          const row = document.createElement('div');
+          row.className = 'list-row';
+          if (i > 0) row.style.marginTop = '10px';
+          const pct = idx.changePercent;
+          const pctClass = pct >= 0 ? 'trend-up' : 'trend-down';
+          const pctTxt = (pct >= 0 ? '+' : '') + fmtNum(pct.toFixed(2)) + '%';
+          const name = document.createElement('div');
+          const label = document.createElement('div');
+          label.className = 'card-label';
+          label.textContent = isAr ? idx.nameAr : idx.nameEn;
+          const val = document.createElement('div');
+          val.className = 'med-price';
+          val.textContent = fmtNum(Math.round(idx.value));
+          name.appendChild(label);
+          name.appendChild(val);
+          const side = document.createElement('div');
+          side.style.textAlign = 'end';
+          const pctEl = document.createElement('span');
+          pctEl.className = pctClass;
+          pctEl.textContent = pctTxt;
+          side.appendChild(pctEl);
+          if (idx.url) {
+            side.appendChild(document.createElement('br'));
+            const link = document.createElement('a');
+            link.href = idx.url;
+            link.target = '_blank';
+            link.rel = 'noopener';
+            link.style.cssText = 'font-size:11px;color:var(--gold);text-decoration:none;';
+            link.textContent = '↗';
+            side.appendChild(link);
+          }
+          row.appendChild(name);
+          row.appendChild(side);
+          idxWrap.appendChild(row);
+        });
+      }
+
+      applyVisibility();
+    }
+
+    function renderSettingsModal() {
+      const t = i18n[state.lang];
+      const isAr = state.lang === 'ar';
+
+      const palWrap = document.getElementById('paletteSwatches');
+      palWrap.innerHTML = '';
+      Object.entries(PALETTES).forEach(([key, p]) => {
+        const b = document.createElement('button');
+        b.className = 'palette-swatch' + (state.palette === key ? ' active' : '');
+        b.style.setProperty('--sw1', p.white2);
+        b.style.setProperty('--sw2', p.gold1);
+        b.innerHTML = `<span class="sw-circle"></span><span class="sw-label">${isAr ? p.nameAr : p.nameEn}</span>`;
+        b.onclick = () => { applyPalette(key); renderSettingsModal(); };
+        palWrap.appendChild(b);
+      });
+
+      const tabLabels = { home: t.navHome, markets: t.navMarkets, inspire: t.navInspire, astro: t.navAstro };
+      const secWrap = document.getElementById('sectionToggles');
+      secWrap.innerHTML = '';
+      let lastTab = null;
+      SECTIONS.forEach((s) => {
+        if (s.tab !== lastTab) {
+          const h = document.createElement('div');
+          h.className = 'settings-group-label';
+          h.textContent = tabLabels[s.tab];
+          secWrap.appendChild(h);
+          lastTab = s.tab;
+        }
+        const row = document.createElement('div');
+        row.className = 'toggle-row';
+        const checked = state.visibility[s.key] !== false;
+        row.innerHTML = `
+          <span>${isAr ? s.ar : s.en}</span>
+          <label class="toggle-switch">
+            <input type="checkbox" ${checked ? 'checked' : ''}>
+            <span class="toggle-slider"></span>
+          </label>`;
+        row.querySelector('input').addEventListener('change', (e) => {
+          state.visibility[s.key] = e.target.checked;
+          localStorage.setItem('elyoum_visibility', JSON.stringify(state.visibility));
+          applyVisibility();
+        });
+        secWrap.appendChild(row);
+      });
+    }
+
+    function openSettingsModal() {
+      renderSettingsModal();
+      document.getElementById('settingsModal').classList.add('open');
+    }
+    function closeSettingsModal() {
+      document.getElementById('settingsModal').classList.remove('open');
     }
 
     function toggleLanguage() {
@@ -1056,7 +1324,7 @@
     }
 
     function switchMarketTab(id, btn) {
-      ['gold', 'fx', 'silver', 'calc'].forEach(k => {
+      ['gold', 'fx', 'silver', 'calc', 'indices'].forEach(k => {
         document.getElementById('m-' + k).style.display = k === id ? 'block' : 'none';
       });
       document.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
@@ -1116,6 +1384,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
     }
+    applyPalette(state.palette);
     render();
     fetchLiveData();
     setInterval(() => { render(); }, 60000); // keep "updated X minutes ago" accurate
