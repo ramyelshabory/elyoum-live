@@ -572,6 +572,7 @@
           <div>
             <div class="date-main" id="gregDate"></div>
             <div class="date-hijri" id="hijriDate"></div>
+            <div style="font-size:26px;font-weight:700;color:var(--gold);margin-top:6px;letter-spacing:0.5px;" id="liveClock">--:--:--</div>
             <span class="pill-badge">● <span data-i18n="cairoLabel">القاهرة</span> • <span id="lastUpdated"></span></span>
           </div>
           <div class="weather-box">
@@ -608,10 +609,9 @@
             <div class="med-price" id="homeUsd">49.20</div>
             <span class="trend-up" id="homeUsdTrend">+0.05</span>
           </div>
-          <div class="glass">
-            <div class="card-label">🌙 <span data-i18n="astronomyShort">الفلك</span></div>
-            <div style="font-size:14px;font-weight:700;" data-i18n="moonPhaseShort">هلال متناقص</div>
-            <div style="font-size:11px;color:var(--muted);margin-top:2px;" data-i18n="moonIllumShort">الإضاءة 24%</div>
+          <div class="glass" style="cursor:pointer;" onclick="navigateToResult('remind','voice')">
+            <div class="card-label">🎙️ <span data-i18n="recordVoiceNoteCard">سجل ملاحظة صوتية</span></div>
+            <div class="muted" style="font-size:11px;margin-top:2px;" data-i18n="recordVoiceNoteSub">اضغط هنا لتسجيل تذكير</div>
           </div>
         </div>
       </div>
@@ -825,19 +825,21 @@
       </div>
     </main>
 
-    <!-- TAB: REMIND ME (To-Do + Voice Reminders) -->
+    <!-- TAB: REMIND ME (Tasks + Voice Reminders + Notes) -->
     <main id="tab-remind" class="section">
       <div class="glass sub-tabs">
-        <button class="sub-tab active" data-subtab3="todo" onclick="switchRemindTab('todo', this)" data-i18n="remindTodoTab">To-Do</button>
+        <button class="sub-tab active" data-subtab3="todo" onclick="switchRemindTab('todo', this)" data-i18n="remindTodoTab">قائمة المهام</button>
         <button class="sub-tab" data-subtab3="voice" onclick="switchRemindTab('voice', this)" data-i18n="remindVoiceTab">تذكيرات صوتية</button>
+        <button class="sub-tab" data-subtab3="notes" onclick="switchRemindTab('notes', this)" data-i18n="remindNotesTab">معلومات</button>
       </div>
 
       <div id="rm-todo">
         <div class="glass">
-          <div style="display:flex;gap:8px;">
-            <input id="todoInput" type="text" class="input-field" style="margin:0;" placeholder="اكتب مهمة جديدة..." data-i18n-placeholder="todoPlaceholder" onkeydown="if(event.key==='Enter')addTodo()">
-            <button class="gold-btn" style="flex-shrink:0;" onclick="addTodo()" data-i18n="todoAddBtn">إضافة</button>
-          </div>
+          <label class="card-label" data-i18n="todoTitleLbl">عنوان المهمة</label>
+          <input id="todoInput" type="text" class="input-field" placeholder="اكتب مهمة جديدة..." data-i18n-placeholder="todoPlaceholder">
+          <label class="card-label mt-14" data-i18n="todoDateLbl">وقت التذكير (اختياري)</label>
+          <input id="todoDateInput" type="datetime-local" class="input-field">
+          <button class="gold-btn mt-14" style="width:100%;justify-content:center;" onclick="addTodo()" data-i18n="todoAddBtn">إضافة</button>
         </div>
         <div class="glass mt-14" id="todoListWrap">
           <div id="todoList"></div>
@@ -874,6 +876,20 @@
           <p class="muted" id="reminderEmpty" style="margin:4px 0 0;text-align:center;" data-i18n="remindEmptyMsg">مفيش تذكيرات صوتية لسه</p>
         </div>
         <div class="muted" style="font-size:11px;margin-top:10px;text-align:center;" data-i18n="remindPrivacyNote">التسجيل الصوتي بيتحفظ على جهازك بس، مش بيترفع لأي سيرفر</div>
+      </div>
+
+      <div id="rm-notes" style="display:none;">
+        <div class="glass">
+          <label class="card-label" data-i18n="noteTitleLbl">عنوان الملاحظة</label>
+          <input id="noteTitleInput" type="text" class="input-field" placeholder="مثال: أفكار المشروع" data-i18n-placeholder="noteTitlePlaceholder">
+          <label class="card-label mt-14" data-i18n="noteBodyLbl">الملاحظة</label>
+          <textarea id="noteBodyInput" class="input-field" rows="4" style="resize:vertical;font-family:inherit;" placeholder="اكتب اللي عايز تسجّله..." data-i18n-placeholder="noteBodyPlaceholder"></textarea>
+          <button class="gold-btn mt-14" style="width:100%;justify-content:center;" onclick="addNote()" data-i18n="noteSaveBtn">حفظ الملاحظة</button>
+        </div>
+        <div class="glass mt-14" id="noteListWrap">
+          <div id="noteList"></div>
+          <p class="muted" id="noteEmpty" style="margin:4px 0 0;text-align:center;" data-i18n="noteEmptyMsg">مفيش ملاحظات لسه</p>
+        </div>
       </div>
     </main>
 
@@ -1064,7 +1080,7 @@
     // containers; subtab marks a Markets sub-tab button + panel instead.
     const SECTIONS = [
       { key: 'heroCard',        tab: 'home',    elIds: ['secHero'],       ar: 'بطاقة التاريخ والطقس',       en: 'Date & weather card' },
-      { key: 'bentoCard',       tab: 'home',    elIds: ['secBento'],      ar: 'أسعار سريعة وفلك مصغر',      en: 'Quick prices & mini astro' },
+      { key: 'bentoCard',       tab: 'home',    elIds: ['secBento'],      ar: 'أسعار سريعة واختصار ملاحظة صوتية',      en: 'Quick prices & voice note shortcut' },
       { key: 'tipCard',         tab: 'home',    elIds: ['secTip'],        ar: 'نصيحة وقصة اليوم',           en: 'Daily tip & story' },
       { key: 'marketsGold',     tab: 'markets', subtab: 'gold',           ar: 'سعر الذهب',                  en: 'Gold prices' },
       { key: 'marketsFx',       tab: 'markets', subtab: 'fx',             ar: 'أسعار العملات',              en: 'FX rates' },
@@ -1113,6 +1129,7 @@
       prayer: JSON.parse(localStorage.getItem('elyoum_prayer') || 'null') || { date: null, times: null },
       todos: JSON.parse(localStorage.getItem('elyoum_todos') || '[]'),
       reminders: JSON.parse(localStorage.getItem('elyoum_reminders') || '[]'),
+      notes: JSON.parse(localStorage.getItem('elyoum_notes') || '[]'),
       recordingReminderId: null,
       inspireQuotes: []
     };
@@ -1141,6 +1158,16 @@
       96: { icon: '⛈️', ar: 'عاصفة رعدية وبرد', en: 'Thunderstorm, hail' },
       99: { icon: '⛈️', ar: 'عاصفة رعدية شديدة', en: 'Severe thunderstorm' }
     };
+    function updateClock() {
+      const el = document.getElementById('liveClock');
+      if (!el) return;
+      const now = new Date();
+      const isAr = state.lang === 'ar';
+      el.textContent = new Intl.DateTimeFormat(isAr ? 'ar-EG' : 'en-US', {
+        hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true, timeZone: 'Africa/Cairo'
+      }).format(now);
+    }
+
     function weatherInfo(code, isDay) {
       const info = WMO_CODES[code] || WMO_CODES[0];
       if (code === 0 && isDay === 0) return { icon: '🌙', ar: 'صافٍ', en: 'Clear' };
@@ -1242,13 +1269,20 @@
     function saveTodos() { localStorage.setItem('elyoum_todos', JSON.stringify(state.todos)); }
 
     function addTodo() {
-      const input = document.getElementById('todoInput');
-      const text = (input.value || '').trim();
-      if (!text) return;
-      state.todos.unshift({ id: genId(), text, done: false, createdAt: Date.now() });
+      const t = i18n[state.lang];
+      const titleInput = document.getElementById('todoInput');
+      const dateInput = document.getElementById('todoDateInput');
+      const title = (titleInput.value || '').trim();
+      if (!title) { alert(t.remindTitleRequired); return; }
+      const remindAt = dateInput.value ? new Date(dateInput.value).toISOString() : null;
+
+      const id = genId();
+      state.todos.unshift({ id, title, remindAt, done: false, createdAt: Date.now() });
       saveTodos();
-      input.value = '';
+      titleInput.value = '';
+      dateInput.value = '';
       renderTodos();
+      queueServerReminder(id, title, remindAt);
     }
 
     function toggleTodo(id) {
@@ -1260,21 +1294,31 @@
       state.todos = state.todos.filter((x) => x.id !== id);
       saveTodos();
       renderTodos();
+      cancelServerReminder(id);
     }
 
     function renderTodos() {
       const list = document.getElementById('todoList');
       const empty = document.getElementById('todoEmpty');
       if (!list) return;
+      const isAr = state.lang === 'ar';
       empty.style.display = state.todos.length ? 'none' : 'block';
-      list.innerHTML = state.todos.map((item) => `
-        <div class="list-row" style="margin:0 0 8px;cursor:pointer;" onclick="toggleTodo('${item.id}')">
-          <span style="${item.done ? 'text-decoration:line-through;color:var(--muted);' : ''}">
-            ${item.done ? '✅' : '⬜'} ${escapeHtml(item.text)}
-          </span>
-          <button class="icon-btn" style="width:28px;height:28px;" onclick="event.stopPropagation();deleteTodo('${item.id}')">✕</button>
+      list.innerHTML = state.todos.map((item) => {
+        const dateStr = item.remindAt
+          ? new Intl.DateTimeFormat(isAr ? 'ar-EG' : 'en-US', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(item.remindAt))
+          : '';
+        return `
+        <div class="list-row" style="margin:0 0 8px;align-items:flex-start;cursor:pointer;" onclick="toggleTodo('${item.id}')">
+          <div>
+            <div style="${item.done ? 'text-decoration:line-through;color:var(--muted);' : ''}">
+              ${item.done ? '✅' : '⬜'} ${escapeHtml(item.title)}
+            </div>
+            ${dateStr ? `<div class="muted" style="font-size:11px;margin-top:2px;">⏰ ${dateStr}</div>` : ''}
+          </div>
+          <button class="icon-btn" style="width:28px;height:28px;flex-shrink:0;" onclick="event.stopPropagation();deleteTodo('${item.id}')">✕</button>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function escapeHtml(s) {
@@ -1387,6 +1431,27 @@
       if (status) status.textContent = t.remindRecordingHint;
     }
 
+    // Best-effort: let the server nudge this device with a push notification
+    // at the right time, for any reminder with a time set (todo or voice).
+    // Only the title + time are ever sent — never the audio.
+    async function queueServerReminder(id, title, remindAtIso) {
+      if (!sb || !remindAtIso) return;
+      try {
+        const reg = await navigator.serviceWorker.ready;
+        const sub = await reg.pushManager.getSubscription();
+        if (sub) {
+          await sb.from('reminders_queue').upsert({
+            id, endpoint: sub.endpoint, title, remind_at: remindAtIso, lang: state.lang, notified: false
+          });
+        }
+      } catch {}
+    }
+
+    async function cancelServerReminder(id) {
+      if (!sb) return;
+      try { await sb.from('reminders_queue').delete().eq('id', id); } catch {}
+    }
+
     async function saveReminder() {
       const t = i18n[state.lang];
       const title = (document.getElementById('reminderTitleInput').value || '').trim();
@@ -1404,20 +1469,7 @@
       pendingRecordingBlob = null;
       closeReminderForm();
       renderReminders();
-
-      // Best-effort: let the server nudge this device with a push notification
-      // at the right time. Only the title + time are sent — never the audio.
-      if (sb && remindAt) {
-        try {
-          const reg = await navigator.serviceWorker.ready;
-          const sub = await reg.pushManager.getSubscription();
-          if (sub) {
-            await sb.from('reminders_queue').insert({
-              id, endpoint: sub.endpoint, title, remind_at: remindAt, lang: state.lang
-            });
-          }
-        } catch {}
-      }
+      queueServerReminder(id, title, remindAt);
     }
 
     async function deleteReminder(id) {
@@ -1427,7 +1479,7 @@
       saveReminders();
       await deleteVoiceBlob(id);
       renderReminders();
-      if (sb) { try { await sb.from('reminders_queue').delete().eq('id', id); } catch {} }
+      cancelServerReminder(id);
     }
 
     async function playReminder(id) {
@@ -1488,6 +1540,55 @@
             <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
               ${r.hasVoice ? `<button class="chip" onclick="playReminder('${r.id}')">▶️ ${t.remindPlayBtn}</button>` : ''}
               ${r.remindAt ? `<button class="chip" onclick="exportReminderToCalendar('${r.id}')">📅 ${t.remindCalendarBtn}</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // -- Notes (title + body + auto date), localStorage only --
+    function saveNotes() { localStorage.setItem('elyoum_notes', JSON.stringify(state.notes)); }
+
+    function addNote() {
+      const t = i18n[state.lang];
+      const titleInput = document.getElementById('noteTitleInput');
+      const bodyInput = document.getElementById('noteBodyInput');
+      const title = (titleInput.value || '').trim();
+      const body = (bodyInput.value || '').trim();
+      if (!title) { alert(t.noteTitleRequired); return; }
+
+      state.notes.unshift({ id: genId(), title, body, createdAt: Date.now() });
+      saveNotes();
+      titleInput.value = '';
+      bodyInput.value = '';
+      renderNotes();
+    }
+
+    function deleteNote(id) {
+      const t = i18n[state.lang];
+      if (!confirm(t.noteDeleteConfirm)) return;
+      state.notes = state.notes.filter((x) => x.id !== id);
+      saveNotes();
+      renderNotes();
+    }
+
+    function renderNotes() {
+      const list = document.getElementById('noteList');
+      const empty = document.getElementById('noteEmpty');
+      if (!list) return;
+      const isAr = state.lang === 'ar';
+      empty.style.display = state.notes.length ? 'none' : 'block';
+      list.innerHTML = state.notes.map((n) => {
+        const dateStr = new Intl.DateTimeFormat(isAr ? 'ar-EG' : 'en-US', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(n.createdAt));
+        return `
+          <div class="glass" style="margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+              <div style="min-width:0;">
+                <div style="font-weight:700;">${escapeHtml(n.title)}</div>
+                <div class="muted" style="font-size:11px;margin:2px 0 8px;">🗓️ ${dateStr}</div>
+                ${n.body ? `<div style="font-size:13px;white-space:pre-wrap;line-height:1.7;">${escapeHtml(n.body)}</div>` : ''}
+              </div>
+              <button class="icon-btn" style="width:28px;height:28px;flex-shrink:0;" onclick="deleteNote('${n.id}')">✕</button>
             </div>
           </div>
         `;
@@ -1752,7 +1853,8 @@
         prayerSourceNote: 'البيانات محدّثة تلقائيًا كل يوم من AlAdhan (مصدر مفتوح ومجاني) بطريقة حساب الهيئة المصرية العامة للمساحة',
         prayerFajr: 'الفجر', prayerSunrise: 'الشروق', prayerDhuhr: 'الظهر', prayerAsr: 'العصر', prayerMaghrib: 'المغرب', prayerIsha: 'العشاء',
         navRemind: 'ذكرني', launcherRemindSub: 'مهامي وتذكيراتي',
-        remindTodoTab: 'To-Do', remindVoiceTab: 'تذكيرات صوتية',
+        remindTodoTab: 'قائمة المهام', remindVoiceTab: 'تذكيرات صوتية', remindNotesTab: 'معلومات',
+        todoTitleLbl: 'عنوان المهمة', todoDateLbl: 'وقت التذكير (اختياري)',
         todoPlaceholder: 'اكتب مهمة جديدة...', todoAddBtn: 'إضافة', todoEmptyMsg: 'مفيش مهام لسه — ضيف أول مهمة ليك 👆',
         remindNewBtn: 'تذكير صوتي جديد', remindTitleLbl: 'عنوان التذكير', remindTitlePlaceholder: 'مثال: اتصل بالمحامي',
         remindDateLbl: 'تاريخ ووقت التذكير', remindRecordHint: 'اضغط للتسجيل (اختياري)', remindRecordingHint: 'بيسجّل... اضغط للإيقاف',
@@ -1760,6 +1862,11 @@
         remindPrivacyNote: 'التسجيل الصوتي بيتحفظ على جهازك بس، مش بيترفع لأي سيرفر',
         remindPlayBtn: 'تشغيل', remindCalendarBtn: 'تصدير للكاليندر', remindDeleteConfirm: 'تحذف التذكير ده؟',
         remindTitleRequired: 'اكتب عنوان ودّي للتذكير الأول', remindMicDenied: 'محتاجين إذن الميكروفون عشان تسجّل',
+        noteTitleLbl: 'عنوان الملاحظة', noteTitlePlaceholder: 'مثال: أفكار المشروع',
+        noteBodyLbl: 'الملاحظة', noteBodyPlaceholder: 'اكتب اللي عايز تسجّله...',
+        noteSaveBtn: 'حفظ الملاحظة', noteEmptyMsg: 'مفيش ملاحظات لسه', noteDeleteConfirm: 'تحذف الملاحظة دي؟',
+        noteTitleRequired: 'اكتب عنوان للملاحظة الأول',
+        recordVoiceNoteCard: 'سجل ملاحظة صوتية', recordVoiceNoteSub: 'اضغط هنا لتسجيل تذكير',
         moreNews: 'الأخبار', moreSports: 'الرياضة', moreTrending: 'الأكثر بحثاً', moreServices: 'الخدمات', moreOpportunities: 'الفرص',
         newsEgypt: 'أخبار مصر', newsWorld: 'أخبار العالم', leagueTable: 'ترتيب الدوري المصري الممتاز',
         upcomingFixtures: 'المباريات القادمة', lastResults: 'آخر النتائج',
@@ -1840,7 +1947,8 @@
         prayerSourceNote: 'Auto-updated daily from AlAdhan (free, open source), using the Egyptian General Authority of Survey method',
         prayerFajr: 'Fajr', prayerSunrise: 'Sunrise', prayerDhuhr: 'Dhuhr', prayerAsr: 'Asr', prayerMaghrib: 'Maghrib', prayerIsha: 'Isha',
         navRemind: 'Remind Me', launcherRemindSub: 'Tasks & reminders',
-        remindTodoTab: 'To-Do', remindVoiceTab: 'Voice Reminders',
+        remindTodoTab: 'Task List', remindVoiceTab: 'Voice Reminders', remindNotesTab: 'Notes',
+        todoTitleLbl: 'Task title', todoDateLbl: 'Reminder time (optional)',
         todoPlaceholder: 'Add a new task...', todoAddBtn: 'Add', todoEmptyMsg: 'No tasks yet — add your first one 👆',
         remindNewBtn: 'New Voice Reminder', remindTitleLbl: 'Reminder title', remindTitlePlaceholder: 'e.g. Call the lawyer',
         remindDateLbl: 'Reminder date & time', remindRecordHint: 'Tap to record (optional)', remindRecordingHint: 'Recording... tap to stop',
@@ -1848,6 +1956,11 @@
         remindPrivacyNote: 'Voice recordings stay on your device only — never uploaded to any server',
         remindPlayBtn: 'Play', remindCalendarBtn: 'Add to Calendar', remindDeleteConfirm: 'Delete this reminder?',
         remindTitleRequired: 'Please give the reminder a title first', remindMicDenied: 'Microphone access is needed to record',
+        noteTitleLbl: 'Note title', noteTitlePlaceholder: 'e.g. Project ideas',
+        noteBodyLbl: 'Note', noteBodyPlaceholder: 'Write down whatever you want to save...',
+        noteSaveBtn: 'Save Note', noteEmptyMsg: 'No notes yet', noteDeleteConfirm: 'Delete this note?',
+        noteTitleRequired: 'Please give the note a title first',
+        recordVoiceNoteCard: 'Record a Voice Note', recordVoiceNoteSub: 'Tap here to record a reminder',
         moreNews: 'News', moreSports: 'Sports', moreTrending: 'Trending', moreServices: 'Services', moreOpportunities: 'Opportunities',
         newsEgypt: 'Egypt News', newsWorld: 'World News', leagueTable: 'Egyptian Premier League Table',
         upcomingFixtures: 'Upcoming Fixtures', lastResults: 'Latest Results',
@@ -1922,6 +2035,8 @@
       renderPrayerTimes();
       renderTodos();
       renderReminders();
+      renderNotes();
+      updateClock();
 
       // Live Dates
       const now = new Date();
@@ -2328,7 +2443,7 @@
     }
 
     function switchRemindTab(id, btn) {
-      ['todo', 'voice'].forEach(k => {
+      ['todo', 'voice', 'notes'].forEach(k => {
         document.getElementById('rm-' + k).style.display = k === id ? 'block' : 'none';
       });
       document.querySelectorAll('#tab-remind .sub-tab').forEach(b => b.classList.remove('active'));
@@ -2586,6 +2701,10 @@
         } else if (tab === 'more') {
           const sb = document.querySelector(`#tab-more .sub-tab[data-subtab2="${subtab}"]`);
           if (sb) switchMoreTab(subtab, sb);
+        } else if (tab === 'remind') {
+          const sb = document.querySelector(`#tab-remind .sub-tab[data-subtab3="${subtab}"]`);
+          if (sb) switchRemindTab(subtab, sb);
+          if (subtab === 'voice') openReminderForm();
         }
       }
     }
@@ -2613,7 +2732,9 @@
     fetchLiveData();
     fetchWeather();
     fetchPrayerTimes();
+    updateClock();
     setInterval(() => { render(); }, 60000); // keep "updated X minutes ago" + prayer countdown accurate
+    setInterval(updateClock, 1000); // live HH:MM:SS clock on the "اليوم" tab
     setInterval(fetchLiveData, 5 * 60000); // re-sync prices every 5 minutes
     setInterval(fetchWeather, 20 * 60000); // re-sync weather every 20 minutes
     setInterval(fetchPrayerTimes, 60 * 60000); // re-check once an hour, only re-fetches after date rolls over
