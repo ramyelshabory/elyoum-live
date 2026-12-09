@@ -228,14 +228,15 @@
     }
     .gold-btn:active { transform: scale(0.97); }
     .sub-tabs {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      display: flex;
+      flex-wrap: wrap;
       gap: 4px;
       padding: 5px;
       border-radius: 999px;
       margin-bottom: 14px;
     }
     .sub-tab {
+      flex: 1 1 auto;
       background: transparent;
       border: none;
       color: var(--muted);
@@ -245,6 +246,7 @@
       padding: 9px 4px;
       border-radius: 999px;
       cursor: pointer;
+      white-space: nowrap;
     }
     .sub-tab.active { background: var(--gold); color: var(--bg); font-weight: 700; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
@@ -326,9 +328,9 @@
       border: 1px solid var(--gold-border);
       border-radius: 34px;
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
+      grid-template-columns: repeat(8, 1fr);
       align-items: center;
-      padding: 0 8px;
+      padding: 0 6px;
       box-shadow: 0 14px 40px rgba(138, 106, 20, 0.22);
       z-index: 50;
     }
@@ -342,13 +344,19 @@
       align-items: center;
       gap: 2px;
       cursor: pointer;
-      font-size: 9.5px;
+      font-size: 8.5px;
       font-weight: 500;
       padding: 0 1px;
-      white-space: nowrap;
+      min-width: 0;
     }
     .dock-btn.active { color: var(--gold); font-weight: 700; }
-    .dock-icon { font-size: 18px; line-height: 1; }
+    .dock-icon { font-size: 17px; line-height: 1; }
+    .dock-btn span:not(.dock-icon) {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
 
     /* Modal */
     .modal-backdrop {
@@ -548,6 +556,11 @@
           <div class="lt-icon">🕌</div>
           <div class="lt-title" data-i18n="navPrayer">الصلاة</div>
           <div class="lt-sub" data-i18n="launcherPrayerSub">مواقيت اليوم</div>
+        </div>
+        <div class="glass launcher-tile" onclick="navigateToResult('remind')">
+          <div class="lt-icon">🔔</div>
+          <div class="lt-title" data-i18n="navRemind">ذكرني</div>
+          <div class="lt-sub" data-i18n="launcherRemindSub">مهامي وتذكيراتي</div>
         </div>
       </div>
     </main>
@@ -812,6 +825,58 @@
       </div>
     </main>
 
+    <!-- TAB: REMIND ME (To-Do + Voice Reminders) -->
+    <main id="tab-remind" class="section">
+      <div class="glass sub-tabs">
+        <button class="sub-tab active" data-subtab3="todo" onclick="switchRemindTab('todo', this)" data-i18n="remindTodoTab">To-Do</button>
+        <button class="sub-tab" data-subtab3="voice" onclick="switchRemindTab('voice', this)" data-i18n="remindVoiceTab">تذكيرات صوتية</button>
+      </div>
+
+      <div id="rm-todo">
+        <div class="glass">
+          <div style="display:flex;gap:8px;">
+            <input id="todoInput" type="text" class="input-field" style="margin:0;" placeholder="اكتب مهمة جديدة..." data-i18n-placeholder="todoPlaceholder" onkeydown="if(event.key==='Enter')addTodo()">
+            <button class="gold-btn" style="flex-shrink:0;" onclick="addTodo()" data-i18n="todoAddBtn">إضافة</button>
+          </div>
+        </div>
+        <div class="glass mt-14" id="todoListWrap">
+          <div id="todoList"></div>
+          <p class="muted" id="todoEmpty" style="margin:4px 0 0;text-align:center;" data-i18n="todoEmptyMsg">مفيش مهام لسه — ضيف أول مهمة ليك 👆</p>
+        </div>
+      </div>
+
+      <div id="rm-voice" style="display:none;">
+        <div class="glass">
+          <button class="gold-btn" style="width:100%;justify-content:center;" onclick="openReminderForm()">
+            + <span data-i18n="remindNewBtn">تذكير صوتي جديد</span>
+          </button>
+        </div>
+
+        <div class="glass mt-14" id="reminderFormCard" style="display:none;">
+          <label class="card-label" data-i18n="remindTitleLbl">عنوان التذكير</label>
+          <input id="reminderTitleInput" type="text" class="input-field" placeholder="مثال: اتصل بالمحامي" data-i18n-placeholder="remindTitlePlaceholder">
+          <label class="card-label mt-14" data-i18n="remindDateLbl">تاريخ ووقت التذكير</label>
+          <input id="reminderDateInput" type="datetime-local" class="input-field">
+
+          <div class="mt-14" style="text-align:center;">
+            <button class="icon-btn" id="recordBtn" style="width:56px;height:56px;border-radius:50%;font-size:22px;" onclick="toggleRecording()">🎙️</button>
+            <div class="muted" style="font-size:11px;margin-top:6px;" id="recordStatus" data-i18n="remindRecordHint">اضغط للتسجيل (اختياري)</div>
+          </div>
+
+          <div style="display:flex;gap:8px;margin-top:14px;">
+            <button class="gold-btn" style="flex:1;justify-content:center;" onclick="saveReminder()" data-i18n="remindSaveBtn">حفظ التذكير</button>
+            <button class="icon-btn" onclick="closeReminderForm()">✕</button>
+          </div>
+        </div>
+
+        <div class="glass mt-14" id="reminderListWrap">
+          <div id="reminderList"></div>
+          <p class="muted" id="reminderEmpty" style="margin:4px 0 0;text-align:center;" data-i18n="remindEmptyMsg">مفيش تذكيرات صوتية لسه</p>
+        </div>
+        <div class="muted" style="font-size:11px;margin-top:10px;text-align:center;" data-i18n="remindPrivacyNote">التسجيل الصوتي بيتحفظ على جهازك بس، مش بيترفع لأي سيرفر</div>
+      </div>
+    </main>
+
     <!-- TAB 5: MORE (News, Sports, Trending, Services, Opportunities) -->
     <main id="tab-more" class="section">
       <div class="glass sub-tabs">
@@ -904,6 +969,10 @@
       <button class="dock-btn" data-tab="prayer" onclick="switchTab('prayer', this)">
         <span class="dock-icon">🕌</span>
         <span data-i18n="navPrayer">الصلاة</span>
+      </button>
+      <button class="dock-btn" data-tab="remind" onclick="switchTab('remind', this)">
+        <span class="dock-icon">🔔</span>
+        <span data-i18n="navRemind">ذكرني</span>
       </button>
       <button class="dock-btn" data-tab="more" onclick="switchTab('more', this)">
         <span class="dock-icon">📰</span>
@@ -1042,6 +1111,9 @@
       resultFixtures: [],
       weather: JSON.parse(localStorage.getItem('elyoum_weather') || 'null') || { temp: 22, code: 0, isDay: 1 },
       prayer: JSON.parse(localStorage.getItem('elyoum_prayer') || 'null') || { date: null, times: null },
+      todos: JSON.parse(localStorage.getItem('elyoum_todos') || '[]'),
+      reminders: JSON.parse(localStorage.getItem('elyoum_reminders') || '[]'),
+      recordingReminderId: null,
       inspireQuotes: []
     };
 
@@ -1158,6 +1230,267 @@
           <span style="${isNext ? 'color:var(--gold);' : ''}">${e.label}</span>
           <strong style="${isNext ? 'color:var(--gold);' : ''}">${state.prayer.times[e.key]}</strong>
         </div>`;
+      }).join('');
+    }
+
+    // --- "ذكرني": To-Do list + voice reminders (all local, audio never leaves the device) ---
+    function genId() {
+      return (crypto.randomUUID ? crypto.randomUUID() : 'id-' + Date.now() + '-' + Math.random().toString(16).slice(2));
+    }
+
+    // -- To-Do list (localStorage only) --
+    function saveTodos() { localStorage.setItem('elyoum_todos', JSON.stringify(state.todos)); }
+
+    function addTodo() {
+      const input = document.getElementById('todoInput');
+      const text = (input.value || '').trim();
+      if (!text) return;
+      state.todos.unshift({ id: genId(), text, done: false, createdAt: Date.now() });
+      saveTodos();
+      input.value = '';
+      renderTodos();
+    }
+
+    function toggleTodo(id) {
+      const item = state.todos.find((x) => x.id === id);
+      if (item) { item.done = !item.done; saveTodos(); renderTodos(); }
+    }
+
+    function deleteTodo(id) {
+      state.todos = state.todos.filter((x) => x.id !== id);
+      saveTodos();
+      renderTodos();
+    }
+
+    function renderTodos() {
+      const list = document.getElementById('todoList');
+      const empty = document.getElementById('todoEmpty');
+      if (!list) return;
+      empty.style.display = state.todos.length ? 'none' : 'block';
+      list.innerHTML = state.todos.map((item) => `
+        <div class="list-row" style="margin:0 0 8px;cursor:pointer;" onclick="toggleTodo('${item.id}')">
+          <span style="${item.done ? 'text-decoration:line-through;color:var(--muted);' : ''}">
+            ${item.done ? '✅' : '⬜'} ${escapeHtml(item.text)}
+          </span>
+          <button class="icon-btn" style="width:28px;height:28px;" onclick="event.stopPropagation();deleteTodo('${item.id}')">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    // -- Voice reminders: metadata in localStorage, audio Blob in IndexedDB (never sent anywhere) --
+    const REMIND_DB_NAME = 'elyoum_remind_db';
+    const REMIND_STORE = 'voiceNotes';
+    let remindDbPromise = null;
+
+    function openRemindDb() {
+      if (remindDbPromise) return remindDbPromise;
+      remindDbPromise = new Promise((resolve, reject) => {
+        const req = indexedDB.open(REMIND_DB_NAME, 1);
+        req.onupgradeneeded = () => { req.result.createObjectStore(REMIND_STORE, { keyPath: 'id' }); };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+      return remindDbPromise;
+    }
+
+    async function saveVoiceBlob(id, blob) {
+      const db = await openRemindDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(REMIND_STORE, 'readwrite');
+        tx.objectStore(REMIND_STORE).put({ id, blob });
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function getVoiceBlob(id) {
+      const db = await openRemindDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(REMIND_STORE, 'readonly');
+        const req = tx.objectStore(REMIND_STORE).get(id);
+        req.onsuccess = () => resolve(req.result ? req.result.blob : null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function deleteVoiceBlob(id) {
+      try {
+        const db = await openRemindDb();
+        db.transaction(REMIND_STORE, 'readwrite').objectStore(REMIND_STORE).delete(id);
+      } catch {}
+    }
+
+    function saveReminders() { localStorage.setItem('elyoum_reminders', JSON.stringify(state.reminders)); }
+
+    function openReminderForm() {
+      document.getElementById('reminderFormCard').style.display = 'block';
+      document.getElementById('reminderTitleInput').value = '';
+      document.getElementById('reminderDateInput').value = '';
+      resetRecordUI();
+      pendingRecordingBlob = null;
+    }
+
+    function closeReminderForm() {
+      stopRecordingTracksIfAny();
+      document.getElementById('reminderFormCard').style.display = 'none';
+    }
+
+    // -- Recording --
+    let mediaRecorder = null;
+    let mediaStream = null;
+    let recordedChunks = [];
+    let pendingRecordingBlob = null;
+
+    function resetRecordUI() {
+      const btn = document.getElementById('recordBtn');
+      const status = document.getElementById('recordStatus');
+      if (btn) { btn.textContent = '🎙️'; btn.style.background = ''; }
+      if (status) status.textContent = i18n[state.lang].remindRecordHint;
+    }
+
+    function stopRecordingTracksIfAny() {
+      if (mediaStream) { mediaStream.getTracks().forEach((t) => t.stop()); mediaStream = null; }
+      mediaRecorder = null;
+    }
+
+    async function toggleRecording() {
+      const t = i18n[state.lang];
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        mediaRecorder.stop();
+        return;
+      }
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      } catch (e) {
+        alert(t.remindMicDenied);
+        return;
+      }
+      recordedChunks = [];
+      mediaRecorder = new MediaRecorder(mediaStream);
+      mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) recordedChunks.push(e.data); };
+      mediaRecorder.onstop = () => {
+        pendingRecordingBlob = new Blob(recordedChunks, { type: 'audio/webm' });
+        stopRecordingTracksIfAny();
+        const btn = document.getElementById('recordBtn');
+        const status = document.getElementById('recordStatus');
+        if (btn) { btn.textContent = '🎙️'; btn.style.background = ''; }
+        if (status) status.textContent = t.remindRecordedHint;
+      };
+      mediaRecorder.start();
+      const btn = document.getElementById('recordBtn');
+      const status = document.getElementById('recordStatus');
+      if (btn) { btn.textContent = '⏹️'; btn.style.background = 'rgba(179,38,30,0.18)'; }
+      if (status) status.textContent = t.remindRecordingHint;
+    }
+
+    async function saveReminder() {
+      const t = i18n[state.lang];
+      const title = (document.getElementById('reminderTitleInput').value || '').trim();
+      const dateVal = document.getElementById('reminderDateInput').value; // "YYYY-MM-DDTHH:MM"
+      if (!title) { alert(t.remindTitleRequired); return; }
+
+      const id = genId();
+      const remindAt = dateVal ? new Date(dateVal).toISOString() : null;
+      const hasVoice = !!pendingRecordingBlob;
+
+      if (hasVoice) { await saveVoiceBlob(id, pendingRecordingBlob); }
+
+      state.reminders.unshift({ id, title, remindAt, hasVoice, createdAt: Date.now() });
+      saveReminders();
+      pendingRecordingBlob = null;
+      closeReminderForm();
+      renderReminders();
+
+      // Best-effort: let the server nudge this device with a push notification
+      // at the right time. Only the title + time are sent — never the audio.
+      if (sb && remindAt) {
+        try {
+          const reg = await navigator.serviceWorker.ready;
+          const sub = await reg.pushManager.getSubscription();
+          if (sub) {
+            await sb.from('reminders_queue').insert({
+              id, endpoint: sub.endpoint, title, remind_at: remindAt, lang: state.lang
+            });
+          }
+        } catch {}
+      }
+    }
+
+    async function deleteReminder(id) {
+      const t = i18n[state.lang];
+      if (!confirm(t.remindDeleteConfirm)) return;
+      state.reminders = state.reminders.filter((x) => x.id !== id);
+      saveReminders();
+      await deleteVoiceBlob(id);
+      renderReminders();
+      if (sb) { try { await sb.from('reminders_queue').delete().eq('id', id); } catch {} }
+    }
+
+    async function playReminder(id) {
+      const blob = await getVoiceBlob(id);
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
+      const audio = new Audio(url);
+      audio.play();
+      audio.onended = () => URL.revokeObjectURL(url);
+    }
+
+    function exportReminderToCalendar(id) {
+      const r = state.reminders.find((x) => x.id === id);
+      if (!r || !r.remindAt) return;
+      const dt = new Date(r.remindAt);
+      const fmt = (d) => d.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+      const ics = [
+        'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Elyoum Live//Remind Me//AR',
+        'BEGIN:VEVENT',
+        'UID:' + r.id + '@elyoum.live',
+        'DTSTAMP:' + fmt(new Date()),
+        'DTSTART:' + fmt(dt),
+        'SUMMARY:' + r.title.replace(/\n/g, ' '),
+        'BEGIN:VALARM', 'TRIGGER:-PT0M', 'ACTION:DISPLAY', 'DESCRIPTION:' + r.title.replace(/\n/g, ' '), 'END:VALARM',
+        'END:VEVENT', 'END:VCALENDAR'
+      ].join('\r\n');
+      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'reminder.ics';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    }
+
+    function renderReminders() {
+      const list = document.getElementById('reminderList');
+      const empty = document.getElementById('reminderEmpty');
+      if (!list) return;
+      const t = i18n[state.lang];
+      const isAr = state.lang === 'ar';
+      empty.style.display = state.reminders.length ? 'none' : 'block';
+      list.innerHTML = state.reminders.map((r) => {
+        const dateStr = r.remindAt
+          ? new Intl.DateTimeFormat(isAr ? 'ar-EG' : 'en-US', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(r.remindAt))
+          : '';
+        return `
+          <div class="glass" style="margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+              <div>
+                <div style="font-weight:700;">${escapeHtml(r.title)}</div>
+                ${dateStr ? `<div class="muted" style="font-size:12px;margin-top:2px;">📅 ${dateStr}</div>` : ''}
+              </div>
+              <button class="icon-btn" style="width:28px;height:28px;" onclick="deleteReminder('${r.id}')">✕</button>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+              ${r.hasVoice ? `<button class="chip" onclick="playReminder('${r.id}')">▶️ ${t.remindPlayBtn}</button>` : ''}
+              ${r.remindAt ? `<button class="chip" onclick="exportReminderToCalendar('${r.id}')">📅 ${t.remindCalendarBtn}</button>` : ''}
+            </div>
+          </div>
+        `;
       }).join('');
     }
 
@@ -1418,6 +1751,15 @@
         nextPrayerLabel: 'الصلاة القادمة', prayerTimesTitle: 'مواقيت الصلاة اليوم • القاهرة',
         prayerSourceNote: 'البيانات محدّثة تلقائيًا كل يوم من AlAdhan (مصدر مفتوح ومجاني) بطريقة حساب الهيئة المصرية العامة للمساحة',
         prayerFajr: 'الفجر', prayerSunrise: 'الشروق', prayerDhuhr: 'الظهر', prayerAsr: 'العصر', prayerMaghrib: 'المغرب', prayerIsha: 'العشاء',
+        navRemind: 'ذكرني', launcherRemindSub: 'مهامي وتذكيراتي',
+        remindTodoTab: 'To-Do', remindVoiceTab: 'تذكيرات صوتية',
+        todoPlaceholder: 'اكتب مهمة جديدة...', todoAddBtn: 'إضافة', todoEmptyMsg: 'مفيش مهام لسه — ضيف أول مهمة ليك 👆',
+        remindNewBtn: 'تذكير صوتي جديد', remindTitleLbl: 'عنوان التذكير', remindTitlePlaceholder: 'مثال: اتصل بالمحامي',
+        remindDateLbl: 'تاريخ ووقت التذكير', remindRecordHint: 'اضغط للتسجيل (اختياري)', remindRecordingHint: 'بيسجّل... اضغط للإيقاف',
+        remindRecordedHint: 'تم التسجيل ✓', remindSaveBtn: 'حفظ التذكير', remindEmptyMsg: 'مفيش تذكيرات صوتية لسه',
+        remindPrivacyNote: 'التسجيل الصوتي بيتحفظ على جهازك بس، مش بيترفع لأي سيرفر',
+        remindPlayBtn: 'تشغيل', remindCalendarBtn: 'تصدير للكاليندر', remindDeleteConfirm: 'تحذف التذكير ده؟',
+        remindTitleRequired: 'اكتب عنوان ودّي للتذكير الأول', remindMicDenied: 'محتاجين إذن الميكروفون عشان تسجّل',
         moreNews: 'الأخبار', moreSports: 'الرياضة', moreTrending: 'الأكثر بحثاً', moreServices: 'الخدمات', moreOpportunities: 'الفرص',
         newsEgypt: 'أخبار مصر', newsWorld: 'أخبار العالم', leagueTable: 'ترتيب الدوري المصري الممتاز',
         upcomingFixtures: 'المباريات القادمة', lastResults: 'آخر النتائج',
@@ -1497,6 +1839,15 @@
         nextPrayerLabel: 'Next Prayer', prayerTimesTitle: "Today's Prayer Times • Cairo",
         prayerSourceNote: 'Auto-updated daily from AlAdhan (free, open source), using the Egyptian General Authority of Survey method',
         prayerFajr: 'Fajr', prayerSunrise: 'Sunrise', prayerDhuhr: 'Dhuhr', prayerAsr: 'Asr', prayerMaghrib: 'Maghrib', prayerIsha: 'Isha',
+        navRemind: 'Remind Me', launcherRemindSub: 'Tasks & reminders',
+        remindTodoTab: 'To-Do', remindVoiceTab: 'Voice Reminders',
+        todoPlaceholder: 'Add a new task...', todoAddBtn: 'Add', todoEmptyMsg: 'No tasks yet — add your first one 👆',
+        remindNewBtn: 'New Voice Reminder', remindTitleLbl: 'Reminder title', remindTitlePlaceholder: 'e.g. Call the lawyer',
+        remindDateLbl: 'Reminder date & time', remindRecordHint: 'Tap to record (optional)', remindRecordingHint: 'Recording... tap to stop',
+        remindRecordedHint: 'Recorded ✓', remindSaveBtn: 'Save Reminder', remindEmptyMsg: 'No voice reminders yet',
+        remindPrivacyNote: 'Voice recordings stay on your device only — never uploaded to any server',
+        remindPlayBtn: 'Play', remindCalendarBtn: 'Add to Calendar', remindDeleteConfirm: 'Delete this reminder?',
+        remindTitleRequired: 'Please give the reminder a title first', remindMicDenied: 'Microphone access is needed to record',
         moreNews: 'News', moreSports: 'Sports', moreTrending: 'Trending', moreServices: 'Services', moreOpportunities: 'Opportunities',
         newsEgypt: 'Egypt News', newsWorld: 'World News', leagueTable: 'Egyptian Premier League Table',
         upcomingFixtures: 'Upcoming Fixtures', lastResults: 'Latest Results',
@@ -1563,8 +1914,14 @@
         const key = el.getAttribute('data-i18n');
         if (t[key]) el.textContent = t[key];
       });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (t[key]) el.placeholder = t[key];
+      });
 
       renderPrayerTimes();
+      renderTodos();
+      renderReminders();
 
       // Live Dates
       const now = new Date();
@@ -1970,6 +2327,14 @@
       if (id === 'favorites') renderFavorites();
     }
 
+    function switchRemindTab(id, btn) {
+      ['todo', 'voice'].forEach(k => {
+        document.getElementById('rm-' + k).style.display = k === id ? 'block' : 'none';
+      });
+      document.querySelectorAll('#tab-remind .sub-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
     function calculateGold() {
       const w = parseFloat(document.getElementById('calcWeight').value) || 0;
       const k = document.getElementById('calcKarat').value;
@@ -2253,10 +2618,17 @@
     setInterval(fetchWeather, 20 * 60000); // re-sync weather every 20 minutes
     setInterval(fetchPrayerTimes, 60 * 60000); // re-check once an hour, only re-fetches after date rolls over
 
+    // Deep link from a notification or shared link, e.g. ?tab=remind
+    const deepLinkTab = new URLSearchParams(location.search).get('tab');
+    if (deepLinkTab) {
+      const dockBtn = document.querySelector(`.dock-btn[data-tab="${deepLinkTab}"]`);
+      if (dockBtn) switchTab(deepLinkTab, dockBtn);
+    }
+
     // Show the launcher home screen briefly, then move on to "اليوم" automatically
     setTimeout(() => {
       const launcher = document.getElementById('tab-launcher');
-      if (launcher && launcher.classList.contains('active')) {
+      if (!deepLinkTab && launcher && launcher.classList.contains('active')) {
         const homeBtn = document.querySelector('.dock-btn[data-tab="home"]');
         if (homeBtn) switchTab('home', homeBtn);
       }
