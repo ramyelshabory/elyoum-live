@@ -303,6 +303,39 @@
     .chip.active { background: var(--gold); color: var(--white-1); }
     .chip.correct { background: var(--green); color: var(--white-1); border-color: var(--green); }
 
+    /* EGX stock rows: name, open, close, change% all on a single line */
+    .stock-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 0;
+      font-size: 12px;
+    }
+    .stock-name {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 700;
+      font-size: 12.5px;
+    }
+    .stock-metric {
+      flex: 0 0 auto;
+      white-space: nowrap;
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .stock-metric b { color: var(--text); font-weight: 700; }
+    .stock-change {
+      flex: 0 0 auto;
+      white-space: nowrap;
+      font-weight: 700;
+      font-size: 12px;
+      min-width: 46px;
+      text-align: end;
+    }
+
     /* Services grid: 3D-looking app-style icons, 3 per row */
     .svc-grid {
       display: grid;
@@ -1297,15 +1330,15 @@
         trxUsd: 0, trxEgp: 0, tonUsd: 0, tonEgp: 0, avaxUsd: 0, avaxEgp: 0
       }, JSON.parse(localStorage.getItem('elyoum_prices') || 'null') || {}),
       indices: [
-        { key: 'egx30', nameAr: 'مؤشر EGX30', nameEn: 'EGX 30 (Egypt)', value: 51000, changePercent: 0.3, url: 'https://finance.yahoo.com/quote/%5ECASE30' },
-        { key: 'comi', nameAr: 'البنك التجاري الدولي (COMI)', nameEn: 'Commercial International Bank (COMI)', value: 126, changePercent: -0.6, url: 'https://finance.yahoo.com/quote/COMI.CA' },
-        { key: 'tmgh', nameAr: 'طلعت مصطفى القابضة (TMGH)', nameEn: 'Talaat Moustafa Group (TMGH)', value: 90, changePercent: 0.9, url: 'https://finance.yahoo.com/quote/TMGH.CA' },
-        { key: 'hrho', nameAr: 'المجموعة المالية هيرميس (HRHO)', nameEn: 'EFG Hermes Holding (HRHO)', value: 27, changePercent: -1.5, url: 'https://finance.yahoo.com/quote/HRHO.CA' },
-        { key: 'swdy', nameAr: 'السويدي إليكتريك (SWDY)', nameEn: 'Elsewedy Electric (SWDY)', value: 116, changePercent: -0.8, url: 'https://finance.yahoo.com/quote/SWDY.CA' },
-        { key: 'esrs', nameAr: 'حديد عز (ESRS)', nameEn: 'Ezz Steel (ESRS)', value: 141, changePercent: 0, url: 'https://finance.yahoo.com/quote/EGS3C251C013-EGP.CA' },
-        { key: 'efid', nameAr: 'إيديتا للصناعات الغذائية (EFID)', nameEn: 'Edita Food Industries (EFID)', value: 21, changePercent: 2.9, url: 'https://finance.yahoo.com/quote/EFID.CA' },
-        { key: 'etel', nameAr: 'المصرية للاتصالات (ETEL)', nameEn: 'Telecom Egypt (ETEL)', value: 135, changePercent: 1.5, url: 'https://finance.yahoo.com/quote/ETEL.CA' },
-        { key: 'crst', nameAr: 'كريست مارك للمقاولات (CRST)', nameEn: 'Creast Mark Contracting (CRST)', value: 0.91, changePercent: -7.1, url: 'https://finance.yahoo.com/quote/EGS23141C012.CA' }
+        { key: 'egx30', nameAr: 'مؤشر EGX30', nameEn: 'EGX 30 (Egypt)', open: 51230, value: 51000, changePercent: 0.3, url: 'https://finance.yahoo.com/quote/%5ECASE30' },
+        { key: 'comi', nameAr: 'البنك التجاري الدولي (COMI)', nameEn: 'Commercial International Bank (COMI)', open: 126.9, value: 126, changePercent: -0.6, url: 'https://finance.yahoo.com/quote/COMI.CA' },
+        { key: 'tmgh', nameAr: 'طلعت مصطفى القابضة (TMGH)', nameEn: 'Talaat Moustafa Group (TMGH)', open: 89.9, value: 90, changePercent: 0.9, url: 'https://finance.yahoo.com/quote/TMGH.CA' },
+        { key: 'hrho', nameAr: 'المجموعة المالية هيرميس (HRHO)', nameEn: 'EFG Hermes Holding (HRHO)', open: 27.3, value: 27, changePercent: -1.5, url: 'https://finance.yahoo.com/quote/HRHO.CA' },
+        { key: 'swdy', nameAr: 'السويدي إليكتريك (SWDY)', nameEn: 'Elsewedy Electric (SWDY)', open: 116.9, value: 116, changePercent: -0.8, url: 'https://finance.yahoo.com/quote/SWDY.CA' },
+        { key: 'esrs', nameAr: 'حديد عز (ESRS)', nameEn: 'Ezz Steel (ESRS)', open: 141, value: 141, changePercent: 0, url: 'https://finance.yahoo.com/quote/EGS3C251C013-EGP.CA' },
+        { key: 'efid', nameAr: 'إيديتا للصناعات الغذائية (EFID)', nameEn: 'Edita Food Industries (EFID)', open: 20.8, value: 21, changePercent: 2.9, url: 'https://finance.yahoo.com/quote/EFID.CA' },
+        { key: 'etel', nameAr: 'المصرية للاتصالات (ETEL)', nameEn: 'Telecom Egypt (ETEL)', open: 132.7, value: 135, changePercent: 1.5, url: 'https://finance.yahoo.com/quote/ETEL.CA' },
+        { key: 'crst', nameAr: 'كريست مارك للمقاولات (CRST)', nameEn: 'Creast Mark Contracting (CRST)', open: 0.98, value: 0.91, changePercent: -7.1, url: 'https://finance.yahoo.com/quote/EGS23141C012.CA' }
       ],
       news: { egypt: [], world: [] },
       trending: [],
@@ -2058,6 +2091,7 @@
           const indicesOrder = ['egx30', 'comi', 'tmgh', 'hrho', 'swdy', 'esrs', 'efid', 'etel', 'crst'];
           state.indices = indices.map((r) => ({
             key: r.item_key, nameAr: r.name_ar, nameEn: r.name_en,
+            open: r.open_price != null ? Number(r.open_price) : null,
             value: Number(r.value), changePercent: Number(r.change_percent),
             url: r.external_url
           })).sort((a, b) => indicesOrder.indexOf(a.key) - indicesOrder.indexOf(b.key));
@@ -2529,44 +2563,48 @@
         mChips.appendChild(b);
       });
 
-      // Stock market indices — real values from Supabase when connected, sample otherwise
+      // Stock market indices — real values from Supabase when connected, sample otherwise.
+      // Each row is a single line: name — open — close — change%.
       const idxWrap = document.getElementById('indicesList');
       if (idxWrap) {
         idxWrap.innerHTML = '';
+        const fmtPrice = (n) => fmtNum(Number(n).toFixed(n < 10 ? 2 : (n < 1000 ? 2 : 0)));
         state.indices.forEach((idx, i) => {
-          const row = document.createElement('div');
-          row.className = 'list-row';
-          if (i > 0) row.style.marginTop = '10px';
           const pct = idx.changePercent;
           const pctClass = pct >= 0 ? 'trend-up' : 'trend-down';
           const pctTxt = (pct >= 0 ? '+' : '') + fmtNum(pct.toFixed(2)) + '%';
-          const name = document.createElement('div');
-          const label = document.createElement('div');
-          label.className = 'card-label';
-          label.textContent = isAr ? idx.nameAr : idx.nameEn;
-          const val = document.createElement('div');
-          val.className = 'med-price';
-          val.textContent = fmtNum(Math.round(idx.value));
-          name.appendChild(label);
-          name.appendChild(val);
-          const side = document.createElement('div');
-          side.style.textAlign = 'end';
-          const pctEl = document.createElement('span');
-          pctEl.className = pctClass;
-          pctEl.textContent = pctTxt;
-          side.appendChild(pctEl);
+
+          const row = document.createElement('div');
+          row.className = 'stock-row';
+          if (i > 0) row.style.borderTop = '1px solid var(--white-3)';
+
+          const nameEl = document.createElement(idx.url ? 'a' : 'span');
+          nameEl.className = 'stock-name';
+          nameEl.textContent = isAr ? idx.nameAr : idx.nameEn;
           if (idx.url) {
-            side.appendChild(document.createElement('br'));
-            const link = document.createElement('a');
-            link.href = idx.url;
-            link.target = '_blank';
-            link.rel = 'noopener';
-            link.style.cssText = 'font-size:11px;color:var(--gold);text-decoration:none;';
-            link.textContent = '↗';
-            side.appendChild(link);
+            nameEl.href = idx.url;
+            nameEl.target = '_blank';
+            nameEl.rel = 'noopener';
+            nameEl.style.color = 'var(--text)';
+            nameEl.style.textDecoration = 'none';
           }
-          row.appendChild(name);
-          row.appendChild(side);
+
+          const openEl = document.createElement('span');
+          openEl.className = 'stock-metric';
+          openEl.innerHTML = `${isAr ? 'فتح' : 'O'} <b>${idx.open != null ? fmtPrice(idx.open) : '—'}</b>`;
+
+          const closeEl = document.createElement('span');
+          closeEl.className = 'stock-metric';
+          closeEl.innerHTML = `${isAr ? 'إغلاق' : 'C'} <b>${fmtPrice(idx.value)}</b>`;
+
+          const pctEl = document.createElement('span');
+          pctEl.className = 'stock-change ' + pctClass;
+          pctEl.textContent = pctTxt;
+
+          row.appendChild(nameEl);
+          row.appendChild(openEl);
+          row.appendChild(closeEl);
+          row.appendChild(pctEl);
           idxWrap.appendChild(row);
         });
       }
