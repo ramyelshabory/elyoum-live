@@ -420,7 +420,7 @@
       border: 1px solid var(--gold-border);
       border-radius: 34px;
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
+      grid-template-columns: repeat(8, 1fr);
       align-items: center;
       padding: 0 6px;
       box-shadow: 0 14px 40px rgba(138, 106, 20, 0.22);
@@ -605,7 +605,7 @@
         <p class="muted" style="margin:4px 0 0;font-size:13px;" data-i18n="launcherSubtitle">كل المعلومات المهمة في مكان واحد</p>
       </div>
       <div class="quick-scroll" id="quickShortcuts">
-        <div class="quick-tile" onclick="navigateToResult('more','services')">
+        <div class="quick-tile" onclick="navigateToResult('services')">
           <div class="qt-icon">🏛️</div>
           <div class="qt-label" data-i18n="moreServices">الخدمات</div>
         </div>
@@ -996,7 +996,6 @@
       <div class="glass sub-tabs">
         <button class="sub-tab active" data-subtab2="news" onclick="switchMoreTab('news', this)" data-i18n="moreNews">الأخبار</button>
         <button class="sub-tab" data-subtab2="sports" onclick="switchMoreTab('sports', this)" data-i18n="moreSports">الرياضة</button>
-        <button class="sub-tab" data-subtab2="services" onclick="switchMoreTab('services', this)" data-i18n="moreServices">الخدمات</button>
         <button class="sub-tab" data-subtab2="opportunities" onclick="switchMoreTab('opportunities', this)" data-i18n="moreOpportunities">الفرص</button>
         <button class="sub-tab" data-subtab2="favorites" onclick="switchMoreTab('favorites', this)" data-i18n="favoritesTab">المفضلة</button>
       </div>
@@ -1032,18 +1031,6 @@
         </div>
       </div>
 
-      <div id="mo-services" style="display:none;">
-        <div class="glass">
-          <div style="color:var(--gold);font-weight:700;font-size:13px;margin-bottom:10px;">🏛️ <span data-i18n="servicesTitle">أهم الخدمات الحكومية الإلكترونية</span></div>
-          <div class="svc-grid" id="servicesChips"></div>
-        </div>
-        <div class="glass mt-14" id="secNearby">
-          <div style="font-weight:700;font-size:14px;margin-bottom:6px;">📍 <span data-i18n="nearbyTitle">حولك الآن • خرائط جوجل</span></div>
-          <div class="muted" style="font-size:12px;" data-i18n="nearbyDesc">اضغط على أي خدمة لفتح أقرب مكان لك مباشرة عبر خرائط جوجل:</div>
-          <div class="chip-wrap" id="mapChips"></div>
-        </div>
-      </div>
-
       <div id="mo-opportunities" style="display:none;">
         <div class="glass">
           <div style="color:var(--gold);font-weight:700;font-size:13px;margin-bottom:10px;">💼 <span data-i18n="opportunitiesTitle">وظائف واستثمار</span></div>
@@ -1059,6 +1046,19 @@
       </div>
     </main>
 
+    <!-- TAB: SERVICES -->
+    <main id="tab-services" class="section">
+      <div class="glass">
+        <div style="color:var(--gold);font-weight:700;font-size:13px;margin-bottom:10px;">🏛️ <span data-i18n="servicesTitle">أهم الخدمات الحكومية الإلكترونية</span></div>
+        <div class="svc-grid" id="servicesChips"></div>
+      </div>
+      <div class="glass mt-14" id="secNearby">
+        <div style="font-weight:700;font-size:14px;margin-bottom:6px;">📍 <span data-i18n="nearbyTitle">حولك الآن • خرائط جوجل</span></div>
+        <div class="muted" style="font-size:12px;" data-i18n="nearbyDesc">اضغط على أي خدمة لفتح أقرب مكان لك مباشرة عبر خرائط جوجل:</div>
+        <div class="chip-wrap" id="mapChips"></div>
+      </div>
+    </main>
+
     <!-- Floating Bottom Dock -->
     <nav class="dock">
       <button class="dock-btn active" data-tab="home" onclick="switchTab('home', this)">
@@ -1068,6 +1068,10 @@
       <button class="dock-btn" data-tab="more" onclick="switchTab('more', this)">
         <span class="dock-icon">📰</span>
         <span data-i18n="navMore">الأخبار</span>
+      </button>
+      <button class="dock-btn" data-tab="services" onclick="switchTab('services', this)">
+        <span class="dock-icon">🏛️</span>
+        <span data-i18n="moreServices">الخدمات</span>
       </button>
       <button class="dock-btn" data-tab="markets" onclick="switchTab('markets', this)">
         <span class="dock-icon">📈</span>
@@ -1264,8 +1268,8 @@
       { key: 'inspirePoll',     tab: 'inspire', elIds: ['secPoll'],       ar: 'استطلاع اليوم',              en: 'Daily poll' },
       { key: 'astroMoon',       tab: 'astro',   elIds: ['secMoon'],       ar: 'طور القمر',                  en: 'Moon phase' },
       { key: 'astroHoroscopes', tab: 'astro',   elIds: ['secHoroscopes'], ar: 'الأبراج',                    en: 'Horoscopes' },
-      { key: 'moreNearby',      tab: 'more',    elIds: ['secNearby'],     ar: 'حولك الآن (خرائط)',          en: 'Nearby places (maps)' },
-      { key: 'moreTrendingCard',tab: 'more',    elIds: ['secTrending'],   ar: 'الأكثر بحثاً',               en: 'Trending searches' }
+      { key: 'moreTrendingCard',tab: 'more',    elIds: ['secTrending'],   ar: 'الأكثر بحثاً',               en: 'Trending searches' },
+      { key: 'moreNearby',      tab: 'services',elIds: ['secNearby'],     ar: 'حولك الآن (خرائط)',          en: 'Nearby places (maps)' }
     ];
     const defaultVisibility = {};
     SECTIONS.forEach((s) => { defaultVisibility[s.key] = true; });
@@ -2756,7 +2760,7 @@
         palWrap.appendChild(b);
       });
 
-      const tabLabels = { home: t.navHome, markets: t.navMarkets, inspire: t.navInspire, astro: t.navAstro, more: t.navMore };
+      const tabLabels = { home: t.navHome, markets: t.navMarkets, inspire: t.navInspire, astro: t.navAstro, more: t.navMore, services: t.moreServices };
       const secWrap = document.getElementById('sectionToggles');
       secWrap.innerHTML = '';
       let lastTab = null;
@@ -2985,7 +2989,7 @@
     }
 
     function switchMoreTab(id, btn) {
-      ['news', 'sports', 'services', 'opportunities', 'favorites'].forEach(k => {
+      ['news', 'sports', 'opportunities', 'favorites'].forEach(k => {
         document.getElementById('mo-' + k).style.display = k === id ? 'block' : 'none';
       });
       document.querySelectorAll('#tab-more .sub-tab').forEach(b => b.classList.remove('active'));
@@ -3090,7 +3094,7 @@
         ['sar', isAr ? 'الريال السعودي' : 'Saudi Riyal', state.prices.sar]
       ];
       priceRows.forEach(([key, label]) => {
-        idx.push({ title: label, subtitle: isAr ? 'الأسعار' : 'Markets', tab: 'markets', subtab: key === 'silver999' ? 'silver' : (key === 'usd' || key === 'eur' || key === 'sar' ? 'fx' : 'gold') });
+        idx.push({ title: label, subtitle: isAr ? 'الأسعار' : 'Markets', tab: 'markets', subtab: (key === 'usd' || key === 'eur' || key === 'sar') ? 'fx' : 'metals' });
       });
       state.indices.forEach((ix) => {
         idx.push({ title: isAr ? ix.nameAr : ix.nameEn, subtitle: isAr ? 'مؤشرات البورصة' : 'Market indices', tab: 'markets', subtab: 'indices' });
@@ -3107,7 +3111,7 @@
       [...state.upcomingFixtures, ...state.resultFixtures].forEach((f) => {
         idx.push({ title: `${f.homeTeam || ''} vs ${f.awayTeam || ''}`, subtitle: isAr ? 'مباريات' : 'Fixtures', tab: 'more', subtab: 'sports' });
       });
-      (t.services || []).forEach((s) => idx.push({ title: s.label, subtitle: isAr ? 'الخدمات' : 'Services', tab: 'more', subtab: 'services', url: s.url }));
+      (t.services || []).forEach((s) => idx.push({ title: s.label, subtitle: isAr ? 'الخدمات' : 'Services', tab: 'services', url: s.url }));
       (t.opportunities || []).forEach((s) => idx.push({ title: s.label, subtitle: isAr ? 'الفرص' : 'Opportunities', tab: 'more', subtab: 'opportunities', url: s.url }));
       idx.push({ title: t.storyTag, subtitle: isAr ? 'إلهام' : 'Inspire', tab: 'inspire' });
       idx.push({ title: t.horoscopesTitle || (isAr ? 'الأبراج اليومية' : 'Daily horoscopes'), subtitle: isAr ? 'إلهام' : 'Inspire', tab: 'inspire' });
