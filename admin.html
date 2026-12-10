@@ -24,7 +24,7 @@
       min-height: 100vh;
       padding: 24px 16px 60px;
     }
-    .wrap { max-width: 960px; margin: auto; }
+    .wrap { max-width: 1100px; margin: auto; }
     .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
     .title { font-size: 22px; font-weight: 700; color: var(--gold); }
     .btn {
@@ -50,6 +50,19 @@
       cursor: pointer;
     }
     .gold-btn[disabled] { opacity: 0.5; cursor: not-allowed; }
+    .small-btn {
+      background: rgba(201,162,39,0.14);
+      border: 1px solid var(--border);
+      color: var(--gold);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .small-btn.danger { color: var(--red); border-color: rgba(179,38,30,0.35); background: rgba(179,38,30,0.08); }
+    .small-btn[disabled] { opacity: 0.5; cursor: not-allowed; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
     .card {
       background: linear-gradient(135deg, rgba(255,255,255,0.75), rgba(236,215,138,0.18));
@@ -58,9 +71,10 @@
       border-radius: 20px;
       padding: 20px;
     }
+    .card.wide { grid-column: 1 / -1; }
     h2 { margin: 0 0 14px; font-size: 17px; color: var(--gold); }
     label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
-    input, textarea {
+    input, textarea, select {
       width: 100%;
       background: rgba(255,255,255,0.6);
       border: 1px solid var(--border);
@@ -70,8 +84,22 @@
       font-family: inherit;
       font-size: 14px;
     }
+    textarea { min-height: 70px; resize: vertical; }
     .status { margin-top: 12px; font-size: 13px; color: var(--green); font-weight: 600; min-height: 20px; }
     .status.error { color: var(--red); }
+    .chip {
+      background: rgba(201,162,39,0.12); border: 1px solid var(--border);
+      border-radius: 999px; padding: 3px 10px; font-size: 11px; display: inline-block;
+    }
+    .row-item {
+      border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+      margin-bottom: 12px; background: rgba(255,255,255,0.4);
+    }
+    .row-item-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .perm-check { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+    .perm-check input { width: auto; }
+    .field-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+    .muted-note { font-size: 12px; color: var(--muted); line-height: 1.7; margin: -6px 0 14px; }
 
     /* Login gate */
     #loginGate { max-width: 380px; margin: 14vh auto 0; text-align: center; }
@@ -95,7 +123,7 @@
     <div id="loginGate">
       <div style="margin-bottom:18px;">
         <div class="title">لوحة تحكم اليوم مباشر</div>
-        <div style="font-size:12px;color:var(--muted);">سجّل دخولك بحساب المدير على Supabase</div>
+        <div style="font-size:12px;color:var(--muted);">سجّل دخولك بحسابك على Supabase</div>
       </div>
       <div class="card">
         <label>البريد الإلكتروني</label>
@@ -107,7 +135,7 @@
         </div>
         <div class="status" id="loginStatus"></div>
         <p style="font-size:12px;color:var(--muted);margin-top:16px;line-height:1.7;">
-          محتاج تنشئ المستخدم ده مرة واحدة من <strong>Supabase → Authentication → Users → Add user</strong>، باستخدام بريدك وكلمة مرور قوية.
+          حساب المدير الأساسي يتم إنشاؤه مرة واحدة من <strong>Supabase → Authentication → Users → Add user</strong>. أي موظف جديد يحصل على حسابه من قسم "الموظفون" بالأسفل.
         </p>
       </div>
     </div>
@@ -130,9 +158,9 @@
       </div>
 
       <div class="grid">
-        <div class="card">
+        <div class="card" id="cardPrices">
           <h2 id="secPrices">تحديث أسعار السوق المباشرة</h2>
-          <p id="autoSyncNote" style="font-size:12px;color:var(--muted);line-height:1.7;margin:-6px 0 14px;">
+          <p id="autoSyncNote" class="muted-note">
             الأسعار دلوقتي بتتحدّث تلقائيًا كل ساعة من مصادر مفتوحة (xaus.com لأسعار الذهب/الفضة العالمية، و open.er-api.com لأسعار الصرف)، محوّلة لجنيه مصري. أي تعديل يدوي هنا هيتداس عليه في أقرب تحديث تلقائي — استخدم الحقول دي بس لتصحيح استثنائي لحظي.
           </p>
           <label>الذهب عيار 24 / 24K Gold</label>
@@ -159,27 +187,87 @@
 
         <div class="card">
           <h2 id="secStats">إحصائيات الزيارات</h2>
-          <p style="font-size:12px;color:var(--muted);line-height:1.7;margin:-6px 0 14px;">
+          <p class="muted-note">
             إحصائيات مبسّطة، مُسجّلة مباشرة على Supabase (مفيش أي أداة خارجية أو حساب تاني مطلوب).
           </p>
           <div id="statsBody" style="font-size:13px;line-height:2;"></div>
         </div>
 
         <div class="card">
-          <h2 id="secAdminPerms">صلاحيات الأدمن</h2>
-          <p style="font-size:12px;color:var(--muted);line-height:1.7;margin:-6px 0 14px;" id="adminPermsNote">
-            دخولك محمي بدالة <code>is_admin()</code> في قاعدة البيانات، اللي بتتحقق إن بريدك هو بريد الأدمن المحدد مسبقًا — أي حساب تاني يعمل تسجيل دخول (حتى لو عنده حساب صحيح) بيتسجّل خروج تلقائيًا وميقدرش يوصل للوحة التحكم دي أو يعدّل أي بيانات محمية.
+          <h2 id="secAdminPerms">صلاحياتك</h2>
+          <p class="muted-note" id="adminPermsNote">
+            دخولك محمي بدالة <code>is_admin()</code> في قاعدة البيانات لحساب المالك، وبصلاحيات مخصّصة لكل موظف يتم إضافته من قسم "الموظفون".
           </p>
           <div id="adminPermsBody" style="font-size:13px;line-height:2;"></div>
+        </div>
+
+        <div class="card" id="cardStaff" style="display:none;">
+          <h2 id="secStaff">الموظفون والصلاحيات</h2>
+          <p class="muted-note" id="staffNote">
+            كل موظف بياخد حساب Supabase خاص بيه (إيميل وكلمة مرور مستقلة)، وتقدر تحدد له صلاحياته: تعديل المحتوى، وإدارة التبويبات. إدارة الموظفين نفسها مقصورة على حساب المالك فقط.
+          </p>
+          <div id="staffListBody"></div>
+          <h3 style="font-size:14px;color:var(--gold);margin:18px 0 6px;" id="addStaffTitle">إضافة موظف جديد</h3>
+          <label id="lblStaffEmail">البريد الإلكتروني</label>
+          <input type="email" id="newStaffEmail">
+          <label id="lblStaffPassword">كلمة المرور (٨ أحرف على الأقل)</label>
+          <input type="password" id="newStaffPassword">
+          <div style="margin-top:10px;display:flex;gap:16px;flex-wrap:wrap;">
+            <label class="perm-check"><input type="checkbox" id="newPermContent"> <span id="lblPermContent">صلاحية تعديل المحتوى</span></label>
+            <label class="perm-check"><input type="checkbox" id="newPermTabs"> <span id="lblPermTabs">صلاحية إدارة التبويبات</span></label>
+          </div>
+          <div style="margin-top:14px;">
+            <button class="gold-btn" onclick="createStaff()" id="createStaffBtn">إضافة الموظف</button>
+          </div>
+          <div class="status" id="staffStatus"></div>
+        </div>
+
+        <div class="card" id="cardTabs" style="display:none;">
+          <h2 id="secTabs">تبويبات التطبيق</h2>
+          <p class="muted-note" id="tabsNote">
+            أي تبويب تضيفه هنا ويكون مفعّل (نشط) هيظهر فورًا لكل زوار التطبيق في الشريط السفلي.
+          </p>
+          <div id="tabsListBody"></div>
+          <h3 style="font-size:14px;color:var(--gold);margin:18px 0 6px;" id="addTabTitle">إضافة تبويب جديد</h3>
+          <div class="field-2col">
+            <div><label id="lblTabSlug">المعرّف (حروف إنجليزية بدون مسافات)</label><input type="text" id="newTabSlug" placeholder="offers"></div>
+            <div><label id="lblTabIcon">الأيقونة (إيموجي)</label><input type="text" id="newTabIcon" placeholder="🎁"></div>
+          </div>
+          <div class="field-2col">
+            <div><label id="lblTabTitleAr">العنوان (عربي)</label><input type="text" id="newTabTitleAr"></div>
+            <div><label id="lblTabTitleEn">العنوان (إنجليزي)</label><input type="text" id="newTabTitleEn"></div>
+          </div>
+          <div class="field-2col">
+            <div><label id="lblTabContentAr">المحتوى (عربي)</label><textarea id="newTabContentAr"></textarea></div>
+            <div><label id="lblTabContentEn">المحتوى (إنجليزي)</label><textarea id="newTabContentEn"></textarea></div>
+          </div>
+          <div style="margin-top:14px;">
+            <button class="gold-btn" onclick="createTab()" id="createTabBtn">إضافة التبويب</button>
+          </div>
+          <div class="status" id="tabsStatus"></div>
+        </div>
+
+        <div class="card wide" id="cardContent" style="display:none;">
+          <h2 id="secContent">تعديل المحتوى</h2>
+          <p class="muted-note" id="contentNote">
+            اختر جدول البيانات اللي عايز تعدّله. التعديلات بتتحفظ وتظهر على elyoum.live فورًا.
+          </p>
+          <label id="lblTableSelect">الجدول</label>
+          <select id="tableSelect" onchange="onTableSelectChange()"></select>
+          <div id="contentListBody" style="margin-top:14px;"></div>
+          <div style="margin-top:10px;">
+            <button class="small-btn" onclick="addContentRow()" id="addRowBtn">+ إضافة صف جديد</button>
+          </div>
+          <div class="status" id="contentStatus"></div>
         </div>
 
         <div class="card">
           <h2 id="secAbout">عن الحفظ المباشر</h2>
           <p style="font-size:13px;color:var(--muted);line-height:1.7;">
-            الأسعار دي بتتسجل مباشرة في جدول <code>market_prices</code> على Supabase، والموقع العام (elyoum.live) بيقرأها لحظيًا من نفس الجدول — مفيش تخزين محلي في المتصفح بعد دلوقتي.
+            البيانات بتتسجل مباشرة على Supabase، والموقع العام (elyoum.live) بيقرأها لحظيًا من نفس الجداول — مفيش تخزين محلي في المتصفح.
           </p>
           <p style="font-size:13px;color:var(--muted);line-height:1.7;">
-            الوصول للحفظ محمي بتسجيل الدخول اللي عملته فوق (Supabase Auth)، وقواعد الأمان (RLS) في <code>supabase_schema.sql</code> ما بتسمحش لحد غير مسجّل دخول إنه يعدّل أي جدول.
+            الوصول للحفظ محمي بتسجيل الدخول (Supabase Auth)، وقواعد الأمان (RLS) بتسمح فقط لحساب المالك أو لموظف عنده الصلاحية المطلوبة.
           </p>
         </div>
       </div>
@@ -193,6 +281,7 @@
     const sb = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase)
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
+    const MANAGE_STAFF_URL = SUPABASE_URL + '/functions/v1/manage-staff';
 
     let lang = localStorage.getItem('elyoum_lang') || 'ar';
     const defaults = { gold24: 4285, gold21: 3750, gold18: 3214, goldPound: 30000, silver999: 52, usd: 49.20, eur: 52.10, sar: 13.10 };
@@ -277,12 +366,12 @@
         statusEl.textContent = error.message;
         return;
       }
-      const { data: isAdmin } = await sb.rpc('is_admin');
+      const access = await currentAccessLevel();
       btn.disabled = false;
-      if (!isAdmin) {
+      if (!access.isOwner && !access.isStaff) {
         await sb.auth.signOut();
         statusEl.classList.add('error');
-        statusEl.textContent = lang === 'ar' ? 'الحساب ده مش حساب أدمن.' : 'This account is not an admin account.';
+        statusEl.textContent = lang === 'ar' ? 'الحساب ده مش عنده صلاحية دخول للوحة التحكم.' : 'This account has no admin-panel access.';
         return;
       }
       showAdmin();
@@ -294,19 +383,68 @@
       document.getElementById('loginGate').style.display = 'block';
     }
 
+    // ---------- Access level (owner vs staff + permissions) ----------
+    let currentIsOwner = false;
+    let currentIsStaff = false;
+    let currentPerms = {};
+
+    async function currentAccessLevel() {
+      currentIsOwner = false;
+      currentIsStaff = false;
+      currentPerms = {};
+      if (!sb) return { isOwner: false, isStaff: false, perms: {} };
+      try {
+        const { data: isAdmin } = await sb.rpc('is_admin');
+        currentIsOwner = !!isAdmin;
+      } catch {}
+      if (!currentIsOwner) {
+        try {
+          const { data: userData } = await sb.auth.getUser();
+          const uid = userData && userData.user ? userData.user.id : null;
+          if (uid) {
+            const { data } = await sb.from('staff_users').select('permissions').eq('id', uid).maybeSingle();
+            if (data) {
+              currentIsStaff = true;
+              currentPerms = data.permissions || {};
+            }
+          }
+        } catch {}
+      } else {
+        currentPerms = { content: true, tabs: true };
+      }
+      return { isOwner: currentIsOwner, isStaff: currentIsStaff, perms: currentPerms };
+    }
+    function hasPerm(p) { return currentIsOwner || !!currentPerms[p]; }
+
+    function applyAccessVisibility() {
+      document.getElementById('cardPrices').style.display = hasPerm('content') ? '' : 'none';
+      document.getElementById('cardContent').style.display = hasPerm('content') ? '' : 'none';
+      document.getElementById('cardTabs').style.display = hasPerm('tabs') ? '' : 'none';
+      document.getElementById('cardStaff').style.display = currentIsOwner ? '' : 'none';
+    }
+
     async function showAdmin() {
       document.getElementById('loginGate').style.display = 'none';
       document.getElementById('adminBody').style.display = 'block';
       document.getElementById('configWarning').style.display = sb ? 'none' : 'block';
-      await loadCurrentPrices();
+      await currentAccessLevel();
+      applyAccessVisibility();
       await loadStats();
       await loadAdminPermissions();
+      if (hasPerm('content')) {
+        await loadCurrentPrices();
+        populateTableSelect();
+        await onTableSelectChange();
+      }
+      if (hasPerm('tabs')) await loadTabsList();
+      if (currentIsOwner) await loadStaffList();
     }
 
     const PROTECTED_TABLES = [
       'astronomy_daily', 'daily_content', 'daily_polls', 'horoscopes', 'inspire_quotes',
       'league_standings', 'market_indices', 'market_prices', 'news_items',
-      'sports_fixtures', 'trending_today', 'page_views', 'push_subscriptions', 'reminders_queue'
+      'sports_fixtures', 'trending_today', 'custom_tabs', 'staff_users',
+      'page_views', 'push_subscriptions', 'reminders_queue'
     ];
     const ADMIN_EMAIL = 'ramyelshabory@gmail.com';
 
@@ -318,21 +456,24 @@
       try {
         const { data: userData } = await sb.auth.getUser();
         const email = userData && userData.user ? userData.user.email : '—';
-        const { data: isAdmin } = await sb.rpc('is_admin');
-        const badge = isAdmin
-          ? `<span style="color:var(--green);font-weight:700;">${isAr ? '✓ صلاحيات أدمن مفعّلة' : '✓ Admin access active'}</span>`
-          : `<span style="color:var(--red);font-weight:700;">${isAr ? '✗ مفيش صلاحيات أدمن' : '✗ No admin access'}</span>`;
+        const roleLabel = currentIsOwner
+          ? (isAr ? 'مالك (صلاحيات كاملة)' : 'Owner (full access)')
+          : (isAr ? 'موظف' : 'Staff');
+        const permsHtml = currentIsOwner
+          ? `<span class="chip">${isAr ? 'كل الصلاحيات' : 'All permissions'}</span>`
+          : (['content', 'tabs'].map((p) => {
+              const on = hasPerm(p);
+              const label = p === 'content' ? (isAr ? 'تعديل المحتوى' : 'Content') : (isAr ? 'إدارة التبويبات' : 'Tabs');
+              return `<span class="chip" style="${on ? '' : 'opacity:0.4;'}">${on ? '✓' : '✗'} ${label}</span>`;
+            }).join(' '));
         const labels = isAr
-          ? { account: 'الحساب الحالي', status: 'الحالة', adminAcc: 'بريد الأدمن المعتمد', tables: 'الجداول المحمية (كتابة/قراءة للأدمن فقط)' }
-          : { account: 'Current account', status: 'Status', adminAcc: 'Authorized admin email', tables: 'Protected tables (admin-only write/read)' };
+          ? { account: 'الحساب الحالي', role: 'الدور', perms: 'الصلاحيات' }
+          : { account: 'Current account', role: 'Role', perms: 'Permissions' };
         el.innerHTML = `
           <div>${labels.account}: <b>${email}</b></div>
-          <div>${labels.status}: ${badge}</div>
-          <div>${labels.adminAcc}: <b>${ADMIN_EMAIL}</b></div>
-          <div style="margin-top:8px;">${labels.tables}:</div>
-          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
-            ${PROTECTED_TABLES.map((t) => `<span style="background:rgba(201,162,39,0.12);border:1px solid var(--border);border-radius:999px;padding:3px 10px;font-size:11px;">${t}</span>`).join('')}
-          </div>`;
+          <div>${labels.role}: <b>${roleLabel}</b></div>
+          <div style="margin-top:8px;">${labels.perms}:</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">${permsHtml}</div>`;
       } catch (e) {
         el.textContent = isAr ? 'تعذّر تحميل بيانات الصلاحيات.' : 'Could not load permissions data.';
       }
@@ -370,6 +511,531 @@
       el.innerHTML = html;
     }
 
+    // ---------- Staff management (owner only, via manage-staff edge function) ----------
+    async function callStaffFn(action, payload) {
+      const { data: sessionData } = await sb.auth.getSession();
+      const token = sessionData && sessionData.session ? sessionData.session.access_token : null;
+      if (!token) throw new Error(lang === 'ar' ? 'لازم تسجّل دخول الأول.' : 'You must be signed in.');
+      const res = await fetch(MANAGE_STAFF_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+        body: JSON.stringify({ action, ...payload }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.ok) throw new Error(json.error || ('HTTP ' + res.status));
+      return json;
+    }
+
+    async function loadStaffList() {
+      const el = document.getElementById('staffListBody');
+      const isAr = lang === 'ar';
+      el.textContent = isAr ? 'جارِ التحميل...' : 'Loading...';
+      try {
+        const { staff } = await callStaffFn('list', {});
+        if (!staff || staff.length === 0) {
+          el.innerHTML = `<div class="muted" style="font-size:13px;">${isAr ? 'لسه مفيش موظفين مضافين.' : 'No staff added yet.'}</div>`;
+          return;
+        }
+        el.innerHTML = staff.map((s) => renderStaffRow(s, isAr)).join('');
+      } catch (e) {
+        el.innerHTML = `<div class="status error">${isAr ? 'تعذّر تحميل الموظفين: ' : 'Could not load staff: '}${e.message}</div>`;
+      }
+    }
+
+    function renderStaffRow(s, isAr) {
+      const perms = s.permissions || {};
+      return `
+        <div class="row-item" data-staff-id="${s.id}">
+          <div class="row-item-head">
+            <b>${s.email}</b>
+            <button class="small-btn danger" onclick="deleteStaff('${s.id}', '${s.email.replace(/'/g, "\\'")}')">${isAr ? 'حذف' : 'Delete'}</button>
+          </div>
+          <div style="margin-top:10px;display:flex;gap:16px;flex-wrap:wrap;">
+            <label class="perm-check"><input type="checkbox" class="perm-content" ${perms.content ? 'checked' : ''}> ${isAr ? 'تعديل المحتوى' : 'Content'}</label>
+            <label class="perm-check"><input type="checkbox" class="perm-tabs" ${perms.tabs ? 'checked' : ''}> ${isAr ? 'إدارة التبويبات' : 'Tabs'}</label>
+          </div>
+          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button class="small-btn" onclick="saveStaffPerms('${s.id}')">${isAr ? 'حفظ الصلاحيات' : 'Save permissions'}</button>
+            <input type="password" class="newPwField" placeholder="${isAr ? 'كلمة مرور جديدة (اختياري)' : 'New password (optional)'}" style="width:auto;flex:1;min-width:160px;">
+            <button class="small-btn" onclick="resetStaffPassword('${s.id}', this)">${isAr ? 'تغيير كلمة المرور' : 'Reset password'}</button>
+          </div>
+          <div class="status" style="margin-top:6px;"></div>
+        </div>`;
+    }
+
+    function readRowPerms(rowEl) {
+      return {
+        content: rowEl.querySelector('.perm-content').checked,
+        tabs: rowEl.querySelector('.perm-tabs').checked,
+      };
+    }
+
+    async function saveStaffPerms(id) {
+      const rowEl = document.querySelector(`[data-staff-id="${id}"]`);
+      const statusEl = rowEl.querySelector('.status');
+      statusEl.className = 'status';
+      try {
+        await callStaffFn('update_permissions', { id, permissions: readRowPerms(rowEl) });
+        statusEl.textContent = lang === 'ar' ? '✓ تم حفظ الصلاحيات' : '✓ Permissions saved';
+      } catch (e) {
+        statusEl.classList.add('error');
+        statusEl.textContent = e.message;
+      }
+    }
+
+    async function resetStaffPassword(id, btn) {
+      const rowEl = document.querySelector(`[data-staff-id="${id}"]`);
+      const statusEl = rowEl.querySelector('.status');
+      const pwField = rowEl.querySelector('.newPwField');
+      const password = pwField.value;
+      statusEl.className = 'status';
+      if (!password || password.length < 8) {
+        statusEl.classList.add('error');
+        statusEl.textContent = lang === 'ar' ? 'كلمة المرور لازم تكون ٨ أحرف على الأقل' : 'Password must be at least 8 characters';
+        return;
+      }
+      btn.disabled = true;
+      try {
+        await callStaffFn('reset_password', { id, password });
+        pwField.value = '';
+        statusEl.textContent = lang === 'ar' ? '✓ تم تغيير كلمة المرور' : '✓ Password changed';
+      } catch (e) {
+        statusEl.classList.add('error');
+        statusEl.textContent = e.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function deleteStaff(id, email) {
+      const isAr = lang === 'ar';
+      if (!confirm(isAr ? `متأكد إنك عايز تحذف ${email}؟` : `Delete ${email}?`)) return;
+      try {
+        await callStaffFn('delete', { id });
+        await loadStaffList();
+      } catch (e) {
+        alert((isAr ? 'فشل الحذف: ' : 'Delete failed: ') + e.message);
+      }
+    }
+
+    async function createStaff() {
+      const isAr = lang === 'ar';
+      const statusEl = document.getElementById('staffStatus');
+      statusEl.className = 'status';
+      const email = document.getElementById('newStaffEmail').value.trim();
+      const password = document.getElementById('newStaffPassword').value;
+      const permissions = {
+        content: document.getElementById('newPermContent').checked,
+        tabs: document.getElementById('newPermTabs').checked,
+      };
+      const btn = document.getElementById('createStaffBtn');
+      btn.disabled = true;
+      try {
+        await callStaffFn('create', { email, password, permissions });
+        document.getElementById('newStaffEmail').value = '';
+        document.getElementById('newStaffPassword').value = '';
+        document.getElementById('newPermContent').checked = false;
+        document.getElementById('newPermTabs').checked = false;
+        statusEl.textContent = isAr ? '✓ تم إضافة الموظف' : '✓ Staff member added';
+        await loadStaffList();
+      } catch (e) {
+        statusEl.classList.add('error');
+        statusEl.textContent = (isAr ? '✗ فشل: ' : '✗ Failed: ') + e.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // ---------- Custom tabs (new live tabs shown to end users) ----------
+    async function loadTabsList() {
+      const el = document.getElementById('tabsListBody');
+      const isAr = lang === 'ar';
+      el.textContent = isAr ? 'جارِ التحميل...' : 'Loading...';
+      try {
+        const { data, error } = await sb.from('custom_tabs').select('*').order('sort_order', { ascending: true });
+        if (error) throw error;
+        if (!data || data.length === 0) {
+          el.innerHTML = `<div class="muted" style="font-size:13px;">${isAr ? 'لسه مفيش تبويبات مضافة.' : 'No custom tabs yet.'}</div>`;
+          return;
+        }
+        el.innerHTML = data.map((t) => renderTabRow(t, isAr)).join('');
+      } catch (e) {
+        el.innerHTML = `<div class="status error">${(isAr ? 'تعذّر التحميل: ' : 'Could not load: ')}${e.message}</div>`;
+      }
+    }
+
+    function renderTabRow(t, isAr) {
+      return `
+        <div class="row-item" data-tab-id="${t.id}">
+          <div class="row-item-head">
+            <b>${t.icon || '⭐'} ${t.slug}</b>
+            <label class="perm-check"><input type="checkbox" class="tab-active" ${t.is_active ? 'checked' : ''}> ${isAr ? 'مفعّل' : 'Active'}</label>
+          </div>
+          <div class="field-2col">
+            <div><label>${isAr ? 'الأيقونة' : 'Icon'}</label><input type="text" class="tab-icon" value="${(t.icon || '').replace(/"/g, '&quot;')}"></div>
+            <div><label>${isAr ? 'الترتيب' : 'Order'}</label><input type="number" class="tab-order" value="${t.sort_order || 0}"></div>
+          </div>
+          <div class="field-2col">
+            <div><label>${isAr ? 'العنوان (عربي)' : 'Title (AR)'}</label><input type="text" class="tab-title-ar" value="${(t.title_ar || '').replace(/"/g, '&quot;')}"></div>
+            <div><label>${isAr ? 'العنوان (إنجليزي)' : 'Title (EN)'}</label><input type="text" class="tab-title-en" value="${(t.title_en || '').replace(/"/g, '&quot;')}"></div>
+          </div>
+          <div class="field-2col">
+            <div><label>${isAr ? 'المحتوى (عربي)' : 'Content (AR)'}</label><textarea class="tab-content-ar">${t.content_ar || ''}</textarea></div>
+            <div><label>${isAr ? 'المحتوى (إنجليزي)' : 'Content (EN)'}</label><textarea class="tab-content-en">${t.content_en || ''}</textarea></div>
+          </div>
+          <div style="margin-top:10px;display:flex;gap:8px;">
+            <button class="small-btn" onclick="saveTab('${t.id}')">${isAr ? 'حفظ' : 'Save'}</button>
+            <button class="small-btn danger" onclick="deleteTab('${t.id}', '${t.slug}')">${isAr ? 'حذف' : 'Delete'}</button>
+          </div>
+          <div class="status" style="margin-top:6px;"></div>
+        </div>`;
+    }
+
+    async function saveTab(id) {
+      const rowEl = document.querySelector(`[data-tab-id="${id}"]`);
+      const statusEl = rowEl.querySelector('.status');
+      statusEl.className = 'status';
+      const payload = {
+        icon: rowEl.querySelector('.tab-icon').value.trim(),
+        sort_order: Number(rowEl.querySelector('.tab-order').value) || 0,
+        title_ar: rowEl.querySelector('.tab-title-ar').value.trim(),
+        title_en: rowEl.querySelector('.tab-title-en').value.trim(),
+        content_ar: rowEl.querySelector('.tab-content-ar').value,
+        content_en: rowEl.querySelector('.tab-content-en').value,
+        is_active: rowEl.querySelector('.tab-active').checked,
+        updated_at: new Date().toISOString(),
+      };
+      try {
+        const { error } = await sb.from('custom_tabs').update(payload).eq('id', id);
+        if (error) throw error;
+        statusEl.textContent = lang === 'ar' ? '✓ تم الحفظ' : '✓ Saved';
+      } catch (e) {
+        statusEl.classList.add('error');
+        statusEl.textContent = e.message;
+      }
+    }
+
+    async function deleteTab(id, slug) {
+      const isAr = lang === 'ar';
+      if (!confirm(isAr ? `متأكد إنك عايز تحذف تبويب "${slug}"؟` : `Delete tab "${slug}"?`)) return;
+      try {
+        const { error } = await sb.from('custom_tabs').delete().eq('id', id);
+        if (error) throw error;
+        await loadTabsList();
+      } catch (e) {
+        alert((isAr ? 'فشل الحذف: ' : 'Delete failed: ') + e.message);
+      }
+    }
+
+    async function createTab() {
+      const isAr = lang === 'ar';
+      const statusEl = document.getElementById('tabsStatus');
+      statusEl.className = 'status';
+      const slug = document.getElementById('newTabSlug').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+      if (!slug) {
+        statusEl.classList.add('error');
+        statusEl.textContent = isAr ? 'المعرّف مطلوب (حروف إنجليزية فقط)' : 'Slug is required (English letters only)';
+        return;
+      }
+      const payload = {
+        slug,
+        icon: document.getElementById('newTabIcon').value.trim() || '⭐',
+        title_ar: document.getElementById('newTabTitleAr').value.trim(),
+        title_en: document.getElementById('newTabTitleEn').value.trim(),
+        content_ar: document.getElementById('newTabContentAr').value,
+        content_en: document.getElementById('newTabContentEn').value,
+        sort_order: 0,
+        is_active: true,
+      };
+      const btn = document.getElementById('createTabBtn');
+      btn.disabled = true;
+      try {
+        const { error } = await sb.from('custom_tabs').insert(payload);
+        if (error) throw error;
+        ['newTabSlug', 'newTabIcon', 'newTabTitleAr', 'newTabTitleEn', 'newTabContentAr', 'newTabContentEn'].forEach((id) => { document.getElementById(id).value = ''; });
+        statusEl.textContent = isAr ? '✓ تم إضافة التبويب' : '✓ Tab added';
+        await loadTabsList();
+      } catch (e) {
+        statusEl.classList.add('error');
+        statusEl.textContent = (isAr ? '✗ فشل: ' : '✗ Failed: ') + e.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // ---------- Generic content editor across the remaining content tables ----------
+    const TABLE_SCHEMAS = {
+      astronomy_daily: { pk: 'id', autoPk: true, hasUpdatedAt: false, ar: 'الفلك اليومي', en: 'Daily Astronomy', columns: [
+        { key: 'publish_date', type: 'date', ar: 'تاريخ النشر', en: 'Publish date' },
+        { key: 'moon_phase_ar', type: 'text', ar: 'طور القمر (عربي)', en: 'Moon phase (AR)' },
+        { key: 'moon_phase_en', type: 'text', ar: 'طور القمر (إنجليزي)', en: 'Moon phase (EN)' },
+        { key: 'illumination_pct', type: 'number', ar: 'نسبة الإضاءة %', en: 'Illumination %' },
+        { key: 'fact_text_ar', type: 'textarea', ar: 'معلومة (عربي)', en: 'Fact (AR)' },
+        { key: 'fact_text_en', type: 'textarea', ar: 'معلومة (إنجليزي)', en: 'Fact (EN)' },
+        { key: 'source_name', type: 'text', ar: 'المصدر', en: 'Source' },
+      ]},
+      daily_content: { pk: 'id', autoPk: true, hasUpdatedAt: false, ar: 'محتوى اليوم', en: 'Daily Content', columns: [
+        { key: 'publish_date', type: 'date', ar: 'تاريخ النشر', en: 'Publish date' },
+        { key: 'tip_text_ar', type: 'textarea', ar: 'نصيحة (عربي)', en: 'Tip (AR)' },
+        { key: 'tip_text_en', type: 'textarea', ar: 'نصيحة (إنجليزي)', en: 'Tip (EN)' },
+        { key: 'story_title_ar', type: 'text', ar: 'عنوان القصة (عربي)', en: 'Story title (AR)' },
+        { key: 'story_title_en', type: 'text', ar: 'عنوان القصة (إنجليزي)', en: 'Story title (EN)' },
+        { key: 'story_summary_ar', type: 'textarea', ar: 'ملخص القصة (عربي)', en: 'Story summary (AR)' },
+        { key: 'story_summary_en', type: 'textarea', ar: 'ملخص القصة (إنجليزي)', en: 'Story summary (EN)' },
+        { key: 'story_body_ar', type: 'textarea', ar: 'نص القصة (عربي)', en: 'Story body (AR)' },
+        { key: 'story_body_en', type: 'textarea', ar: 'نص القصة (إنجليزي)', en: 'Story body (EN)' },
+        { key: 'on_this_day_ar', type: 'textarea', ar: 'في مثل هذا اليوم (عربي)', en: 'On this day (AR)' },
+        { key: 'on_this_day_en', type: 'textarea', ar: 'في مثل هذا اليوم (إنجليزي)', en: 'On this day (EN)' },
+        { key: 'riddle_question_ar', type: 'text', ar: 'سؤال اللغز (عربي)', en: 'Riddle question (AR)' },
+        { key: 'riddle_question_en', type: 'text', ar: 'سؤال اللغز (إنجليزي)', en: 'Riddle question (EN)' },
+        { key: 'riddle_options_ar', type: 'json', ar: 'اختيارات اللغز (عربي، JSON)', en: 'Riddle options (AR, JSON array)' },
+        { key: 'riddle_options_en', type: 'json', ar: 'اختيارات اللغز (إنجليزي، JSON)', en: 'Riddle options (EN, JSON array)' },
+        { key: 'riddle_answer_ar', type: 'text', ar: 'إجابة اللغز (عربي)', en: 'Riddle answer (AR)' },
+        { key: 'riddle_answer_en', type: 'text', ar: 'إجابة اللغز (إنجليزي)', en: 'Riddle answer (EN)' },
+      ]},
+      daily_polls: { pk: 'id', autoPk: true, hasUpdatedAt: false, ar: 'استطلاعات اليوم', en: 'Daily Polls', columns: [
+        { key: 'publish_date', type: 'date', ar: 'تاريخ النشر', en: 'Publish date' },
+        { key: 'question_ar', type: 'text', ar: 'السؤال (عربي)', en: 'Question (AR)' },
+        { key: 'question_en', type: 'text', ar: 'السؤال (إنجليزي)', en: 'Question (EN)' },
+        { key: 'option_yes_count', type: 'number', ar: 'عدد "نعم"', en: 'Yes count' },
+        { key: 'option_no_count', type: 'number', ar: 'عدد "لا"', en: 'No count' },
+      ]},
+      horoscopes: { pk: 'id', autoPk: true, hasUpdatedAt: false, ar: 'الأبراج', en: 'Horoscopes', columns: [
+        { key: 'publish_date', type: 'date', ar: 'تاريخ النشر', en: 'Publish date' },
+        { key: 'sign_key', type: 'text', ar: 'معرّف البرج', en: 'Sign key' },
+        { key: 'sign_name_ar', type: 'text', ar: 'اسم البرج (عربي)', en: 'Sign name (AR)' },
+        { key: 'sign_name_en', type: 'text', ar: 'اسم البرج (إنجليزي)', en: 'Sign name (EN)' },
+        { key: 'daily_text_ar', type: 'textarea', ar: 'نص اليوم (عربي)', en: 'Daily text (AR)' },
+        { key: 'daily_text_en', type: 'textarea', ar: 'نص اليوم (إنجليزي)', en: 'Daily text (EN)' },
+      ]},
+      inspire_quotes: { pk: 'id', autoPk: true, hasUpdatedAt: false, ar: 'اقتباسات ملهمة', en: 'Inspire Quotes', columns: [
+        { key: 'quote_text', type: 'textarea', ar: 'نص الاقتباس', en: 'Quote text' },
+        { key: 'author', type: 'text', ar: 'الكاتب', en: 'Author' },
+        { key: 'source_name', type: 'text', ar: 'المصدر', en: 'Source' },
+      ]},
+      league_standings: { pk: 'id', autoPk: true, hasUpdatedAt: true, ar: 'ترتيب الدوري', en: 'League Standings', columns: [
+        { key: 'league_key', type: 'text', ar: 'معرّف الدوري', en: 'League key' },
+        { key: 'rank', type: 'number', ar: 'الترتيب', en: 'Rank' },
+        { key: 'team_name', type: 'text', ar: 'اسم الفريق (عربي)', en: 'Team name (AR)' },
+        { key: 'team_name_en', type: 'text', ar: 'اسم الفريق (إنجليزي)', en: 'Team name (EN)' },
+        { key: 'played', type: 'number', ar: 'لعب', en: 'Played' },
+        { key: 'win', type: 'number', ar: 'فاز', en: 'Win' },
+        { key: 'draw', type: 'number', ar: 'تعادل', en: 'Draw' },
+        { key: 'loss', type: 'number', ar: 'خسر', en: 'Loss' },
+        { key: 'points', type: 'number', ar: 'النقاط', en: 'Points' },
+      ]},
+      market_indices: { pk: 'item_key', autoPk: false, hasUpdatedAt: true, ar: 'المؤشرات العالمية', en: 'Market Indices', columns: [
+        { key: 'item_key', type: 'text', ar: 'المعرّف (ثابت)', en: 'Key (fixed)' },
+        { key: 'name_ar', type: 'text', ar: 'الاسم (عربي)', en: 'Name (AR)' },
+        { key: 'name_en', type: 'text', ar: 'الاسم (إنجليزي)', en: 'Name (EN)' },
+        { key: 'value', type: 'number', ar: 'القيمة', en: 'Value' },
+        { key: 'change_amount', type: 'number', ar: 'مقدار التغيّر', en: 'Change amount' },
+        { key: 'change_percent', type: 'number', ar: 'نسبة التغيّر %', en: 'Change %' },
+        { key: 'open_price', type: 'number', ar: 'سعر الافتتاح', en: 'Open price' },
+        { key: 'source_name', type: 'text', ar: 'المصدر', en: 'Source' },
+        { key: 'external_url', type: 'text', ar: 'رابط خارجي', en: 'External URL' },
+      ]},
+      news_items: { pk: 'id', autoPk: true, hasUpdatedAt: true, ar: 'الأخبار', en: 'News Items', columns: [
+        { key: 'category', type: 'text', ar: 'التصنيف (egypt/world)', en: 'Category (egypt/world)' },
+        { key: 'rank', type: 'number', ar: 'الترتيب', en: 'Rank' },
+        { key: 'title', type: 'text', ar: 'العنوان', en: 'Title' },
+        { key: 'link', type: 'text', ar: 'الرابط', en: 'Link' },
+        { key: 'source_name', type: 'text', ar: 'المصدر', en: 'Source' },
+        { key: 'pub_date', type: 'text', ar: 'تاريخ النشر (ISO)', en: 'Publish date (ISO)' },
+      ]},
+      sports_fixtures: { pk: 'id', autoPk: true, hasUpdatedAt: true, ar: 'المباريات', en: 'Sports Fixtures', columns: [
+        { key: 'kind', type: 'text', ar: 'النوع (upcoming/result)', en: 'Kind (upcoming/result)' },
+        { key: 'team_key', type: 'text', ar: 'معرّف الفريق', en: 'Team key' },
+        { key: 'team_name_ar', type: 'text', ar: 'اسم الفريق', en: 'Team name' },
+        { key: 'event_date', type: 'date', ar: 'تاريخ المباراة', en: 'Event date' },
+        { key: 'event_time_local', type: 'text', ar: 'الوقت المحلي', en: 'Local time' },
+        { key: 'competition', type: 'text', ar: 'البطولة', en: 'Competition' },
+        { key: 'home_team', type: 'text', ar: 'الفريق المضيف', en: 'Home team' },
+        { key: 'away_team', type: 'text', ar: 'فريق الضيوف', en: 'Away team' },
+        { key: 'home_score', type: 'number', ar: 'نتيجة المضيف', en: 'Home score' },
+        { key: 'away_score', type: 'number', ar: 'نتيجة الضيوف', en: 'Away score' },
+        { key: 'rank_in_group', type: 'number', ar: 'الترتيب بالمجموعة', en: 'Rank in group' },
+      ]},
+      trending_today: { pk: 'id', autoPk: true, hasUpdatedAt: true, ar: 'الأكثر بحثًا', en: 'Trending Today', columns: [
+        { key: 'rank', type: 'number', ar: 'الترتيب', en: 'Rank' },
+        { key: 'title', type: 'text', ar: 'العنوان', en: 'Title' },
+        { key: 'approx_traffic', type: 'text', ar: 'حجم البحث التقريبي', en: 'Approx traffic' },
+        { key: 'news_title', type: 'text', ar: 'عنوان الخبر المرتبط', en: 'Related news title' },
+        { key: 'news_link', type: 'text', ar: 'رابط الخبر المرتبط', en: 'Related news link' },
+      ]},
+    };
+
+    function populateTableSelect() {
+      const sel = document.getElementById('tableSelect');
+      const isAr = lang === 'ar';
+      sel.innerHTML = Object.keys(TABLE_SCHEMAS).map((t) => {
+        const s = TABLE_SCHEMAS[t];
+        return `<option value="${t}">${isAr ? s.ar : s.en}</option>`;
+      }).join('');
+    }
+
+    async function onTableSelectChange() {
+      const table = document.getElementById('tableSelect').value;
+      await loadContentRows(table);
+    }
+
+    async function loadContentRows(table) {
+      const el = document.getElementById('contentListBody');
+      const isAr = lang === 'ar';
+      const schema = TABLE_SCHEMAS[table];
+      if (!schema) return;
+      el.textContent = isAr ? 'جارِ التحميل...' : 'Loading...';
+      try {
+        const { data, error } = await sb.from(table).select('*').limit(200);
+        if (error) throw error;
+        if (!data || data.length === 0) {
+          el.innerHTML = `<div class="muted" style="font-size:13px;">${isAr ? 'لا توجد صفوف في هذا الجدول بعد.' : 'No rows in this table yet.'}</div>`;
+          return;
+        }
+        el.innerHTML = data.map((row) => renderContentRow(table, schema, row, isAr)).join('');
+      } catch (e) {
+        el.innerHTML = `<div class="status error">${(isAr ? 'تعذّر التحميل: ' : 'Could not load: ')}${e.message}</div>`;
+      }
+    }
+
+    function fieldInputHtml(col, value) {
+      const safe = (v) => String(v == null ? '' : v).replace(/"/g, '&quot;');
+      if (col.type === 'textarea') {
+        return `<textarea data-field="${col.key}">${value == null ? '' : String(value)}</textarea>`;
+      }
+      if (col.type === 'json') {
+        const txt = value == null ? '[]' : JSON.stringify(value);
+        return `<textarea data-field="${col.key}" data-json="1">${txt}</textarea>`;
+      }
+      if (col.type === 'number') {
+        return `<input type="number" step="any" data-field="${col.key}" value="${safe(value)}">`;
+      }
+      if (col.type === 'date') {
+        return `<input type="date" data-field="${col.key}" value="${safe(value)}">`;
+      }
+      return `<input type="text" data-field="${col.key}" value="${safe(value)}">`;
+    }
+
+    function renderContentRow(table, schema, row, isAr) {
+      const pkVal = row[schema.pk];
+      const fieldsHtml = schema.columns.map((col) => {
+        const readonlyPk = (col.key === schema.pk && !schema.autoPk && pkVal != null);
+        return `<div style="margin-bottom:6px;">
+          <label>${isAr ? col.ar : col.en}</label>
+          ${readonlyPk ? `<input type="text" data-field="${col.key}" value="${String(pkVal).replace(/"/g, '&quot;')}" disabled>` : fieldInputHtml(col, row[col.key])}
+        </div>`;
+      }).join('');
+      return `
+        <div class="row-item" data-content-row data-table="${table}" data-pk="${pkVal}">
+          <div class="field-2col" style="display:grid;grid-template-columns:1fr 1fr;">
+            ${fieldsHtml}
+          </div>
+          <div style="margin-top:8px;display:flex;gap:8px;">
+            <button class="small-btn" onclick="saveContentRow(this)">${isAr ? 'حفظ' : 'Save'}</button>
+            <button class="small-btn danger" onclick="deleteContentRow(this)">${isAr ? 'حذف' : 'Delete'}</button>
+          </div>
+          <div class="status" style="margin-top:6px;"></div>
+        </div>`;
+    }
+
+    function readRowPayload(rowEl, schema) {
+      const payload = {};
+      rowEl.querySelectorAll('[data-field]').forEach((input) => {
+        const key = input.dataset.field;
+        const col = schema.columns.find((c) => c.key === key) || (key === schema.pk ? { type: 'text' } : null);
+        if (!col) return;
+        if (input.disabled) return;
+        let val = input.value;
+        if (input.dataset.json) {
+          try { val = val.trim() ? JSON.parse(val) : []; } catch { throw new Error((lang === 'ar' ? 'صيغة JSON غير صحيحة في: ' : 'Invalid JSON in: ') + key); }
+        } else if (col.type === 'number') {
+          val = val === '' ? null : Number(val);
+        }
+        payload[key] = val;
+      });
+      return payload;
+    }
+
+    async function saveContentRow(btn) {
+      const rowEl = btn.closest('[data-content-row]');
+      const statusEl = rowEl.querySelector('.status');
+      statusEl.className = 'status';
+      const table = rowEl.dataset.table;
+      const schema = TABLE_SCHEMAS[table];
+      const pkVal = rowEl.dataset.pk;
+      try {
+        const payload = readRowPayload(rowEl, schema);
+        if (schema.hasUpdatedAt) payload.updated_at = new Date().toISOString();
+        delete payload[schema.pk];
+        const { error } = await sb.from(table).update(payload).eq(schema.pk, pkVal);
+        if (error) throw error;
+        statusEl.textContent = lang === 'ar' ? '✓ تم الحفظ' : '✓ Saved';
+      } catch (e) {
+        statusEl.classList.add('error');
+        statusEl.textContent = e.message;
+      }
+    }
+
+    async function deleteContentRow(btn) {
+      const rowEl = btn.closest('[data-content-row]');
+      const table = rowEl.dataset.table;
+      const schema = TABLE_SCHEMAS[table];
+      const pkVal = rowEl.dataset.pk;
+      const isAr = lang === 'ar';
+      if (!confirm(isAr ? 'متأكد إنك عايز تحذف الصف ده؟' : 'Delete this row?')) return;
+      try {
+        const { error } = await sb.from(table).delete().eq(schema.pk, pkVal);
+        if (error) throw error;
+        rowEl.remove();
+      } catch (e) {
+        alert((isAr ? 'فشل الحذف: ' : 'Delete failed: ') + e.message);
+      }
+    }
+
+    async function addContentRow() {
+      const isAr = lang === 'ar';
+      const table = document.getElementById('tableSelect').value;
+      const schema = TABLE_SCHEMAS[table];
+      const el = document.getElementById('contentListBody');
+      const statusEl = document.getElementById('contentStatus');
+      statusEl.className = 'status';
+      const emptyRow = {};
+      schema.columns.forEach((c) => { emptyRow[c.key] = c.type === 'json' ? [] : ''; });
+      const wrapper = document.createElement('div');
+      wrapper.innerHTML = renderContentRow(table, schema, emptyRow, isAr);
+      const newRowEl = wrapper.firstElementChild;
+      newRowEl.dataset.pk = '';
+      const saveBtn = newRowEl.querySelector('.small-btn');
+      saveBtn.textContent = isAr ? 'إضافة' : 'Add';
+      saveBtn.setAttribute('onclick', 'insertContentRow(this)');
+      newRowEl.querySelector('.small-btn.danger').remove();
+      el.prepend(newRowEl);
+    }
+
+    async function insertContentRow(btn) {
+      const rowEl = btn.closest('[data-content-row]');
+      const statusEl = rowEl.querySelector('.status');
+      statusEl.className = 'status';
+      const table = rowEl.dataset.table;
+      const schema = TABLE_SCHEMAS[table];
+      try {
+        const payload = readRowPayload(rowEl, schema);
+        if (!schema.autoPk) {
+          // item_key-style tables need the key supplied explicitly.
+          if (!payload[schema.pk]) throw new Error(lang === 'ar' ? 'المعرّف مطلوب' : 'Key is required');
+        } else {
+          delete payload[schema.pk];
+        }
+        if (schema.hasUpdatedAt) payload.updated_at = new Date().toISOString();
+        const { error } = await sb.from(table).insert(payload);
+        if (error) throw error;
+        await loadContentRows(table);
+      } catch (e) {
+        statusEl.classList.add('error');
+        statusEl.textContent = e.message;
+      }
+    }
+
     function applyLang() {
       const isAr = lang === 'ar';
       document.documentElement.lang = isAr ? 'ar' : 'en';
@@ -379,29 +1045,52 @@
       document.getElementById('secPrices').textContent = isAr ? 'تحديث أسعار السوق المباشرة' : 'Update Live Market Prices';
       document.getElementById('secAbout').textContent = isAr ? 'عن الحفظ المباشر' : 'About Live Saving';
       document.getElementById('secStats').textContent = isAr ? 'إحصائيات الزيارات' : 'Visit Stats';
-      document.getElementById('secAdminPerms').textContent = isAr ? 'صلاحيات الأدمن' : 'Admin Permissions';
-      document.getElementById('adminPermsNote').textContent = isAr
-        ? 'دخولك محمي بدالة is_admin() في قاعدة البيانات، اللي بتتحقق إن بريدك هو بريد الأدمن المحدد مسبقًا — أي حساب تاني يعمل تسجيل دخول (حتى لو عنده حساب صحيح) بيتسجّل خروج تلقائيًا وميقدرش يوصل للوحة التحكم دي أو يعدّل أي بيانات محمية.'
-        : 'Your access is protected by a database function, is_admin(), which checks that your email matches the one pre-authorized as admin — any other account that signs in (even a valid one) is automatically signed back out and cannot reach this panel or edit any protected data.';
+      document.getElementById('secAdminPerms').textContent = isAr ? 'صلاحياتك' : 'Your Permissions';
+      document.getElementById('secStaff').textContent = isAr ? 'الموظفون والصلاحيات' : 'Staff & Permissions';
+      document.getElementById('secTabs').textContent = isAr ? 'تبويبات التطبيق' : 'App Tabs';
+      document.getElementById('secContent').textContent = isAr ? 'تعديل المحتوى' : 'Edit Content';
+      document.getElementById('addStaffTitle').textContent = isAr ? 'إضافة موظف جديد' : 'Add new staff member';
+      document.getElementById('lblStaffEmail').textContent = isAr ? 'البريد الإلكتروني' : 'Email';
+      document.getElementById('lblStaffPassword').textContent = isAr ? 'كلمة المرور (٨ أحرف على الأقل)' : 'Password (min 8 characters)';
+      document.getElementById('lblPermContent').textContent = isAr ? 'صلاحية تعديل المحتوى' : 'Content permission';
+      document.getElementById('lblPermTabs').textContent = isAr ? 'صلاحية إدارة التبويبات' : 'Tabs permission';
+      document.getElementById('createStaffBtn').textContent = isAr ? 'إضافة الموظف' : 'Add staff member';
+      document.getElementById('addTabTitle').textContent = isAr ? 'إضافة تبويب جديد' : 'Add new tab';
+      document.getElementById('lblTabSlug').textContent = isAr ? 'المعرّف (حروف إنجليزية بدون مسافات)' : 'Slug (English, no spaces)';
+      document.getElementById('lblTabIcon').textContent = isAr ? 'الأيقونة (إيموجي)' : 'Icon (emoji)';
+      document.getElementById('lblTabTitleAr').textContent = isAr ? 'العنوان (عربي)' : 'Title (AR)';
+      document.getElementById('lblTabTitleEn').textContent = isAr ? 'العنوان (إنجليزي)' : 'Title (EN)';
+      document.getElementById('lblTabContentAr').textContent = isAr ? 'المحتوى (عربي)' : 'Content (AR)';
+      document.getElementById('lblTabContentEn').textContent = isAr ? 'المحتوى (إنجليزي)' : 'Content (EN)';
+      document.getElementById('createTabBtn').textContent = isAr ? 'إضافة التبويب' : 'Add tab';
+      document.getElementById('lblTableSelect').textContent = isAr ? 'الجدول' : 'Table';
+      document.getElementById('addRowBtn').textContent = isAr ? '+ إضافة صف جديد' : '+ Add new row';
       document.getElementById('savePricesBtn').textContent = isAr ? 'حفظ ونشر على elyoum.live' : 'Save & publish to elyoum.live';
       document.getElementById('logoutBtn').textContent = isAr ? 'خروج' : 'Log out';
+      populateTableSelect();
     }
     function toggleLang() {
       lang = lang === 'ar' ? 'en' : 'ar';
       localStorage.setItem('elyoum_lang', lang);
       applyLang();
-      if (document.getElementById('adminBody').style.display !== 'none') { loadStats(); loadAdminPermissions(); }
+      if (document.getElementById('adminBody').style.display !== 'none') {
+        loadStats();
+        loadAdminPermissions();
+        if (hasPerm('content')) onTableSelectChange();
+        if (hasPerm('tabs')) loadTabsList();
+        if (currentIsOwner) loadStaffList();
+      }
     }
     applyLang();
 
     // If already signed in (session persisted by supabase-js), skip the login gate —
-    // but only for the admin account; any other persisted session is signed out.
+    // for either the owner account or a staff account with a recorded permissions row.
     (async () => {
       if (sb) {
         const { data } = await sb.auth.getSession();
         if (data && data.session) {
-          const { data: isAdmin } = await sb.rpc('is_admin');
-          if (isAdmin) { showAdmin(); return; }
+          const access = await currentAccessLevel();
+          if (access.isOwner || access.isStaff) { showAdmin(); return; }
           await sb.auth.signOut();
         }
       }

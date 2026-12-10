@@ -1481,6 +1481,7 @@
       isIosSafari: /iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase()) && !/crios|fxios/.test(navigator.userAgent.toLowerCase()),
       trends: { gold21Pct: '+0.4%', usdAmt: '+0.05' },
       altcoinChange: {},
+      customTabs: [],
       prices: Object.assign({
         gold24: 4285, gold21: 3750, gold18: 3214, goldPound: 30000, silver999: 52,
         usd: 49.20, eur: 52.10, sar: 13.10, btcUsd: 0, btcEgp: 0,
@@ -2245,7 +2246,7 @@
       try {
         const [{ data: prices }, { data: daily }, { data: astro }, { data: poll }, { data: indices },
                { data: newsRows }, { data: trendingRows }, { data: standingsRows }, { data: fixtureRows },
-               { data: inspireRows }] = await Promise.all([
+               { data: inspireRows }, { data: customTabRows }] = await Promise.all([
           sb.from('market_prices').select('*'),
           sb.from('daily_content').select('*').eq('publish_date', todayKey).maybeSingle(),
           sb.from('astronomy_daily').select('*').eq('publish_date', todayKey).maybeSingle(),
@@ -2255,8 +2256,16 @@
           sb.from('trending_today').select('*').order('rank'),
           sb.from('league_standings').select('*').eq('league_key', 'egypt_premier').order('rank'),
           sb.from('sports_fixtures').select('*').order('kind').order('team_key').order('rank_in_group'),
-          sb.from('inspire_quotes').select('*').order('created_at', { ascending: false }).limit(12)
+          sb.from('inspire_quotes').select('*').order('created_at', { ascending: false }).limit(12),
+          sb.from('custom_tabs').select('*').eq('is_active', true).order('sort_order', { ascending: true })
         ]);
+
+        state.customTabs = (customTabRows || []).map((r) => ({
+          slug: r.slug, icon: r.icon || '⭐',
+          titleAr: r.title_ar || '', titleEn: r.title_en || '',
+          contentAr: r.content_ar || '', contentEn: r.content_en || ''
+        }));
+        renderCustomTabs();
 
         if (prices && prices.length) {
           const byKey = Object.fromEntries(prices.map((r) => [r.item_key, r]));
@@ -2980,6 +2989,7 @@
       const isAr = state.lang === 'ar';
       document.documentElement.lang = isAr ? 'ar' : 'en';
       document.documentElement.dir = isAr ? 'rtl' : 'ltr';
+      renderCustomTabs();
       document.getElementById('langBtn').textContent = isAr ? 'EN' : 'عربي';
       const darkModeBtn = document.getElementById('darkModeBtn');
       if (darkModeBtn) {
@@ -3651,7 +3661,7 @@
         } catch {}
       }
       btn.style.display = isAdmin ? 'flex' : 'none';
-      dock.classList.toggle('has-admin', isAdmin);
+      recomputeDockColumns();
       if (isAdmin) {
         const frame = document.getElementById('adminFrame');
         if (frame && frame.src === 'about:blank') frame.src = frame.dataset.src;
@@ -3697,6 +3707,55 @@
       btn.classList.add('active');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       logPageView(id, false);
+    }
+
+    // --- Custom tabs: admin/staff-created tabs that appear live for every visitor ---
+    function escCustomTabHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function recomputeDockColumns() {
+      const dock = document.querySelector('.dock');
+      if (!dock) return;
+      const visible = Array.from(dock.children).filter((el) => el.style.display !== 'none').length;
+      dock.style.gridTemplateColumns = `repeat(${Math.max(visible, 1)}, 1fr)`;
+    }
+
+    function renderCustomTabs() {
+      const dock = document.querySelector('.dock');
+      const container = dock ? dock.parentElement : null;
+      if (!dock || !container) return;
+      const adminBtn = document.getElementById('adminDockBtn');
+
+      // Clear anything injected by a previous render (e.g. a language toggle).
+      container.querySelectorAll('main.section[data-custom-tab]').forEach((el) => el.remove());
+      dock.querySelectorAll('.dock-btn[data-custom-tab]').forEach((el) => el.remove());
+
+      const isAr = state.lang === 'ar';
+      (state.customTabs || []).forEach((ct) => {
+        const title = escCustomTabHtml(isAr ? ct.titleAr : ct.titleEn);
+        const body = escCustomTabHtml(isAr ? ct.contentAr : ct.contentEn);
+
+        const main = document.createElement('main');
+        main.id = 'tab-custom-' + ct.slug;
+        main.className = 'section';
+        main.setAttribute('data-custom-tab', ct.slug);
+        main.innerHTML = `<div class="glass">
+          <div style="color:var(--gold);font-weight:700;font-size:15px;margin-bottom:10px;">${ct.icon} ${title}</div>
+          <div style="white-space:pre-wrap;line-height:1.9;font-size:14px;">${body}</div>
+        </div>`;
+        container.insertBefore(main, dock);
+
+        const dockBtn = document.createElement('button');
+        dockBtn.className = 'dock-btn';
+        dockBtn.dataset.tab = 'custom-' + ct.slug;
+        dockBtn.setAttribute('data-custom-tab', ct.slug);
+        dockBtn.innerHTML = `<span class="dock-icon">${ct.icon}</span><span>${title}</span>`;
+        dockBtn.addEventListener('click', () => switchTab('custom-' + ct.slug, dockBtn));
+        dock.insertBefore(dockBtn, adminBtn);
+      });
+
+      recomputeDockColumns();
     }
 
     function switchMarketTab(id, btn) {
