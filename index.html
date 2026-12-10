@@ -543,6 +543,7 @@
       padding: 0 1px;
       min-width: 0;
     }
+    .dock.has-admin { grid-template-columns: repeat(8, 1fr); }
     .dock-btn.active { color: var(--gold); font-weight: 700; }
     .dock-icon { font-size: 17px; line-height: 1; }
     .dock-btn span:not(.dock-icon) {
@@ -1213,6 +1214,14 @@
       </div>
     </main>
 
+    <!-- TAB: ADMIN (hidden unless the signed-in account is the admin account) -->
+    <main id="tab-admin" class="section">
+      <div class="glass" style="padding:0;overflow:hidden;">
+        <iframe id="adminFrame" src="about:blank" data-src="admin.html" title="Admin"
+          style="width:100%;height:calc(100vh - 200px);min-height:420px;border:none;display:block;border-radius:16px;"></iframe>
+      </div>
+    </main>
+
     <!-- Floating Bottom Dock -->
     <nav class="dock">
       <button class="dock-btn active" data-tab="home" onclick="switchTab('home', this)">
@@ -1242,6 +1251,10 @@
       <button class="dock-btn" data-tab="remind" onclick="switchTab('remind', this)">
         <span class="dock-icon">🔔</span>
         <span data-i18n="navRemind">ذكرني</span>
+      </button>
+      <button class="dock-btn" data-tab="admin" id="adminDockBtn" style="display:none;" onclick="switchTab('admin', this)">
+        <span class="dock-icon">⚙️</span>
+        <span data-i18n="navAdmin">الإدارة</span>
       </button>
     </nav>
   </div>
@@ -2602,6 +2615,7 @@
         qiblaHistoryText: 'قبل البوصلة المغناطيسية والأقمار الصناعية، اعتمد علماء المسلمين على الفلك والرياضيات لتحديد القبلة بدقة مذهلة. كانوا يغرسون عصا رأسية في الأرض (المزولة) ويراقبون اتجاه الظل عند الظهيرة لتحديد خط الشمال-الجنوب بدقة، ثم يحسبون زاوية الانحراف نحو مكة باستخدام علم المثلثات الكروية الذي طوّره علماء مثل البيروني والبتاني. وفي الليل، كان النجم القطبي (الجدي) مرجعًا ثابتًا لمعرفة اتجاه الشمال. أما أدق طريقة على الإطلاق فكانت "رصد القبلة": يومان في السنة (أواخر مايو ومنتصف يوليو) تكون الشمس عمودية تمامًا فوق الكعبة وقت الظهر بتوقيت مكة، فيتجه ظل أي عصا رأسية في أي مكان بالعالم بعيدًا عن القبلة تمامًا في تلك اللحظة، فكان الناس يستغلونها لتثبيت اتجاه مساجدهم بدقة. أما من لم يمتلك هذه الحسابات، فاعتمد على خبرة الحجاج العائدين من مكة، أو اتجاه قوافل الحج، أو محاذاة أقرب مسجد سبق أن حدّده الفلكيون.',
         prayerFajr: 'الفجر', prayerSunrise: 'الشروق', prayerDhuhr: 'الظهر', prayerAsr: 'العصر', prayerMaghrib: 'المغرب', prayerIsha: 'العشاء',
         navRemind: 'ذكرني',
+        navAdmin: 'الإدارة',
         remindTodoTab: 'قائمة المهام', remindVoiceTab: 'تذكيرات صوتية', remindNotesTab: 'معلومات',
         todoTitleLbl: 'عنوان المهمة', todoDateLbl: 'وقت التذكير (اختياري)',
         todoPlaceholder: 'اكتب مهمة جديدة...', todoAddBtn: 'إضافة', todoEmptyMsg: 'مفيش مهام لسه — ضيف أول مهمة ليك 👆',
@@ -2886,6 +2900,7 @@
         qiblaHistoryText: 'Long before the magnetic compass or satellites, Muslim scholars used astronomy and mathematics to pinpoint the Qibla with remarkable accuracy. They planted a vertical stick in the ground (a gnomon) and tracked its midday shadow to establish a precise north-south line, then calculated the angle toward Mecca using spherical trigonometry developed by scholars such as Al-Biruni and Al-Battani. At night, the Pole Star served as a fixed reference for true north. The single most precise method, though, was "Rasd al-Qibla": twice a year (around late May and mid-July), the sun sits directly over the Kaaba at Mecca noon, so a vertical stick\'s shadow anywhere on Earth points exactly away from the Qibla at that exact moment — people used this to align their mosques with pinpoint accuracy. Those without access to such calculations relied on the experience of pilgrims returning from Mecca, the direction taken by Hajj caravans, or aligning with the nearest mosque already oriented by astronomers.',
         prayerFajr: 'Fajr', prayerSunrise: 'Sunrise', prayerDhuhr: 'Dhuhr', prayerAsr: 'Asr', prayerMaghrib: 'Maghrib', prayerIsha: 'Isha',
         navRemind: 'Remind Me',
+        navAdmin: 'Admin',
         remindTodoTab: 'Task List', remindVoiceTab: 'Voice Reminders', remindNotesTab: 'Notes',
         todoTitleLbl: 'Task title', todoDateLbl: 'Reminder time (optional)',
         todoPlaceholder: 'Add a new task...', todoAddBtn: 'Add', todoEmptyMsg: 'No tasks yet — add your first one 👆',
@@ -3622,16 +3637,41 @@
       }, 1500);
     }
 
+    // Shows the "Admin" tab only for the one account that passes the database's
+    // is_admin() check — everyone else never sees the button at all.
+    async function updateAdminTabVisibility() {
+      const btn = document.getElementById('adminDockBtn');
+      const dock = document.querySelector('.dock');
+      if (!btn || !dock) return;
+      let isAdmin = false;
+      if (sb && currentUser) {
+        try {
+          const { data } = await sb.rpc('is_admin');
+          isAdmin = !!data;
+        } catch {}
+      }
+      btn.style.display = isAdmin ? 'flex' : 'none';
+      dock.classList.toggle('has-admin', isAdmin);
+      if (isAdmin) {
+        const frame = document.getElementById('adminFrame');
+        if (frame && frame.src === 'about:blank') frame.src = frame.dataset.src;
+      } else if (document.getElementById('tab-admin').classList.contains('active')) {
+        switchTab('home', document.querySelector('.dock-btn[data-tab="home"]'));
+      }
+    }
+
     if (sb) {
       sb.auth.onAuthStateChange((event, session) => {
         currentUser = session ? session.user : null;
         updateAccountUI();
+        updateAdminTabVisibility();
         if (event === 'SIGNED_IN') pullUserData();
         if (event === 'PASSWORD_RECOVERY') openAuthModal('reset');
       });
       sb.auth.getSession().then(({ data }) => {
         currentUser = data.session ? data.session.user : null;
         updateAccountUI();
+        updateAdminTabVisibility();
         if (currentUser) pullUserData();
       });
     }
