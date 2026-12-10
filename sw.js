@@ -1,9 +1,10 @@
-const CACHE_NAME = 'elyoum-live-v24';
+const CACHE_NAME = 'elyoum-live-v25';
 const ASSETS = [
   '/',
   '/index.html',
   '/admin.html',
   '/privacy.html',
+  '/contact.html',
   '/install.html',
   '/manifest.json',
   '/icon-512.png',
