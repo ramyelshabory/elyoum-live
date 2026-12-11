@@ -156,7 +156,7 @@
     /* Today screen: quick-access shortcuts grid (fits in two rows, no horizontal scroll) */
     .quick-scroll {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 10px 4px;
       padding: 4px 2px 10px;
       margin-bottom: 2px;
@@ -916,6 +916,58 @@
     .lib-reader .lr-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
     .lib-reader .lr-time { font-size: 11px; color: var(--muted); font-weight: 600; }
     .lib-reader .lr-body { white-space: pre-line; font-size: 15px; line-height: 2; color: var(--text); margin: 14px 0 0; }
+    /* Nearby (Today) */
+    .nearby-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .nearby-tile { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px; border-radius: 14px; cursor: pointer; font-family: inherit;
+      background: rgba(var(--glass-rgb), 0.55); border: 1px solid var(--gold-border); color: var(--text); }
+    .nearby-tile:active { transform: scale(0.96); }
+    .nearby-tile .nt-ic { font-size: 20px; line-height: 1.2; }
+    .nearby-tile .nt-lb { font-size: 11px; font-weight: 700; }
+    /* Important numbers */
+    .num-sheet { padding-top: 0; }
+    .num-top { position: sticky; top: 0; z-index: 2; margin: 0 -20px; padding: 18px 20px 10px; background: var(--white-1); border-bottom: 1px solid var(--white-3); }
+    .num-head { display: flex; align-items: center; gap: 12px; }
+    .num-head-ic { width: 44px; height: 44px; border-radius: 14px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 22px; background: linear-gradient(145deg, var(--gold-2), var(--gold-1)); box-shadow: 0 6px 14px rgba(138,106,20,0.25); }
+    .num-head-txt { flex: 1; min-width: 0; }
+    .num-head-txt h3 { margin: 0; font-size: 19px; font-weight: 800; color: var(--text); }
+    .num-head-txt p { margin: 1px 0 0; font-size: 11.5px; color: var(--muted); }
+    .num-search { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 0 14px; height: 44px; border-radius: 14px; background: rgba(var(--glass-rgb), 0.7); border: 1px solid var(--gold-border); }
+    .num-search input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; color: var(--text); font-family: inherit; font-size: 14px; }
+    .num-quick, .num-cats { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-top: 10px; padding-bottom: 2px; }
+    .num-quick::-webkit-scrollbar, .num-cats::-webkit-scrollbar { display: none; }
+    .num-quick button { flex: 0 0 auto; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--gold-border); background: transparent; color: var(--text); font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .num-quick button .num { font-size: 10.5px; color: var(--muted); margin-inline-start: 2px; }
+    .num-quick button.active { background: var(--gold); border-color: var(--gold); color: var(--bg); }
+    .num-quick button.active .num { color: inherit; opacity: 0.8; }
+    .num-cats button { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 2px; width: 84px; padding: 8px 4px; border-radius: 14px; border: 1px solid var(--gold-border); background: rgba(var(--glass-rgb), 0.5); color: var(--text); font-family: inherit; cursor: pointer; }
+    .num-cats button .nc-ic { font-size: 18px; }
+    .num-cats button .nc-lb { font-size: 10px; font-weight: 700; line-height: 1.3; text-align: center; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 26px; }
+    .num-cats button .nc-n { font-size: 10px; color: var(--gold); font-weight: 800; }
+    .num-cats button.active { background: var(--gold-soft); border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
+    .num-cats button.empty { opacity: 0.4; }
+    .num-sec-title { font-size: 12.5px; font-weight: 800; color: var(--gold); margin: 16px 2px 8px; }
+    .num-sec-title .num { font-size: 10.5px; color: var(--muted); margin-inline-start: 4px; }
+    .num-fav-row { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+    .num-fav-row::-webkit-scrollbar { display: none; }
+    .num-fav { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 86px; padding: 10px 8px; border-radius: 16px; text-decoration: none;
+      color: var(--on-gold); background: linear-gradient(135deg, var(--gold-2), var(--gold-1)); box-shadow: 0 6px 14px rgba(138,106,20,0.2); }
+    .num-fav .nf-num { font-size: 18px; font-weight: 800; }
+    .num-fav .nf-name { font-size: 10px; font-weight: 700; text-align: center; max-width: 90px; line-height: 1.3; }
+    .num-count { font-size: 11px; color: var(--muted); font-weight: 700; margin: 14px 2px -6px; }
+    .num-card { display: flex; align-items: flex-start; gap: 10px; padding: 12px; margin-bottom: 8px; border-radius: 16px; background: linear-gradient(135deg, rgba(var(--glass-rgb),0.75), rgba(236,215,138,0.15)); border: 1px solid var(--gold-border); }
+    .num-cat-ic { width: 36px; height: 36px; border-radius: 11px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 17px; background: var(--gold-soft); border: 1px solid var(--gold-border); }
+    .num-info { flex: 1; min-width: 0; }
+    .num-name { font-size: 13.5px; font-weight: 800; line-height: 1.5; color: var(--text); }
+    .num-free { display: inline-block; margin-inline-start: 6px; font-size: 9.5px; font-weight: 800; padding: 1px 7px; border-radius: 999px; background: var(--green); color: #fff; vertical-align: middle; }
+    .num-desc { font-size: 11.5px; color: var(--muted); line-height: 1.6; margin-top: 2px; }
+    .num-actions { display: flex; gap: 6px; margin-top: 8px; }
+    .num-mini { width: 30px; height: 30px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; border: 1px solid var(--gold-border); background: transparent; color: var(--gold); cursor: pointer; text-decoration: none; }
+    .num-mini.on { background: var(--gold-soft); }
+    .num-call { flex-shrink: 0; align-self: center; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 74px; padding: 8px 10px; border-radius: 14px; text-decoration: none;
+      color: var(--on-gold); background: linear-gradient(135deg, var(--gold-2), var(--gold-1)); box-shadow: 0 4px 10px rgba(138,106,20,0.2); }
+    .num-call span { font-size: 12px; }
+    .num-call b { font-size: 14.5px; font-weight: 800; letter-spacing: 0.3px; }
+    .num-call:active { transform: scale(0.96); }
     /* Daily inspiration card */
     .insp-card .insp-tip { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: var(--gold-soft); border: 1px solid var(--gold-border); }
     .insp-card .insp-tip-ic { font-size: 18px; line-height: 1.5; }
@@ -1101,17 +1153,9 @@
           <div class="qt-icon">🕌</div>
           <div class="qt-label" data-i18n="navPrayer">الصلاة</div>
         </div>
-        <div class="quick-tile" onclick="navigateToResult('remind')">
-          <div class="qt-icon">🔔</div>
-          <div class="qt-label" data-i18n="navRemind">ذكرني</div>
-        </div>
         <div class="quick-tile" onclick="openNumbersModal()">
           <div class="qt-icon">📞</div>
           <div class="qt-label" data-i18n="importantNumbersTitle">أرقام تهمك</div>
-        </div>
-        <div class="quick-tile" onclick="navigateToNearbyFood()">
-          <div class="qt-icon">📍</div>
-          <div class="qt-label" data-i18n="navNearbyFood">حواليك</div>
         </div>
         <div class="quick-tile" onclick="navigateToResult('services')">
           <div class="qt-icon">🏛️</div>
@@ -1219,6 +1263,19 @@
           <figcaption id="quoteAuthor" dir="auto"></figcaption>
         </figure>
       </div>
+      </div>
+
+      <div class="glass mt-14" id="secNearby">
+        <div class="card-head">
+          <div class="ch-title">
+            <span class="ic">📍</span>
+            <div>
+              <div class="ch-name" data-i18n="nearbyTitleShort">حولك الآن</div>
+              <div class="ch-sub" data-i18n="nearbyDesc">اضغط على أي خدمة لفتح أقرب مكان لك مباشرة عبر خرائط جوجل:</div>
+            </div>
+          </div>
+        </div>
+        <div class="nearby-grid" id="mapChips"></div>
       </div>
 
       <div class="footer-links">
@@ -1575,15 +1632,6 @@
         <div style="color:var(--gold);font-weight:700;font-size:13px;margin-bottom:10px;">🏛️ <span data-i18n="servicesTitle">أهم الخدمات الحكومية الإلكترونية</span></div>
         <div class="svc-grid" id="servicesChips"></div>
       </div>
-      <div class="glass mt-14">
-        <div style="color:var(--gold);font-weight:700;font-size:13px;margin-bottom:10px;">💼 <span data-i18n="opportunitiesTitle">وظائف واستثمار</span></div>
-        <div class="chip-wrap" id="opportunitiesChips"></div>
-      </div>
-      <div class="glass mt-14" id="secNearby">
-        <div style="font-weight:700;font-size:14px;margin-bottom:6px;">📍 <span data-i18n="nearbyTitle">حولك الآن • خرائط جوجل</span></div>
-        <div class="muted" style="font-size:12px;" data-i18n="nearbyDesc">اضغط على أي خدمة لفتح أقرب مكان لك مباشرة عبر خرائط جوجل:</div>
-        <div class="chip-wrap" id="mapChips"></div>
-      </div>
     </main>
 
     <!-- TAB: FASA7NY (tourism & outings guide — replaces the old Ask-Me chat) -->
@@ -1764,15 +1812,26 @@
 
   <!-- Important Numbers Modal -->
   <div class="modal-backdrop" id="numbersModal" onclick="if(event.target===this) closeNumbersModal()">
-    <div class="modal-sheet">
-      <div class="list-row">
-        <h3 style="margin:0;color:var(--gold);" id="numbersModalTitle">📞 أرقام تهمك</h3>
-        <button class="icon-btn" onclick="closeNumbersModal()">✕</button>
+    <div class="modal-sheet num-sheet">
+      <div class="num-top">
+        <div class="num-head">
+          <span class="num-head-ic">📞</span>
+          <div class="num-head-txt">
+            <h3 id="numbersModalTitle">أرقام تهمك</h3>
+            <p id="numbersModalSub"></p>
+          </div>
+          <button class="icon-btn" onclick="closeNumbersModal()">✕</button>
+        </div>
+        <div class="num-search">
+          <span aria-hidden="true">🔎</span>
+          <input type="search" id="numbersSearchInput" oninput="renderNumbersList()" autocomplete="off">
+        </div>
+        <div class="num-quick" id="numbersQuickFilters"></div>
+        <div class="num-cats" id="numbersCatChips"></div>
       </div>
-      <input type="text" id="numbersSearchInput" class="input-field" style="width:100%;margin-top:4px;" oninput="renderNumbersList()" />
-      <select id="numbersCatFilter" class="input-field" style="width:100%;margin-top:8px;" onchange="renderNumbersList()"></select>
-      <div id="numbersFavWrap" style="margin-top:12px;"></div>
-      <div id="numbersListWrap" style="margin-top:4px;max-height:52vh;overflow-y:auto;"></div>
+      <div id="numbersFavWrap"></div>
+      <div class="num-count" id="numbersCount"></div>
+      <div id="numbersListWrap"></div>
       <p class="muted" id="numbersDisclaimer" style="font-size:10.5px;margin-top:12px;line-height:1.6;"></p>
     </div>
   </div>
@@ -2012,14 +2071,14 @@
       { key: 'inspireOnThisDay',tab: 'home',    elIds: ['secOnThisDay'],  ar: 'حدث في مثل هذا اليوم',       en: 'On this day' },
       { key: 'inspireRiddle',   tab: 'home',    elIds: ['secRiddle'],     ar: 'فزورة اليوم',                en: 'Daily riddle' },
       { key: 'inspirePoll',     tab: 'home',    elIds: ['secPoll'],       ar: 'استطلاع اليوم',              en: 'Daily poll' },
+      { key: 'moreNearby',      tab: 'home',    elIds: ['secNearby'],     ar: 'حولك الآن (خرائط)',          en: 'Nearby places (maps)' },
       { key: 'astroHoroscopes', tab: 'home',    elIds: ['secHoroscopes'], ar: 'الأبراج',                    en: 'Horoscopes' },
       { key: 'inspireLibrary',  tab: 'library',    elIds: ['secStoryLibrary'], ar: 'قصص ملهمة',                en: 'Inspiring stories' },
       { key: 'marketsMetals',   tab: 'markets', subtab: 'metals',         ar: 'أسعار الذهب والفضة',         en: 'Gold & silver prices' },
       { key: 'marketsFx',       tab: 'markets', subtab: 'fx',             ar: 'أسعار العملات',              en: 'FX rates' },
       { key: 'marketsCalc',     tab: 'markets', subtab: 'calc',           ar: 'حاسبة الذهب',                en: 'Gold calculator' },
       { key: 'marketsIndices',  tab: 'markets', subtab: 'indices',        ar: 'مؤشرات البورصة',             en: 'Stock indices' },
-      { key: 'moreTrendingCard',tab: 'more',    elIds: ['secTrending'],   ar: 'الأكثر بحثاً',               en: 'Trending searches' },
-      { key: 'moreNearby',      tab: 'services',elIds: ['secNearby'],     ar: 'حولك الآن (خرائط)',          en: 'Nearby places (maps)' }
+      { key: 'moreTrendingCard',tab: 'more',    elIds: ['secTrending'],   ar: 'الأكثر بحثاً',               en: 'Trending searches' }
     ];
     const defaultVisibility = {};
     SECTIONS.forEach((s) => { defaultVisibility[s.key] = true; });
@@ -3706,7 +3765,7 @@
         remindCardSub: 'مهامك وتذكيراتك وملاحظاتك',
         ideaLogCardTitle: 'سجل أفكارك', prayerTimesCardTitle: 'مواقيت الصلاة',
         btcLabelShort: 'بيتكوين', egx30Label: 'مؤشر EGX30',
-        homeCardsHint: 'اضغط مطولًا على أي كارت لتغييره', libTabTop200: 'أشهر ٢٠٠ شخصية في التاريخ', libTop200Desc: 'موسوعة مصنّفة لأكثر ٢٠٠ شخصية تأثيرًا في تاريخ البشرية، من مصر القديمة لحد العصر الحديث، في ٨ أقسام. لكل شخصية بطاقة هوية، ونبذة، وأبرز الإنجازات، والأثر التاريخي، ومقولة مأثورة.', personBioLbl: 'نبذة ومسيرة الحياة', personAchLbl: 'أبرز الإنجازات والإسهامات', personLegacyLbl: 'الأثر التاريخي والإرث الإنساني', libCatLabel: 'التصنيف', libCatAll: 'عرض الكل', libTabScience: 'اكتشافات وعلماء العصر الحديث', libScienceDesc: 'أهم الاكتشافات والاختراعات من سنة ١٨٥٠ لحد النهارده، وسير علماء العصر الحديث (الحاصلين على نوبل وجائزة تورنج وميدالية فيلدز، وعلماء عرب). المحتوى من ويكيبيديا وويكي داتا وبيتحدّث كل ١٢ ساعة من غير تكرار.', sciAll: 'الكل', sciDiscoveries: 'اكتشافات واختراعات', sciScientists: 'علماء عالميين', sciArab: 'علماء عرب', libHeroSub: 'قصص نجاح وتجارب وشخصيات ملهمة، كلها في مكان واحد', libStoriesWord: 'قصة', libFeaturedLabel: 'قصة اليوم المختارة', libSearchPh: 'دوّر على قصة أو شخصية…', libNoResults: 'مفيش قصص بالكلمة دي في القسم ده', inspireCardTitle: 'إلهام اليوم', storyKicker: 'قصة نجاح', storyRenewNote: 'تتجدد كل ١٢ ساعة', moreStoriesBtn: 'مكتبة القصص', libTabSuccess: 'قصص نجاح متجددة', libSuccessDesc: 'قصص نجاح حقيقية من مصادر مفتوحة (ويكيبيديا عربي وإنجليزي عن طريق ويكي داتا). بتتضاف قصص جديدة كل ١٢ ساعة ومفيش قصة بتتكرر.', weatherMore: 'الساعات الجاية', tickerLabel: 'آخر الأحداث', homeOrderLabel: 'ترتيب أقسام اليوم', homeOrderHint: 'اسحب القسم من ⠿ لفوق أو لتحت، أو استخدم الأسهم.', homeOrderReset: 'رجّع الترتيب الافتراضي', homeCardPickTitle: 'اختار اللي يظهر في الكارت', homeCardPickSub: 'الاختيار بيتحفظ على جهازك. لو اخترت حاجة موجودة في كارت تاني، الكارتين هيبدّلوا مكانهم.', homeCardReset: 'رجّع الكروت الافتراضية',
+        homeCardsHint: 'اضغط مطولًا على أي كارت لتغييره', nearbyTitleShort: 'حولك الآن', libTabTop200: 'أشهر ٢٠٠ شخصية في التاريخ', libTop200Desc: 'موسوعة مصنّفة لأكثر ٢٠٠ شخصية تأثيرًا في تاريخ البشرية، من مصر القديمة لحد العصر الحديث، في ٨ أقسام. لكل شخصية بطاقة هوية، ونبذة، وأبرز الإنجازات، والأثر التاريخي، ومقولة مأثورة.', personBioLbl: 'نبذة ومسيرة الحياة', personAchLbl: 'أبرز الإنجازات والإسهامات', personLegacyLbl: 'الأثر التاريخي والإرث الإنساني', libCatLabel: 'التصنيف', libCatAll: 'عرض الكل', libTabScience: 'اكتشافات وعلماء العصر الحديث', libScienceDesc: 'أهم الاكتشافات والاختراعات من سنة ١٨٥٠ لحد النهارده، وسير علماء العصر الحديث (الحاصلين على نوبل وجائزة تورنج وميدالية فيلدز، وعلماء عرب). المحتوى من ويكيبيديا وويكي داتا وبيتحدّث كل ١٢ ساعة من غير تكرار.', sciAll: 'الكل', sciDiscoveries: 'اكتشافات واختراعات', sciScientists: 'علماء عالميين', sciArab: 'علماء عرب', libHeroSub: 'قصص نجاح وتجارب وشخصيات ملهمة، كلها في مكان واحد', libStoriesWord: 'قصة', libFeaturedLabel: 'قصة اليوم المختارة', libSearchPh: 'دوّر على قصة أو شخصية…', libNoResults: 'مفيش قصص بالكلمة دي في القسم ده', inspireCardTitle: 'إلهام اليوم', storyKicker: 'قصة نجاح', storyRenewNote: 'تتجدد كل ١٢ ساعة', moreStoriesBtn: 'مكتبة القصص', libTabSuccess: 'قصص نجاح متجددة', libSuccessDesc: 'قصص نجاح حقيقية من مصادر مفتوحة (ويكيبيديا عربي وإنجليزي عن طريق ويكي داتا). بتتضاف قصص جديدة كل ١٢ ساعة ومفيش قصة بتتكرر.', weatherMore: 'الساعات الجاية', tickerLabel: 'آخر الأحداث', homeOrderLabel: 'ترتيب أقسام اليوم', homeOrderHint: 'اسحب القسم من ⠿ لفوق أو لتحت، أو استخدم الأسهم.', homeOrderReset: 'رجّع الترتيب الافتراضي', homeCardPickTitle: 'اختار اللي يظهر في الكارت', homeCardPickSub: 'الاختيار بيتحفظ على جهازك. لو اخترت حاجة موجودة في كارت تاني، الكارتين هيبدّلوا مكانهم.', homeCardReset: 'رجّع الكروت الافتراضية',
         importantNumbersTitle: 'أرقام تهمك',
         moreNews: 'الأخبار', moreSports: 'الرياضة', moreServices: 'الخدمات', moreOpportunities: 'الفرص',
         newsEgypt: 'أخبار مصر', newsWorld: 'أخبار العالم', sportsNewsTitle: 'آخر أخبار الرياضة • الأهلي والزمالك أولاً', leagueTable: 'ترتيب الدوري المصري الممتاز',
@@ -3997,7 +4056,7 @@
         remindCardSub: 'Your tasks, reminders and notes',
         ideaLogCardTitle: 'Your Idea Log', prayerTimesCardTitle: 'Prayer Times',
         btcLabelShort: 'Bitcoin', egx30Label: 'EGX30 Index',
-        homeCardsHint: 'Press and hold any card to change it', libTabTop200: '200 most influential figures', libTop200Desc: 'A categorised encyclopedia of the 200 most influential people in human history, from ancient Egypt to today, in 8 sections — each with an ID card, biography, key achievements, legacy and a famous quote (Arabic text).', personBioLbl: 'Biography', personAchLbl: 'Key achievements', personLegacyLbl: 'Historical legacy', libCatLabel: 'Category', libCatAll: 'Show all', libTabScience: 'Modern discoveries & scientists', libScienceDesc: 'Major discoveries and inventions since 1850, plus modern scientists (Nobel, Turing and Fields laureates, and Arab scientists). From Wikipedia and Wikidata, refreshed every 12 hours with no repeats.', sciAll: 'All', sciDiscoveries: 'Discoveries & inventions', sciScientists: 'Global scientists', sciArab: 'Arab scientists', libHeroSub: 'Success stories, experiences and inspiring people in one place', libStoriesWord: 'stories', libFeaturedLabel: "Today's featured story", libSearchPh: 'Search a story or a person…', libNoResults: 'No stories match that word in this section', inspireCardTitle: 'Daily Inspiration', storyKicker: 'Success story', storyRenewNote: 'New every 12 hours', moreStoriesBtn: 'Story library', libTabSuccess: 'Fresh success stories', libSuccessDesc: 'Real success stories from open sources (Arabic and English Wikipedia via Wikidata). New stories are added every 12 hours, never repeated.', weatherMore: 'Next hours', tickerLabel: 'Latest', homeOrderLabel: 'Order of Today sections', homeOrderHint: 'Drag a section by ⠿ up or down, or use the arrows.', homeOrderReset: 'Restore default order', homeCardPickTitle: 'Choose what this card shows', homeCardPickSub: 'Saved on this device. Picking an item already on another card swaps the two.', homeCardReset: 'Restore default cards',
+        homeCardsHint: 'Press and hold any card to change it', nearbyTitleShort: 'Around you now', libTabTop200: '200 most influential figures', libTop200Desc: 'A categorised encyclopedia of the 200 most influential people in human history, from ancient Egypt to today, in 8 sections — each with an ID card, biography, key achievements, legacy and a famous quote (Arabic text).', personBioLbl: 'Biography', personAchLbl: 'Key achievements', personLegacyLbl: 'Historical legacy', libCatLabel: 'Category', libCatAll: 'Show all', libTabScience: 'Modern discoveries & scientists', libScienceDesc: 'Major discoveries and inventions since 1850, plus modern scientists (Nobel, Turing and Fields laureates, and Arab scientists). From Wikipedia and Wikidata, refreshed every 12 hours with no repeats.', sciAll: 'All', sciDiscoveries: 'Discoveries & inventions', sciScientists: 'Global scientists', sciArab: 'Arab scientists', libHeroSub: 'Success stories, experiences and inspiring people in one place', libStoriesWord: 'stories', libFeaturedLabel: "Today's featured story", libSearchPh: 'Search a story or a person…', libNoResults: 'No stories match that word in this section', inspireCardTitle: 'Daily Inspiration', storyKicker: 'Success story', storyRenewNote: 'New every 12 hours', moreStoriesBtn: 'Story library', libTabSuccess: 'Fresh success stories', libSuccessDesc: 'Real success stories from open sources (Arabic and English Wikipedia via Wikidata). New stories are added every 12 hours, never repeated.', weatherMore: 'Next hours', tickerLabel: 'Latest', homeOrderLabel: 'Order of Today sections', homeOrderHint: 'Drag a section by ⠿ up or down, or use the arrows.', homeOrderReset: 'Restore default order', homeCardPickTitle: 'Choose what this card shows', homeCardPickSub: 'Saved on this device. Picking an item already on another card swaps the two.', homeCardReset: 'Restore default cards',
         importantNumbersTitle: 'Important Numbers',
         moreNews: 'News', moreSports: 'Sports', moreServices: 'Services', moreOpportunities: 'Opportunities',
         newsEgypt: 'Egypt News', newsWorld: 'World News', sportsNewsTitle: 'Latest Sports News • Al Ahly & Zamalek first', leagueTable: 'Egyptian Premier League Table',
@@ -4268,8 +4327,9 @@
       mChips.innerHTML = '';
       t.maps.forEach(m => {
         const b = document.createElement('button');
-        b.className = 'chip';
-        b.textContent = m.label;
+        b.className = 'nearby-tile';
+        const mm = m.label.match(/^(\S+)\s+(.*)$/);
+        b.innerHTML = `<span class="nt-ic">${mm ? mm[1] : '📍'}</span><span class="nt-lb">${escapeHtml(mm ? mm[2] : m.label)}</span>`;
         b.onclick = () => window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(m.q)}`, '_blank');
         mChips.appendChild(b);
       });
@@ -4504,11 +4564,10 @@
           wrap.appendChild(b);
         });
       }
-      renderServiceIcons('servicesChips', t.services);
+      renderServiceIcons('servicesChips', [...t.services, ...(t.opportunities || [])]);
       document.getElementById('servicesChips').insertAdjacentHTML('beforeend',
         '<button class="svc-tile" onclick="openNumbersModal()"><div class="svc-icon">📞</div><div class="svc-label">' +
         (isAr ? 'أرقام تهمك' : 'Important Numbers') + '</div></button>');
-      renderLinkChips('opportunitiesChips', t.opportunities);
       renderFavorites();
 
       applyVisibility();
@@ -5852,7 +5911,7 @@
     }
 
     function navigateToNearbyFood() {
-      navigateToResult('services');
+      navigateToResult('home');
       setTimeout(() => {
         const el = document.getElementById('secNearby');
         if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -6466,48 +6525,55 @@
       }
     }
 
+    // ----- Important numbers: filters + professional list -----
+    const numState = { cat: '', quick: 'all' };
+    const NUM_QUICK = [
+      { id: 'all', ar: 'الكل', en: 'All', icon: '📋' },
+      { id: 'fav', ar: 'المفضلة', en: 'Favorites', icon: '⭐' },
+      { id: 'free', ar: 'مجانية', en: 'Toll-free', icon: '🆓' },
+      { id: 'short', ar: 'أرقام مختصرة', en: 'Short codes', icon: '🔢' },
+      { id: 'web', ar: 'ليها موقع', en: 'Has website', icon: '🌐' }
+    ];
     function openNumbersModal() {
       const isAr = state.lang !== 'en';
-      document.getElementById('numbersModalTitle').textContent = isAr ? '📞 أرقام تهمك' : '📞 Important Numbers';
-      document.getElementById('numbersSearchInput').placeholder = isAr ? 'دور على رقم... (مثال: حريقة، غاز، بنك)' : 'Search a number... (e.g. fire, gas, bank)';
-      document.getElementById('numbersSearchInput').value = '';
+      document.getElementById('numbersModalTitle').textContent = isAr ? 'أرقام تهمك' : 'Important Numbers';
+      document.getElementById('numbersModalSub').textContent = isAr
+        ? `${arabicDigits(IMPORTANT_NUMBERS.length)} رقم في ${arabicDigits(NUMBER_CATEGORIES.length)} تصنيف • اضغط على الرقم للاتصال`
+        : `${IMPORTANT_NUMBERS.length} numbers in ${NUMBER_CATEGORIES.length} categories • tap a number to call`;
+      const input = document.getElementById('numbersSearchInput');
+      input.placeholder = isAr ? 'دوّر على رقم أو جهة… (حريقة، غاز، بنك)' : 'Search a number or service… (fire, gas, bank)';
+      input.value = '';
       document.getElementById('numbersDisclaimer').textContent = isAr
         ? 'الأرقام مجمّعة من مصادر رسمية ومعلنة للجمهور وقد تتغيّر دون إشعار مسبق من الجهات المعنية.'
         : 'Numbers are collected from official, publicly announced sources and may change without notice.';
-      const catSel = document.getElementById('numbersCatFilter');
-      catSel.innerHTML =
-        '<option value="">' + (isAr ? 'كل التصنيفات' : 'All Categories') + '</option>' +
-        NUMBER_CATEGORIES.map((cat) => (
-          '<option value="' + cat.id + '">' + cat.icon + ' ' + escapeHtml(isAr ? cat.ar : cat.en) + '</option>'
-        )).join('');
-      catSel.value = '';
+      numState.cat = ''; numState.quick = 'all';
       renderNumbersList();
       openModal('numbersModal');
+      const sheet = document.querySelector('#numbersModal .modal-sheet');
+      if (sheet) sheet.scrollTop = 0;
     }
     function closeNumbersModal() {
       closeModal('numbersModal');
     }
+    function setNumbersCat(id) { numState.cat = numState.cat === id ? '' : id; renderNumbersList(); }
+    function setNumbersQuick(id) { numState.quick = id; renderNumbersList(); }
 
-    function numberRowHtml(n, isAr, isFav) {
+    function numberRowHtml(n, isAr, isFav, cat) {
       const name = isAr ? n.ar : n.en;
       const desc = isAr ? n.descAr : n.descEn;
       return (
-        '<div class="glass" style="padding:10px 12px;margin-bottom:8px;">' +
-          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
-            '<div style="min-width:0;">' +
-              '<div style="font-weight:700;font-size:13px;">' + escapeHtml(name) + (n.free ? ' <span class="pill-badge" style="font-size:9px;">' + (isAr ? 'مجاني' : 'Free') + '</span>' : '') + '</div>' +
-              '<div class="muted" style="font-size:11px;margin-top:2px;">' + escapeHtml(desc) + '</div>' +
-            '</div>' +
-            '<div style="flex:0 0 auto;text-align:center;">' +
-              '<div style="font-weight:700;color:var(--gold);font-size:15px;direction:ltr;">' + n.number + '</div>' +
+        '<div class="num-card">' +
+          '<span class="num-cat-ic">' + (cat ? cat.icon : '📞') + '</span>' +
+          '<div class="num-info">' +
+            '<div class="num-name">' + escapeHtml(name) + (n.free ? '<span class="num-free">' + (isAr ? 'مجاني' : 'Free') + '</span>' : '') + '</div>' +
+            '<div class="num-desc">' + escapeHtml(desc) + '</div>' +
+            '<div class="num-actions">' +
+              (n.url ? '<a class="num-mini" href="' + n.url + '" target="_blank" rel="noopener" title="' + (isAr ? 'الموقع الرسمي' : 'Official website') + '">🌐</a>' : '') +
+              '<button class="num-mini" onclick="copyNumberToClipboard(\'' + n.number + '\', this)" title="' + (isAr ? 'نسخ' : 'Copy') + '">📋</button>' +
+              '<button class="num-mini' + (isFav ? ' on' : '') + '" onclick="toggleFavNumber(\'' + n.id + '\')" title="' + (isAr ? 'مفضلة' : 'Favorite') + '">' + (isFav ? '⭐' : '☆') + '</button>' +
             '</div>' +
           '</div>' +
-          '<div style="display:flex;gap:6px;margin-top:8px;">' +
-            '<a class="gold-btn" style="justify-content:center;text-decoration:none;padding:6px 10px;font-size:12px;" href="tel:' + n.number + '">📞 ' + (isAr ? 'اتصال' : 'Call') + '</a>' +
-            (n.url ? '<a class="icon-btn" style="width:34px;height:34px;text-decoration:none;" href="' + n.url + '" target="_blank" rel="noopener" title="' + (isAr ? 'الموقع الرسمي' : 'Official website') + '">🌐</a>' : '') +
-            '<button class="icon-btn" style="width:34px;height:34px;" onclick="copyNumberToClipboard(\'' + n.number + '\', this)">📋</button>' +
-            '<button class="icon-btn" style="width:34px;height:34px;margin-inline-start:auto;" onclick="toggleFavNumber(\'' + n.id + '\')">' + (isFav ? '⭐' : '☆') + '</button>' +
-          '</div>' +
+          '<a class="num-call" href="tel:' + n.number + '" dir="ltr"><span>📞</span><b class="num">' + n.number + '</b></a>' +
         '</div>'
       );
     }
@@ -6515,21 +6581,51 @@
     function renderNumbersList() {
       const isAr = state.lang !== 'en';
       const q = normalizeAr(document.getElementById('numbersSearchInput').value);
-      const catFilter = document.getElementById('numbersCatFilter').value;
       const favIds = getFavNumberIds();
+      const D = (n) => (isAr ? arabicDigits(n) : String(n));
 
-      // Favorites row (only when not searching/filtering, so the
-      // pinned quick-dial numbers stay one tap away by default).
+      const matches = (n) => {
+        if (q) {
+          const hay = normalizeAr((isAr ? n.ar : n.en) + ' ' + (isAr ? n.descAr : n.descEn) + ' ' + n.kw + ' ' + n.number);
+          if (!hay.includes(q)) return false;
+        }
+        if (numState.quick === 'fav' && !favIds.includes(n.id)) return false;
+        if (numState.quick === 'free' && !n.free) return false;
+        if (numState.quick === 'short' && String(n.number).replace(/\D/g, '').length > 5) return false;
+        if (numState.quick === 'web' && !n.url) return false;
+        return true;
+      };
+      const base = IMPORTANT_NUMBERS.filter(matches);
+
+      // quick filters with live counts
+      document.getElementById('numbersQuickFilters').innerHTML = NUM_QUICK.map((f) => {
+        const cnt = IMPORTANT_NUMBERS.filter((n) => {
+          if (f.id === 'fav') return favIds.includes(n.id);
+          if (f.id === 'free') return n.free;
+          if (f.id === 'short') return String(n.number).replace(/\D/g, '').length <= 5;
+          if (f.id === 'web') return !!n.url;
+          return true;
+        }).length;
+        return '<button class="' + (numState.quick === f.id ? 'active' : '') + '" onclick="setNumbersQuick(\'' + f.id + '\')">' + f.icon + ' ' + (isAr ? f.ar : f.en) + ' <span class="num">' + D(cnt) + '</span></button>';
+      }).join('');
+
+      // category chips (counts follow search + quick filter)
+      document.getElementById('numbersCatChips').innerHTML = NUMBER_CATEGORIES.map((cat) => {
+        const cnt = base.filter((n) => n.cat === cat.id).length;
+        return '<button class="' + (numState.cat === cat.id ? 'active' : '') + (cnt ? '' : ' empty') + '" onclick="setNumbersCat(\'' + cat.id + '\')"><span class="nc-ic">' + cat.icon + '</span><span class="nc-lb">' + escapeHtml(isAr ? cat.ar : cat.en) + '</span><span class="nc-n num">' + D(cnt) + '</span></button>';
+      }).join('');
+
+      // quick-dial favorites strip (default view only)
       const favWrap = document.getElementById('numbersFavWrap');
       const favs = IMPORTANT_NUMBERS.filter((n) => favIds.includes(n.id));
-      if (!q && !catFilter && favs.length) {
+      if (!q && !numState.cat && numState.quick === 'all' && favs.length) {
         favWrap.innerHTML =
-          '<div class="muted" style="font-size:11px;margin-bottom:6px;">⭐ ' + (isAr ? 'المفضلة' : 'Favorites') + '</div>' +
-          '<div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;">' +
+          '<div class="num-sec-title">⭐ ' + (isAr ? 'اتصال سريع' : 'Quick dial') + '</div>' +
+          '<div class="num-fav-row">' +
           favs.map((n) => (
-            '<a href="tel:' + n.number + '" style="text-decoration:none;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:4px;width:68px;">' +
-              '<div style="width:52px;height:52px;border-radius:16px;background:linear-gradient(145deg,#FFFEFA,#F3E8CC);border:1px solid var(--gold-border);display:flex;align-items:center;justify-content:center;font-size:20px;">📞</div>' +
-              '<div style="font-size:10px;text-align:center;color:var(--text);line-height:1.2;">' + escapeHtml(isAr ? n.ar : n.en) + '</div>' +
+            '<a class="num-fav" href="tel:' + n.number + '">' +
+              '<span class="nf-num num" dir="ltr">' + n.number + '</span>' +
+              '<span class="nf-name">' + escapeHtml(isAr ? n.ar : n.en) + '</span>' +
             '</a>'
           )).join('') +
           '</div>';
@@ -6537,23 +6633,17 @@
         favWrap.innerHTML = '';
       }
 
-      const listWrap = document.getElementById('numbersListWrap');
-      const matches = (n) => {
-        if (!q) return true;
-        const hay = normalizeAr((isAr ? n.ar : n.en) + ' ' + (isAr ? n.descAr : n.descEn) + ' ' + n.kw + ' ' + n.number);
-        return hay.includes(q);
-      };
+      const list = base.filter((n) => !numState.cat || n.cat === numState.cat);
+      document.getElementById('numbersCount').textContent = isAr ? `${D(list.length)} نتيجة` : `${list.length} results`;
 
       let html = '';
       NUMBER_CATEGORIES.forEach((cat) => {
-        if (catFilter && cat.id !== catFilter) return;
-        const items = IMPORTANT_NUMBERS.filter((n) => n.cat === cat.id && matches(n));
+        const items = list.filter((n) => n.cat === cat.id);
         if (!items.length) return;
-        html += '<div style="color:var(--gold);font-weight:700;font-size:12px;margin:14px 0 6px;">' + cat.icon + ' ' + (isAr ? cat.ar : cat.en) + '</div>';
-        html += items.map((n) => numberRowHtml(n, isAr, favIds.includes(n.id))).join('');
+        html += '<div class="num-sec-title">' + cat.icon + ' ' + escapeHtml(isAr ? cat.ar : cat.en) + ' <span class="num">' + D(items.length) + '</span></div>';
+        html += items.map((n) => numberRowHtml(n, isAr, favIds.includes(n.id), cat)).join('');
       });
-
-      listWrap.innerHTML = html || '<p class="muted" style="font-size:12px;text-align:center;margin-top:20px;">' + (isAr ? 'مفيش نتائج' : 'No results') + '</p>';
+      document.getElementById('numbersListWrap').innerHTML = html || '<p class="muted" style="font-size:12.5px;text-align:center;margin:24px 0;">' + (isAr ? 'مفيش أرقام مطابقة، جرّب كلمة تانية أو شيل الفلتر' : 'No matching numbers — try another word or clear the filter') + '</p>';
     }
 
     refreshNotifyBtn();
