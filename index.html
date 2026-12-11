@@ -834,6 +834,22 @@
     .hc-opt.active { background: var(--gold-soft); border-color: var(--gold); color: var(--gold); }
     .hc-opt.used { opacity: 0.6; }
     .sec-link-btn { display: block; margin: 12px auto 0; background: none; border: none; color: var(--gold); font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    /* Daily inspiration card */
+    .insp-card .insp-tip { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: var(--gold-soft); border: 1px solid var(--gold-border); }
+    .insp-card .insp-tip-ic { font-size: 18px; line-height: 1.5; }
+    .insp-card .insp-tip p { margin: 0; font-size: 13.5px; font-weight: 600; line-height: 1.75; color: var(--text); }
+    .insp-card .insp-story { margin-top: 16px; }
+    .insp-card .insp-story-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+    .insp-card .story-title { font-size: 17px; font-weight: 800; line-height: 1.45; margin: 2px 0 2px; }
+    .insp-card .insp-desc { font-size: 11.5px; color: var(--gold); font-weight: 600; margin-bottom: 6px; }
+    .insp-card .insp-summary { margin: 0 0 12px; font-size: 13px; line-height: 1.8; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .insp-card .insp-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .ghost-btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 999px; border: 1px solid var(--gold-border); background: transparent; color: var(--gold); font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .ghost-btn:active { transform: scale(0.97); }
+    .insp-card .insp-quote { margin: 18px 0 0; padding: 14px 16px 12px; border-top: 1px solid var(--white-3); position: relative; }
+    .insp-card .insp-quote::before { content: '“'; position: absolute; top: 2px; inset-inline-start: 8px; font-size: 44px; line-height: 1; color: var(--gold-1); opacity: 0.35; font-family: Georgia, serif; }
+    .insp-card .insp-quote blockquote { margin: 0; padding-inline-start: 22px; font-size: 15px; font-weight: 600; line-height: 1.75; color: var(--text); font-style: italic; }
+    .insp-card .insp-quote figcaption { margin-top: 6px; padding-inline-start: 22px; font-size: 12px; font-weight: 700; color: var(--gold); }
     /* #3 greeting */
     #secHero .hero-greet { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 2px; }
     /* #4 hourly weather */
@@ -1038,26 +1054,6 @@
       </div>
       </div>
 
-      <div class="glass mt-14" id="secTip">
-        <div class="card-head">
-          <div class="ch-title">
-            <span class="ic">✨</span>
-            <div class="ch-name" data-i18n="tipTitle">نصيحة وقصة اليوم</div>
-          </div>
-          <button class="icon-btn" style="width:32px;height:32px;" onclick="shareTip()" aria-label="Share">↗</button>
-        </div>
-        <p class="muted" id="homeTip" style="margin:0;"></p>
-        <hr class="soft-divider">
-        <div class="list-row" style="margin-bottom:4px;">
-          <span class="kicker">🏆 <span data-i18n="storyTag">قصة نجاح اليوم</span></span>
-          <span class="pill-badge" data-i18n="readTime" id="storyFreshBadge">قراءة في دقيقتين</span>
-        </div>
-        <div class="story-title" id="storyTitle"></div>
-        <p class="muted" id="storySummary" style="margin:0 0 14px;"></p>
-        <button class="gold-btn" onclick="openStoryModal()">
-          <span data-i18n="readStory">اقرأ القصة</span> ←
-        </button>
-      </div>
 
       <div class="grid-2 mt-14" id="secFunGrid">
         <div class="glass" id="secOnThisDay">
@@ -1107,6 +1103,40 @@
         </div>
       </div>
 
+
+      <div class="glass mt-14 insp-card" id="secTip">
+        <div class="card-head">
+          <div class="ch-title">
+            <span class="ic">✨</span>
+            <div class="ch-name" data-i18n="inspireCardTitle">إلهام اليوم</div>
+          </div>
+          <button class="icon-btn" style="width:32px;height:32px;" onclick="shareTip()" aria-label="Share">↗</button>
+        </div>
+
+        <div class="insp-tip">
+          <span class="insp-tip-ic">💡</span>
+          <p id="homeTip"></p>
+        </div>
+
+        <div class="insp-story">
+          <div class="insp-story-top">
+            <span class="kicker">🏆 <span data-i18n="storyKicker">قصة نجاح</span></span>
+            <span class="pill-badge" data-i18n="storyRenewNote">تتجدد كل ١٢ ساعة</span>
+          </div>
+          <div class="story-title" id="storyTitle"></div>
+          <div class="insp-desc" id="storyDesc"></div>
+          <p class="insp-summary" id="storySummary"></p>
+          <div class="insp-actions">
+            <button class="gold-btn" onclick="openFeaturedStory()"><span data-i18n="readStory">اقرأ القصة</span> ←</button>
+            <button class="ghost-btn" onclick="openStoriesLibrary()">📚 <span data-i18n="moreStoriesBtn">مكتبة القصص</span></button>
+          </div>
+        </div>
+
+        <figure class="insp-quote" id="quoteBlock">
+          <blockquote id="quoteText" dir="auto"></blockquote>
+          <figcaption id="quoteAuthor"></figcaption>
+        </figure>
+      </div>
       </div>
 
       <div class="footer-links">
@@ -1508,12 +1538,17 @@
           </div>
         </div>
         <div class="sub-tabs" style="margin-bottom:10px;flex-wrap:wrap;">
-          <button class="sub-tab active" data-libtab="experiences" onclick="switchLibraryTab('experiences', this)" data-i18n="libTabExperiences">تجارب ملهمة</button>
+          <button class="sub-tab active" data-libtab="success" onclick="switchLibraryTab('success', this)" data-i18n="libTabSuccess">قصص نجاح متجددة</button>
+          <button class="sub-tab" data-libtab="experiences" onclick="switchLibraryTab('experiences', this)" data-i18n="libTabExperiences">تجارب ملهمة</button>
           <button class="sub-tab" data-libtab="personalities" onclick="switchLibraryTab('personalities', this)" data-i18n="libTabPersonalities">شخصيات ملهمة</button>
           <button class="sub-tab" data-libtab="real" onclick="switchLibraryTab('real', this)" data-i18n="libTabReal">قصص واقعية</button>
           <button class="sub-tab" data-libtab="stories" onclick="switchLibraryTab('stories', this)" data-i18n="libTabStories">قصص ملهمة</button>
         </div>
-        <div id="lib-experiences">
+        <div id="lib-success">
+          <p class="muted" style="font-size:11.5px;margin:0 0 8px;" data-i18n="libSuccessDesc">قصص نجاح حقيقية من مصادر مفتوحة (ويكيبيديا عربي وإنجليزي عن طريق ويكي داتا). بتتضاف قصص جديدة كل ١٢ ساعة ومفيش قصة بتتكرر.</p>
+          <div id="successStoryList"></div>
+        </div>
+        <div id="lib-experiences" style="display:none;">
           <p class="muted" style="font-size:11.5px;margin:0 0 8px;" data-i18n="libExperiencesDesc">ملخصات أصلية بأسلوبنا عن تجارب شخصيات عالمية حققت نجاحات لافتة في مسيرتها المهنية، بإلهام من كتاب "تجارب ملهمة" لسليمان الهتلان ومصادر أخرى.</p>
           <div id="experienceLibraryList"></div>
         </div>
@@ -2254,6 +2289,8 @@
       isIosSafari: /iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase()) && !/crios|fxios/.test(navigator.userAgent.toLowerCase()),
       trends: { gold21Pct: '+0.4%', usdAmt: '+0.05' },
       altcoinChange: {},
+      successStories: JSON.parse(localStorage.getItem('elyoum_success_stories') || '[]'),
+      storyBodies: {},
       weatherHourly: JSON.parse(localStorage.getItem('elyoum_weather_hourly') || '[]'),
       // per-item % change + rolling sparkline for every market_prices row (Home cards)
       priceChange: (JSON.parse(localStorage.getItem('elyoum_home_market') || 'null') || {}).change || {},
@@ -3501,7 +3538,7 @@
         remindCardSub: 'مهامك وتذكيراتك وملاحظاتك',
         ideaLogCardTitle: 'سجل أفكارك', prayerTimesCardTitle: 'مواقيت الصلاة',
         btcLabelShort: 'بيتكوين', egx30Label: 'مؤشر EGX30',
-        homeCardsHint: 'اضغط مطولًا على أي كارت لتغييره', weatherMore: 'الساعات الجاية', tickerLabel: 'آخر الأحداث', homeOrderLabel: 'ترتيب أقسام اليوم', homeOrderHint: 'اسحب القسم من ⠿ لفوق أو لتحت، أو استخدم الأسهم.', homeOrderReset: 'رجّع الترتيب الافتراضي', homeCardPickTitle: 'اختار اللي يظهر في الكارت', homeCardPickSub: 'الاختيار بيتحفظ على جهازك. لو اخترت حاجة موجودة في كارت تاني، الكارتين هيبدّلوا مكانهم.', homeCardReset: 'رجّع الكروت الافتراضية',
+        homeCardsHint: 'اضغط مطولًا على أي كارت لتغييره', inspireCardTitle: 'إلهام اليوم', storyKicker: 'قصة نجاح', storyRenewNote: 'تتجدد كل ١٢ ساعة', moreStoriesBtn: 'مكتبة القصص', libTabSuccess: 'قصص نجاح متجددة', libSuccessDesc: 'قصص نجاح حقيقية من مصادر مفتوحة (ويكيبيديا عربي وإنجليزي عن طريق ويكي داتا). بتتضاف قصص جديدة كل ١٢ ساعة ومفيش قصة بتتكرر.', weatherMore: 'الساعات الجاية', tickerLabel: 'آخر الأحداث', homeOrderLabel: 'ترتيب أقسام اليوم', homeOrderHint: 'اسحب القسم من ⠿ لفوق أو لتحت، أو استخدم الأسهم.', homeOrderReset: 'رجّع الترتيب الافتراضي', homeCardPickTitle: 'اختار اللي يظهر في الكارت', homeCardPickSub: 'الاختيار بيتحفظ على جهازك. لو اخترت حاجة موجودة في كارت تاني، الكارتين هيبدّلوا مكانهم.', homeCardReset: 'رجّع الكروت الافتراضية',
         importantNumbersTitle: 'أرقام تهمك',
         moreNews: 'الأخبار', moreSports: 'الرياضة', moreServices: 'الخدمات', moreOpportunities: 'الفرص',
         newsEgypt: 'أخبار مصر', newsWorld: 'أخبار العالم', sportsNewsTitle: 'آخر أخبار الرياضة • الأهلي والزمالك أولاً', leagueTable: 'ترتيب الدوري المصري الممتاز',
@@ -3792,7 +3829,7 @@
         remindCardSub: 'Your tasks, reminders and notes',
         ideaLogCardTitle: 'Your Idea Log', prayerTimesCardTitle: 'Prayer Times',
         btcLabelShort: 'Bitcoin', egx30Label: 'EGX30 Index',
-        homeCardsHint: 'Press and hold any card to change it', weatherMore: 'Next hours', tickerLabel: 'Latest', homeOrderLabel: 'Order of Today sections', homeOrderHint: 'Drag a section by ⠿ up or down, or use the arrows.', homeOrderReset: 'Restore default order', homeCardPickTitle: 'Choose what this card shows', homeCardPickSub: 'Saved on this device. Picking an item already on another card swaps the two.', homeCardReset: 'Restore default cards',
+        homeCardsHint: 'Press and hold any card to change it', inspireCardTitle: 'Daily Inspiration', storyKicker: 'Success story', storyRenewNote: 'New every 12 hours', moreStoriesBtn: 'Story library', libTabSuccess: 'Fresh success stories', libSuccessDesc: 'Real success stories from open sources (Arabic and English Wikipedia via Wikidata). New stories are added every 12 hours, never repeated.', weatherMore: 'Next hours', tickerLabel: 'Latest', homeOrderLabel: 'Order of Today sections', homeOrderHint: 'Drag a section by ⠿ up or down, or use the arrows.', homeOrderReset: 'Restore default order', homeCardPickTitle: 'Choose what this card shows', homeCardPickSub: 'Saved on this device. Picking an item already on another card swaps the two.', homeCardReset: 'Restore default cards',
         importantNumbersTitle: 'Important Numbers',
         moreNews: 'News', moreSports: 'Sports', moreServices: 'Services', moreOpportunities: 'Opportunities',
         newsEgypt: 'Egypt News', newsWorld: 'World News', sportsNewsTitle: 'Latest Sports News • Al Ahly & Zamalek first', leagueTable: 'Egyptian Premier League Table',
@@ -3988,8 +4025,7 @@
 
       // Daily Content
       document.getElementById('homeTip').textContent = t.tipText;
-      document.getElementById('storyTitle').textContent = t.storyTitle;
-      document.getElementById('storySummary').textContent = t.storySummary;
+      renderInspireCard();
       document.getElementById('modalStoryTitle').textContent = t.storyTitle;
       document.getElementById('modalStoryBody').textContent = t.storyBody;
       renderStoryArchive();
@@ -4073,6 +4109,7 @@
       renderLibraryList('personalityLibraryList', 'inspirePersonalities');
       renderLibraryList('realStoryLibraryList', 'inspireRealStories');
       renderLibraryList('storyLibraryList', 'inspireLibrary');
+      renderSuccessLibrary();
 
       // Maps
       const mChips = document.getElementById('mapChips');
@@ -4725,7 +4762,7 @@
     }
 
     function switchLibraryTab(id, btn) {
-      ['experiences', 'personalities', 'real', 'stories'].forEach(k => {
+      ['success', 'experiences', 'personalities', 'real', 'stories'].forEach(k => {
         document.getElementById('lib-' + k).style.display = k === id ? 'block' : 'none';
       });
       document.querySelectorAll('#secStoryLibrary .sub-tab').forEach(b => b.classList.remove('active'));
@@ -4991,6 +5028,112 @@
       });
     }
 
+    // ===== Daily inspiration card + open success-story feed =====
+    async function fetchSuccessStories() {
+      if (!sb) return;
+      try {
+        const { data, error } = await sb.from('success_stories')
+          .select('id,name_ar,name_en,desc_ar,desc_en,summary_ar,summary_en,source_url_ar,source_url_en,created_at')
+          .order('created_at', { ascending: false }).limit(120);
+        if (error) throw error;
+        if (Array.isArray(data)) {
+          state.successStories = data;
+          try { localStorage.setItem('elyoum_success_stories', JSON.stringify(data)); } catch {}
+          renderInspireCard();
+          renderSuccessLibrary();
+        }
+      } catch (e) { console.warn('success stories fetch failed', e); }
+    }
+    // Featured = newest story from the open feed; if the feed is still empty,
+    // fall back to the curated library, rotating every 12 hours.
+    function featuredStory() {
+      const isAr = state.lang === 'ar';
+      const s = (state.successStories || [])[0];
+      if (s) {
+        return {
+          title: (isAr ? s.name_ar : (s.name_en || s.name_ar)) || '',
+          desc: (isAr ? s.desc_ar : (s.desc_en || s.desc_ar)) || '',
+          summary: (isAr ? s.summary_ar : (s.summary_en || s.summary_ar)) || '',
+          open: () => openSuccessStory(s.id)
+        };
+      }
+      const lib = i18n[state.lang].inspireLibrary || [];
+      if (!lib.length) return null;
+      const idx = Math.floor(Date.now() / (12 * 3600 * 1000)) % lib.length;
+      const x = lib[idx];
+      return { title: x.title, desc: x.source || '', summary: x.teaser || '', open: () => openLibraryStoryModal('inspireLibrary', idx) };
+    }
+    function renderInspireCard() {
+      const t = i18n[state.lang];
+      const f = featuredStory();
+      const clip = (txt, n) => { txt = String(txt || '').trim(); return txt.length > n ? txt.slice(0, n).replace(/\s+\S*$/, '') + '…' : txt; };
+      document.getElementById('storyTitle').textContent = f ? f.title : '';
+      const descEl = document.getElementById('storyDesc');
+      descEl.textContent = f && f.desc ? f.desc : '';
+      descEl.style.display = f && f.desc ? '' : 'none';
+      document.getElementById('storySummary').textContent = f ? clip(f.summary, 220) : '';
+      // Quote: just the sentence and the name, no heading
+      const q = (state.inspireQuotes || [])[0];
+      const qBlock = document.getElementById('quoteBlock');
+      if (q && q.quote_text) {
+        document.getElementById('quoteText').textContent = q.quote_text;
+        document.getElementById('quoteAuthor').textContent = q.author ? '— ' + q.author : '';
+        qBlock.style.display = '';
+      } else {
+        qBlock.style.display = 'none';
+      }
+    }
+    function openFeaturedStory() { const f = featuredStory(); if (f) f.open(); }
+    async function openSuccessStory(id) {
+      const isAr = state.lang === 'ar';
+      const s = (state.successStories || []).find((x) => x.id === id);
+      if (!s) return;
+      const title = isAr ? s.name_ar : (s.name_en || s.name_ar);
+      const url = isAr ? s.source_url_ar : (s.source_url_en || s.source_url_ar);
+      document.getElementById('libraryStoryModalTitle').textContent = title;
+      const srcEl = document.getElementById('libraryStoryModalSource');
+      srcEl.textContent = (isAr ? 'المصدر: ويكيبيديا' : 'Source: Wikipedia') + ' • CC BY-SA 4.0';
+      srcEl.style.display = 'inline-block';
+      const bodyEl = document.getElementById('libraryStoryModalBody');
+      const linkBtn = document.getElementById('libraryStoryModalLink');
+      linkBtn.href = url; linkBtn.style.display = url ? 'flex' : 'none';
+      const cached = state.storyBodies[id];
+      bodyEl.textContent = cached ? (isAr ? cached.ar : (cached.en || cached.ar)) : (isAr ? 'جاري تحميل القصة…' : 'Loading the story…');
+      openModal('libraryStoryModal');
+      if (cached || !sb) return;
+      try {
+        const { data, error } = await sb.from('success_stories').select('body_ar,body_en').eq('id', id).single();
+        if (error) throw error;
+        state.storyBodies[id] = { ar: data.body_ar, en: data.body_en };
+        bodyEl.textContent = isAr ? data.body_ar : (data.body_en || data.body_ar);
+      } catch (e) {
+        bodyEl.textContent = (isAr ? s.summary_ar : (s.summary_en || s.summary_ar)) || '';
+      }
+    }
+    function renderSuccessLibrary() {
+      const wrap = document.getElementById('successStoryList');
+      if (!wrap) return;
+      const isAr = state.lang === 'ar';
+      const list = state.successStories || [];
+      if (!list.length) {
+        wrap.innerHTML = `<p class="muted" style="font-size:12px;margin:6px 0;">${isAr ? 'أول دفعة قصص هتظهر هنا قريب.' : 'The first batch of stories will appear here soon.'}</p>`;
+        return;
+      }
+      wrap.innerHTML = list.map((s, i) => `
+        <div class="list-row stock-row-clickable" style="align-items:flex-start;padding:10px 0;${i ? 'border-top:1px solid var(--white-3);' : ''}" onclick="openSuccessStory(${Number(s.id)})">
+          <div style="flex:1;">
+            <div style="font-weight:700;font-size:13px;margin-bottom:3px;">${escapeHtml(isAr ? s.name_ar : (s.name_en || s.name_ar))}</div>
+            <div class="muted" style="font-size:11.5px;">${escapeHtml((isAr ? s.desc_ar : (s.desc_en || s.desc_ar)) || '')}</div>
+          </div>
+          <span style="color:var(--gold);font-size:16px;margin-top:2px;">${isAr ? '‹' : '›'}</span>
+        </div>`).join('');
+    }
+    function openStoriesLibrary() {
+      navigateToResult('library');
+      const btn = document.querySelector('#secStoryLibrary .sub-tab[data-libtab="success"]');
+      if (btn) switchLibraryTab('success', btn);
+    }
+
     // ===== #3 Greeting by Cairo time of day =====
     let lastGreetKey = '';
     function renderGreeting(force) {
@@ -5101,10 +5244,10 @@
     // ===== #7 Reorder Today sections (drag in Settings) =====
     const HOME_ORDER_ITEMS = [
       { id: 'secQuick', ar: 'معلوماتك اليومية (الاختصارات)', en: 'Daily shortcuts' },
-      { id: 'secTip', ar: 'نصيحة وقصة اليوم', en: 'Daily tip & story' },
       { id: 'secFunGrid', ar: 'حدث في مثل هذا اليوم + الفزورة', en: 'On this day + riddle' },
       { id: 'secPoll', ar: 'استطلاع اليوم', en: 'Daily poll' },
-      { id: 'secHoroscopes', ar: 'الأبراج اليومية', en: 'Daily horoscopes' }
+      { id: 'secHoroscopes', ar: 'الأبراج اليومية', en: 'Daily horoscopes' },
+      { id: 'secTip', ar: 'إلهام اليوم (نصيحة وقصة واقتباس)', en: 'Daily inspiration (tip, story, quote)' }
     ];
     function getHomeOrder() {
       const ids = HOME_ORDER_ITEMS.map((x) => x.id);
@@ -5387,10 +5530,12 @@
     fetchLiveData();
     fetchWeather();
     fetchPrayerTimes();
+    fetchSuccessStories();
     updateClock();
     setInterval(() => { render(); }, 60000); // keep "updated X minutes ago" + prayer countdown accurate
     setInterval(updateClock, 1000); // live HH:MM:SS clock on the "اليوم" tab
     setInterval(fetchLiveData, 5 * 60000); // re-sync prices every 5 minutes
+    setInterval(fetchSuccessStories, 60 * 60000); // new open-source success stories land every 12h; re-check hourly
     setInterval(fetchWeather, 20 * 60000); // re-sync weather every 20 minutes
     setInterval(fetchPrayerTimes, 60 * 60000); // re-check once an hour, only re-fetches after date rolls over
 
