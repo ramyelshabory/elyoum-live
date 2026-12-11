@@ -858,7 +858,7 @@
     .nt-label { flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; margin-inline-start: 6px; padding: 4px 10px; border-radius: 10px; border: none; background: var(--gold-1); color: var(--on-gold); font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer; }
     .nt-live { width: 7px; height: 7px; border-radius: 50%; background: var(--red); animation: ntPulse 1.4s ease-in-out infinite; }
     @keyframes ntPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
-    .nt-viewport { flex: 1; overflow: hidden; min-width: 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+    .nt-viewport { flex: 1; overflow: hidden; min-width: 0; direction: ltr; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
     .news-ticker:has(.nt-track:empty) { display: none !important; }
     .nt-track { display: flex; width: max-content; direction: ltr; animation: ntScroll 30s linear infinite; }
     .nt-viewport:hover .nt-track, .nt-viewport:active .nt-track { animation-play-state: paused; }
