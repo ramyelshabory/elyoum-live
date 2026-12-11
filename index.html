@@ -779,6 +779,10 @@
     /* Bento (prayer / idea log + four market cards) */
     #secBento { margin-top: 14px; gap: 8px; }
     #secBento .bento-top-row, #secBento .bento-grid-4 { gap: 8px; }
+    /* one text size + weight for everything inside the six cards (matches the next-prayer name) */
+    #secBento .bento-cell, #secBento .bento-cell * { font-size: 15px !important; font-weight: 700 !important; }
+    #secBento .bento-cell .ic.sm { font-size: 11px !important; }
+    #secBento .bento-cell .trend-up, #secBento .bento-cell .trend-down { padding: 0 8px; line-height: 1.5; }
     #secBento .bento-cell { padding: 7px 10px; min-height: 0; transition: transform 0.12s ease, box-shadow 0.12s ease; }
     #secBento .bento-cell[onclick] { cursor: pointer; }
     #secBento .bento-cell[onclick]:active { transform: scale(0.98); }
