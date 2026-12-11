@@ -779,10 +779,6 @@
     /* Bento (prayer / idea log + four market cards) */
     #secBento { margin-top: 14px; gap: 8px; }
     #secBento .bento-top-row, #secBento .bento-grid-4 { gap: 8px; }
-    /* one text size + weight for everything inside the six cards (matches the next-prayer name) */
-    #secBento .bento-cell, #secBento .bento-cell * { font-size: 15px !important; font-weight: 700 !important; }
-    #secBento .bento-cell .ic.sm { font-size: 11px !important; }
-    #secBento .bento-cell .trend-up, #secBento .bento-cell .trend-down { padding: 0 8px; line-height: 1.5; }
     #secBento .bento-cell { padding: 7px 10px; min-height: 0; transition: transform 0.12s ease, box-shadow 0.12s ease; }
     #secBento .bento-cell[onclick] { cursor: pointer; }
     #secBento .bento-cell[onclick]:active { transform: scale(0.98); }
@@ -793,6 +789,15 @@
     #secBento .ic.sm { width: 19px; height: 19px; font-size: 10.5px; border-radius: 6px; }
     #secBento .bento-divider { margin: 0 8px; }
     #secBento .bento-cell .trend-up, #secBento .bento-cell .trend-down { margin-top: 2px; }
+    #secBento .bento-wide { flex-direction: row; justify-content: center; gap: 10px; padding: 5px 12px; min-height: 0; }
+    #secBento .bento-wide .card-label { align-self: auto; margin: 0; }
+    #secBento .bento-wide .bw-sub { font-size: 11px; margin: 0; line-height: 1.4; }
+    #secHero .weather-city { font-size: 11px; font-weight: 700; color: var(--gold); margin-bottom: 2px; }
+    #secHero .hero-prayer { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; cursor: pointer; }
+    #secHero .hp-label { font-size: 11.5px; font-weight: 600; color: var(--muted); }
+    #secHero .hp-name { font-size: 13px; color: var(--gold); }
+    #secHero .hero-prayer .trend-up { margin: 0; font-size: 10.5px; padding: 1px 7px; }
+    #secHero .hero-updated { font-size: 10px; color: var(--muted); margin-top: 5px; }
 
     /* Quick shortcuts */
     .quick-scroll { gap: 14px 4px; padding: 0 2px 4px; }
@@ -859,9 +864,15 @@
             <div class="date-main" id="gregDate"></div>
             <div class="date-hijri" id="hijriDate"></div>
             <div class="hero-clock num" id="liveClock">--:--:--</div>
-            <span class="pill-badge">● <span data-i18n="cairoLabel">القاهرة</span> • <span id="lastUpdated"></span></span>
+            <div class="hero-prayer" onclick="navigateToResult('prayer')">
+              <span class="hp-label">🕌 <span data-i18n="nextPrayerLabel">الصلاة القادمة</span></span>
+              <b class="hp-name" id="homeBentoPrayerName">—</b>
+              <span class="trend-up num" dir="ltr" id="homeBentoPrayerCountdown">—</span>
+            </div>
+            <div class="hero-updated" id="lastUpdated"></div>
           </div>
           <div class="weather-box">
+            <div class="weather-city">📍 <span data-i18n="cairoLabel">القاهرة</span></div>
             <div style="font-size:26px;" id="weatherIcon">☀️</div>
             <div class="weather-temp" id="weatherTemp">22°</div>
             <div class="weather-desc" id="weatherDesc">مشمس</div>
@@ -870,16 +881,9 @@
       </div>
 
       <div class="bento" id="secBento">
-        <div class="bento-top-row">
-          <div class="glass bento-cell" onclick="navigateToResult('prayer')">
-            <div class="card-label"><span class="ic sm">🕌</span><span data-i18n="prayerTimesCardTitle">مواقيت الصلاة</span></div>
-            <div class="med-price" style="color:var(--gold);font-size:15px;" id="homeBentoPrayerName">—</div>
-            <span class="trend-up num" dir="ltr" id="homeBentoPrayerCountdown">—</span>
-          </div>
-          <div class="glass bento-cell" onclick="navigateToResult('remind','voice')">
-            <div class="card-label"><span class="ic sm">🔔</span><span data-i18n="ideaLogCardTitle">سجل أفكارك</span></div>
-            <div class="muted" style="font-size:11px;line-height:1.5;" data-i18n="remindCardSub">مهامك وتذكيراتك وملاحظاتك</div>
-          </div>
+        <div class="glass bento-cell bento-wide" onclick="navigateToResult('remind','voice')">
+          <div class="card-label"><span class="ic sm">🔔</span><span data-i18n="ideaLogCardTitle">سجل أفكارك</span></div>
+          <div class="muted bw-sub" data-i18n="remindCardSub">مهامك وتذكيراتك وملاحظاتك</div>
         </div>
 
         <div class="bento-divider"></div>
