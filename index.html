@@ -1232,7 +1232,11 @@
       </div>
 
       <div id="mo-sports" style="display:none;">
-        <div class="glass" id="secStandings">
+        <div class="glass" id="secSportsNews">
+          <div style="color:var(--gold);font-weight:700;font-size:13px;margin-bottom:8px;">📰 <span data-i18n="sportsNewsTitle">آخر أخبار الرياضة • الأهلي والزمالك أولاً</span></div>
+          <div id="sportsNewsList"></div>
+        </div>
+        <div class="glass mt-14" id="secStandings">
           <div style="color:var(--gold);font-weight:700;font-size:13px;margin-bottom:8px;">🏆 <span data-i18n="leagueTable">ترتيب الدوري المصري الممتاز</span></div>
           <div id="standingsList"></div>
         </div>
@@ -1589,7 +1593,7 @@
         { key: 'etel', nameAr: 'المصرية للاتصالات (ETEL)', nameEn: 'Telecom Egypt (ETEL)', open: 132.7, value: 135, changePercent: 1.5, url: 'https://finance.yahoo.com/quote/ETEL.CA' },
         { key: 'crst', nameAr: 'كريست مارك للمقاولات (CRST)', nameEn: 'Creast Mark Contracting (CRST)', open: 0.98, value: 0.91, changePercent: -7.1, url: 'https://finance.yahoo.com/quote/EGS23141C012.CA' }
       ],
-      news: { egypt: [], world: [] },
+      news: { egypt: [], world: [], sports: [] },
       trending: [],
       standings: [],
       upcomingFixtures: [],
@@ -2494,9 +2498,20 @@
         }
 
         if (newsRows && newsRows.length) {
+          const mapRow = (r) => ({ title: r.title, link: r.link, source_name: r.source_name, pub_date: r.pub_date });
+          const sportsItems = newsRows.filter((r) => r.category === 'sports').map(mapRow);
+          // Al Ahly / Zamalek stories are what readers search this page for most,
+          // so surface them first while keeping every other sports story below —
+          // a stable sort, so same-priority items keep their original (rank) order.
+          const bigTwoRe = /(الأهلي|الاهلي|الزمالك|al\s*ahly|zamalek)/i;
+          const sportsSorted = sportsItems
+            .map((item, i) => ({ item, i, priority: bigTwoRe.test(item.title) ? 0 : 1 }))
+            .sort((a, b) => (a.priority - b.priority) || (a.i - b.i))
+            .map((x) => x.item);
           state.news = {
-            egypt: newsRows.filter((r) => r.category === 'egypt').map((r) => ({ title: r.title, link: r.link, source_name: r.source_name, pub_date: r.pub_date })),
-            world: newsRows.filter((r) => r.category === 'world').map((r) => ({ title: r.title, link: r.link, source_name: r.source_name, pub_date: r.pub_date }))
+            egypt: newsRows.filter((r) => r.category === 'egypt').map(mapRow),
+            world: newsRows.filter((r) => r.category === 'world').map(mapRow),
+            sports: sportsSorted
           };
         }
 
@@ -2764,7 +2779,7 @@
         ideaLogCardTitle: 'سجل أفكارك',
         importantNumbersTitle: 'أرقام تهمك',
         moreNews: 'الأخبار', moreSports: 'الرياضة', moreServices: 'الخدمات', moreOpportunities: 'الفرص',
-        newsEgypt: 'أخبار مصر', newsWorld: 'أخبار العالم', leagueTable: 'ترتيب الدوري المصري الممتاز',
+        newsEgypt: 'أخبار مصر', newsWorld: 'أخبار العالم', sportsNewsTitle: 'آخر أخبار الرياضة • الأهلي والزمالك أولاً', leagueTable: 'ترتيب الدوري المصري الممتاز',
         upcomingFixtures: 'المباريات القادمة', lastResults: 'آخر النتائج',
         trendingTitle: 'الأكثر بحثاً في مصر اليوم', trendingNote: 'عن طريق Google Trends (مصدر مفتوح ومجاني)',
         servicesTitle: 'أهم الخدمات الحكومية الإلكترونية', opportunitiesTitle: 'وظائف واستثمار',
@@ -3053,7 +3068,7 @@
         ideaLogCardTitle: 'Your Idea Log',
         importantNumbersTitle: 'Important Numbers',
         moreNews: 'News', moreSports: 'Sports', moreServices: 'Services', moreOpportunities: 'Opportunities',
-        newsEgypt: 'Egypt News', newsWorld: 'World News', leagueTable: 'Egyptian Premier League Table',
+        newsEgypt: 'Egypt News', newsWorld: 'World News', sportsNewsTitle: 'Latest Sports News • Al Ahly & Zamalek first', leagueTable: 'Egyptian Premier League Table',
         upcomingFixtures: 'Upcoming Fixtures', lastResults: 'Latest Results',
         trendingTitle: "Egypt's Top Searches Today", trendingNote: 'Via Google Trends (free, open source)',
         servicesTitle: 'Key Government E-Services', opportunitiesTitle: 'Jobs & Investment',
@@ -3439,6 +3454,7 @@
       }
       renderNewsList('newsEgyptList', state.news.egypt);
       renderNewsList('newsWorldList', state.news.world);
+      renderNewsList('sportsNewsList', state.news.sports);
 
       // Sports: standings table
       const standWrap = document.getElementById('standingsList');
@@ -4123,6 +4139,9 @@
       [...state.news.egypt, ...state.news.world].forEach((n) => {
         idx.push({ title: n.title, subtitle: n.source_name, tab: 'more', subtab: 'news', url: n.link });
       });
+      (state.news.sports || []).forEach((n) => {
+        idx.push({ title: n.title, subtitle: n.source_name, tab: 'more', subtab: 'sports', url: n.link });
+      });
       state.trending.forEach((tr) => {
         idx.push({ title: tr.title || '', subtitle: isAr ? 'الأكثر بحثاً' : 'Trending', tab: 'more', subtab: 'news' });
       });
@@ -4262,6 +4281,10 @@
       }
       if (/قمر|moon/.test(q)) {
         return (isAr ? 'طور القمر الليلة: ' : "Tonight's moon phase: ") + (t.moonPhaseText || (isAr ? 'راجع تبويب عالم الإلهام' : 'Check the Inspiration tab'));
+      }
+      if (/رياضة|الأهلي|الاهلي|الزمالك|sport|ahly|zamalek/.test(q)) {
+        const items = (state.news.sports || []).slice(0, 5);
+        if (items.length) return items.map(n => '• ' + n.title).join('\n');
       }
       if (/خبر|اخبار|أخبار|news/.test(q)) {
         const items = [...state.news.egypt, ...state.news.world].slice(0, 3);
