@@ -5666,11 +5666,11 @@
         [isAr ? 'المنطقة' : 'Region', (reg ? reg.icon + ' ' : '') + (isAr ? x.region : (reg ? reg.en : x.region))],
         [isAr ? 'الموطن / الحضارة' : 'Origin', D(x.origin)]
       ];
-      if (x.bd) facts.push([isAr ? 'الميلاد' : 'Born', fmtDayMonth(x.bd)]);
-      if (x.dd) facts.push([isAr ? 'الوفاة' : 'Died', fmtDayMonth(x.dd)]);
+      if (x.bd || x.dd) facts.push([isAr ? 'الميلاد • الوفاة' : 'Born • Died', [x.bd ? fmtDayMonth(x.bd) : '—', x.dd ? fmtDayMonth(x.dd) : '—'].join(' • ')]);
+      const oddPair = facts.length % 2 === 1;
       facts.push([isAr ? 'التصنيف' : 'Track', t.icon + ' ' + (isAr ? t.ar : t.en) + (t2 ? ' • ' + t2.icon + ' ' + (isAr ? t2.ar : t2.en) : '')]);
       document.getElementById('personFacts').innerHTML = facts
-        .map(([k, v], i) => `<div class="pf${i === facts.length - 1 ? ' wide' : ''}"><span>${escapeHtml(k)}</span><b>${escapeHtml(v || '—')}</b></div>`).join('');
+        .map(([k, v], i) => `<div class="pf${(i === facts.length - 1 || (oddPair && i === facts.length - 2)) ? ' wide' : ''}"><span>${escapeHtml(k)}</span><b>${escapeHtml(v || '—')}</b></div>`).join('');
       document.getElementById('personBio').textContent = D(x.bio);
       document.getElementById('personAch').innerHTML = (x.ach || []).map((a, i) => `<li><span class="num">${isAr ? arabicDigits(i + 1) : i + 1}</span><p>${escapeHtml(D(a))}</p></li>`).join('');
       document.getElementById('personLegacy').textContent = D(x.legacy);
