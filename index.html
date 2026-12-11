@@ -57,6 +57,7 @@
       --gold-border: rgba(138, 106, 20, 0.30);
       --green: #0E8F5E;
       --red: #B3261E;
+      --blue: #1E66A6;
       --text: #2B2210; /* warm near-black, kept for body-text legibility */
       --muted: #8C7A52;
       --on-gold: #2B2210; /* fixed dark text used on solid gold-accent surfaces, in both modes */
@@ -225,6 +226,72 @@
       border-radius: 8px;
     }
     .sparkline { width: 100%; height: 48px; margin-top: 14px; }
+
+    /* News cards (Egypt / World / Sports lists) — a proper card per
+       story instead of a plain divided row, with a colored category
+       avatar, source + time pills, and a subtle press feedback. */
+    .news-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px;
+      margin-bottom: 8px;
+      border-radius: 16px;
+      background: rgba(var(--glass-rgb), 0.45);
+      border: 1px solid var(--gold-border);
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+    .news-card:active { transform: scale(0.98); background: rgba(var(--glass-rgb), 0.65); }
+    .news-card:last-child { margin-bottom: 0; }
+    .news-card .nc-avatar {
+      flex-shrink: 0;
+      width: 38px; height: 38px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 17px;
+      background: var(--nc-accent-soft, var(--gold-soft));
+      border: 1px solid var(--nc-accent-border, var(--gold-border));
+    }
+    .news-card .nc-body { flex: 1; min-width: 0; }
+    .news-card .nc-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.55;
+      color: var(--text);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .news-card .nc-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+    .news-card .nc-source {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--nc-accent, var(--gold));
+      background: var(--nc-accent-soft, var(--gold-soft));
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .news-card .nc-time { font-size: 10.5px; color: var(--muted); }
+    .news-card .nc-fav {
+      flex-shrink: 0;
+      width: 30px; height: 30px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .news-card[data-cat="world"] { --nc-accent: var(--blue); --nc-accent-soft: rgba(30, 102, 166, 0.14); --nc-accent-border: rgba(30, 102, 166, 0.30); }
+    .news-card[data-cat="sports"] { --nc-accent: var(--green); --nc-accent-soft: rgba(14, 143, 94, 0.14); --nc-accent-border: rgba(14, 143, 94, 0.30); }
 
     /* Compact Today-screen hero + bento cards, so the daily info fits on
        one screen without scrolling. Scoped to these two cards only. */
@@ -1528,12 +1595,12 @@
         dark:  { white1: '#190F14', white2: '#241720', white3: '#33202B', gold1: '#C96D90', gold2: '#E8AFC0', gold3: '#F2A9C4', softRgb: '201, 109, 144', glassRgb: '36, 23, 32' }
       }
     };
-    const LIGHT_TEXT = '#2B2210', LIGHT_MUTED = '#8C7A52', LIGHT_GREEN = '#0E8F5E', LIGHT_RED = '#B3261E';
+    const LIGHT_TEXT = '#2B2210', LIGHT_MUTED = '#8C7A52', LIGHT_GREEN = '#0E8F5E', LIGHT_RED = '#B3261E', LIGHT_BLUE = '#1E66A6';
 
     // Top 9 cryptocurrencies shown after Bitcoin in the Crypto tab (order matches
     // the `altcoins` i18n arrays and the *_prices columns synced from CoinGecko).
     const ALTCOIN_KEYS = ['eth', 'bnb', 'xrp', 'sol', 'doge', 'ada', 'trx', 'ton', 'avax'];
-    const DARK_TEXT = '#F3ECDA', DARK_MUTED = '#B3A58A', DARK_GREEN = '#34D399', DARK_RED = '#F87171';
+    const DARK_TEXT = '#F3ECDA', DARK_MUTED = '#B3A58A', DARK_GREEN = '#34D399', DARK_RED = '#F87171', DARK_BLUE = '#60A5FA';
 
     // Config for the settings panel's show/hide toggles: elIds are card
     // containers; subtab marks a Markets sub-tab button + panel instead.
@@ -2198,6 +2265,7 @@
       r.setProperty('--muted', state.darkMode ? DARK_MUTED : LIGHT_MUTED);
       r.setProperty('--green', state.darkMode ? DARK_GREEN : LIGHT_GREEN);
       r.setProperty('--red', state.darkMode ? DARK_RED : LIGHT_RED);
+      r.setProperty('--blue', state.darkMode ? DARK_BLUE : LIGHT_BLUE);
       const metaTheme = document.querySelector('meta[name="theme-color"]');
       if (metaTheme) metaTheme.setAttribute('content', v.white1);
       // Inline SVG icons use plain attributes (not CSS vars), recolor them directly.
@@ -3431,39 +3499,53 @@
         if (hrs < 24) return isAr ? `منذ ${fmtNum(hrs)} س` : `${hrs}h ago`;
         return isAr ? `منذ ${fmtNum(Math.round(hrs / 24))} ي` : `${Math.round(hrs / 24)}d ago`;
       }
-      function renderNewsList(elId, items) {
+      const NEWS_CARD_STYLE = {
+        egypt: { icon: '🇪🇬', cat: 'egypt' },
+        world: { icon: '🌍', cat: 'world' },
+        sports: { icon: '⚽', cat: 'sports' }
+      };
+      function renderNewsList(elId, items, styleKey) {
         const wrap = document.getElementById(elId);
         if (!wrap) return;
         wrap.innerHTML = '';
         if (!items.length) { wrap.innerHTML = `<p class="muted" style="margin:0;font-size:12px;">${t.noDataYet}</p>`; return; }
+        const style = NEWS_CARD_STYLE[styleKey] || NEWS_CARD_STYLE.egypt;
         const favIds = new Set(getFavorites().map(f => f.id));
-        items.forEach((n, i) => {
+        items.forEach((n) => {
           const fid = 'news:' + n.link;
-          const row = document.createElement('div');
-          row.style.cssText = 'display:flex;align-items:flex-start;gap:6px;padding:8px 0;' + (i > 0 ? 'border-top:1px solid var(--white-3);' : '');
+          const card = document.createElement('div');
+          card.className = 'news-card';
+          card.dataset.cat = style.cat;
+          const avatar = document.createElement('div');
+          avatar.className = 'nc-avatar';
+          avatar.textContent = style.icon;
           const a = document.createElement('a');
           a.href = n.link; a.target = '_blank'; a.rel = 'noopener';
-          a.style.cssText = 'flex:1;min-width:0;text-decoration:none;color:inherit;';
+          a.className = 'nc-body';
+          a.style.textDecoration = 'none'; a.style.color = 'inherit';
           a.innerHTML = `
-            <div style="font-size:13px;font-weight:600;line-height:1.5;">${n.title}</div>
-            <div class="muted" style="font-size:11px;margin-top:4px;">${n.source_name} • ${timeAgoShort(n.pub_date)}</div>`;
+            <div class="nc-title">${escapeHtml(n.title)}</div>
+            <div class="nc-meta">
+              <span class="nc-source">${escapeHtml(n.source_name || '')}</span>
+              <span class="nc-time">${timeAgoShort(n.pub_date)}</span>
+            </div>`;
           const star = document.createElement('button');
-          star.className = 'icon-btn';
-          star.style.cssText = 'width:28px;height:28px;flex-shrink:0;';
+          star.className = 'nc-fav';
           star.textContent = favIds.has(fid) ? '⭐' : '☆';
           star.title = 'favorite';
           star.onclick = (e) => {
             e.preventDefault();
             toggleFavorite({ id: fid, type: 'news', title: n.title, url: n.link, meta: n.source_name });
           };
-          row.appendChild(a);
-          row.appendChild(star);
-          wrap.appendChild(row);
+          card.appendChild(avatar);
+          card.appendChild(a);
+          card.appendChild(star);
+          wrap.appendChild(card);
         });
       }
-      renderNewsList('newsEgyptList', state.news.egypt);
-      renderNewsList('newsWorldList', state.news.world);
-      renderNewsList('sportsNewsList', state.news.sports);
+      renderNewsList('newsEgyptList', state.news.egypt, 'egypt');
+      renderNewsList('newsWorldList', state.news.world, 'world');
+      renderNewsList('sportsNewsList', state.news.sports, 'sports');
 
       // Sports: standings table
       const standWrap = document.getElementById('standingsList');
