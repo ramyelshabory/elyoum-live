@@ -1,0 +1,104 @@
+/* Shared look for the standalone pages (privacy, contact) — same palette,
+   glass cards and typography as the main app. Colors come from CSS variables
+   set by page-theme.js from the visitor's saved palette / dark mode. */
+:root {
+  --white-1: #FFFDF6; --white-2: #F7EEDA; --white-3: #EAE0C2;
+  --gold-1: #C9A227; --gold-2: #ECD78A; --gold-3: #8A6A14;
+  --gold-soft: rgba(138, 106, 20, 0.14);
+  --gold-border: rgba(138, 106, 20, 0.30);
+  --glass-rgb: 255,255,255;
+  --text: #2B2210; --muted: #8C7A52;
+  --on-gold: #2B2210;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+  color: var(--text);
+  line-height: 1.85;
+  padding: 18px 16px 48px;
+  background:
+    radial-gradient(circle at 85% 5%, rgba(236, 215, 138, 0.45), transparent 40%),
+    radial-gradient(circle at 15% 25%, rgba(201, 162, 39, 0.16), transparent 45%),
+    var(--white-1);
+}
+.page { max-width: 720px; margin: 0 auto; }
+
+/* Top bar: brand + actions (mirrors the app header) */
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.brand-icon {
+  width: 40px; height: 40px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 18px;
+  border: 1.5px solid var(--gold-3); background: var(--gold-soft);
+  box-shadow: 0 0 18px rgba(201, 162, 39, 0.25);
+}
+.brand-title { font-size: 19px; font-weight: 700; color: var(--gold-3); line-height: 1.1; }
+.brand-sub { font-size: 11px; color: var(--muted); }
+.actions { display: flex; gap: 8px; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 36px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid var(--gold-border); background: rgba(var(--glass-rgb), 0.06);
+  color: var(--gold-3); font-family: inherit; font-size: 12.5px; font-weight: 700;
+  text-decoration: none; cursor: pointer; transition: background 0.2s;
+}
+.btn:hover { background: var(--gold-soft); }
+
+/* Page hero */
+.hero {
+  display: flex; align-items: center; gap: 14px;
+  padding: 18px; border-radius: 22px; margin-bottom: 14px;
+  color: var(--on-gold);
+  background: radial-gradient(circle at 15% 0%, rgba(255,255,255,0.45), transparent 45%), linear-gradient(135deg, var(--gold-2), var(--gold-1));
+  border: 1px solid var(--gold-3);
+  box-shadow: 0 10px 24px rgba(138, 106, 20, 0.22);
+}
+.hero-ic { width: 52px; height: 52px; border-radius: 16px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 26px; background: rgba(255,255,255,0.45); }
+.hero h1 { margin: 0; font-size: 21px; font-weight: 800; line-height: 1.35; }
+.hero .date { margin: 2px 0 0; font-size: 12px; opacity: 0.8; }
+
+/* Glass cards */
+.glass {
+  background: linear-gradient(135deg, rgba(var(--glass-rgb), 0.72), rgba(236, 215, 138, 0.20));
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--gold-border);
+  border-radius: 22px;
+  padding: 18px;
+  box-shadow: 0 12px 32px rgba(138, 106, 20, 0.14);
+  margin-bottom: 12px;
+}
+.lead { margin: 0; font-size: 14.5px; }
+.sec { display: flex; gap: 12px; align-items: flex-start; }
+.sec-num {
+  width: 32px; height: 32px; border-radius: 10px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 800; color: var(--gold-3);
+  background: var(--gold-soft); border: 1px solid var(--gold-border);
+}
+.sec h2 { margin: 2px 0 6px; font-size: 16px; font-weight: 800; color: var(--text); }
+p, li { font-size: 14px; color: var(--text); }
+.sec p { margin: 0; color: var(--muted); }
+ul { margin: 0; padding-inline-start: 18px; }
+li { color: var(--muted); margin-bottom: 6px; }
+li strong, p strong { color: var(--text); }
+a { color: var(--gold-3); font-weight: 700; }
+
+/* Contact rows */
+.contact-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px; border-radius: 16px; margin-top: 10px;
+  background: rgba(var(--glass-rgb), 0.5); border: 1px solid var(--gold-border);
+  text-decoration: none; color: var(--text);
+}
+.contact-row:active { transform: scale(0.99); }
+.contact-row .ci { width: 38px; height: 38px; border-radius: 12px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 18px; background: var(--gold-soft); border: 1px solid var(--gold-border); }
+.contact-row .ct { display: flex; flex-direction: column; min-width: 0; }
+.contact-row .cl { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+.contact-row .cv { font-size: 14.5px; font-weight: 800; color: var(--gold-3); direction: ltr; text-align: start; }
+.contact-row .go { margin-inline-start: auto; color: var(--gold-3); font-size: 18px; }
+
+.footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 18px; }
+.footer a { margin: 0 8px; text-decoration: none; }
+.hidden { display: none !important; }

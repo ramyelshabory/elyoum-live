@@ -3,97 +3,112 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#FFFDF6">
   <title>تواصل معنا - اليوم مباشر | Contact Us - Elyoum Live</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
-  <style>
-    :root { --bg: #070B19; --card: rgba(255,255,255,0.04); --gold: #F59E0B; --text: #E2E8F0; --muted: #94A3B8; }
-    body {
-      font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
-      background: radial-gradient(circle at top right, #161E38, var(--bg) 60%);
-      color: var(--text);
-      line-height: 1.85;
-      margin: 0;
-      padding: 24px 16px 48px;
-      min-height: 100vh;
-    }
-    .container {
-      max-width: 780px;
-      margin: auto;
-      background: var(--card);
-      backdrop-filter: blur(16px);
-      border: 1px solid rgba(245, 158, 11, 0.25);
-      border-radius: 24px;
-      padding: 28px;
-    }
-    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
-    .btn {
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(245, 158, 11, 0.4);
-      color: var(--gold);
-      padding: 8px 16px;
-      border-radius: 999px;
-      font-family: inherit;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: none;
-      font-size: 13px;
-    }
-    h1 { color: var(--gold); margin: 0 0 6px; font-size: 24px; }
-    h2 { color: #FBBF24; font-size: 18px; margin-top: 24px; }
-    p, li { color: #CBD5E1; font-size: 15px; }
-    .date { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
-    .hidden { display: none; }
-    .contact-card {
-      background: rgba(245, 158, 11, 0.08);
-      border: 1px solid rgba(245, 158, 11, 0.3);
-      border-radius: 16px;
-      padding: 18px 20px;
-      margin-top: 10px;
-    }
-    .contact-row { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 15px; }
-    .contact-row a { color: var(--gold); text-decoration: none; font-weight: 700; }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/page-theme.css">
+  <script src="/page-theme.js"></script>
 </head>
 <body>
-  <div class="container">
+  <div class="page">
     <div class="topbar">
-      <a class="btn" href="/index.html" id="backBtn">← العودة للتطبيق</a>
-      <button class="btn" id="langToggle" onclick="toggleLang()">EN</button>
+      <a class="brand" href="/index.html">
+        <span class="brand-icon">☀️</span>
+        <span>
+          <span class="brand-title" id="brandTitle">اليوم مباشر</span><br>
+          <span class="brand-sub">elyoum.live</span>
+        </span>
+      </a>
+      <div class="actions">
+        <button class="btn" id="langToggle" onclick="toggleLang()">EN</button>
+        <a class="btn" href="/index.html" id="backBtn">العودة للتطبيق ←</a>
+      </div>
     </div>
 
     <div id="arContent">
-      <h1>تواصل معنا</h1>
-      <p class="date">اليوم مباشر (Elyoum Live) • الموقع الرسمي: elyoum.live</p>
-      <p>يسعدنا تواصلك معنا لأي استفسار أو ملاحظة أو مشكلة تقنية تواجهك أثناء استخدام التطبيق أو الموقع.</p>
-
-      <div class="contact-card">
-        <div class="contact-row">📧 البريد الإلكتروني: <a href="mailto:support@elyoum.live">support@elyoum.live</a></div>
-        <div class="contact-row">🌐 الموقع الرسمي: <a href="https://www.elyoum.live">www.elyoum.live</a></div>
+      <div class="hero">
+        <div class="hero-ic">💬</div>
+        <div>
+          <h1>تواصل معنا</h1>
+          <p class="date">اليوم مباشر (Elyoum Live) • الموقع الرسمي: elyoum.live</p>
+        </div>
       </div>
 
-      <h2>فريق التطوير</h2>
-      <p>تطبيق اليوم مباشر من تطوير وإدارة Elshaboury Apps، ونعمل باستمرار على تحديث المحتوى وتحسين تجربة المستخدم.</p>
+      <div class="glass">
+        <p class="lead">يسعدنا تواصلك معنا لأي استفسار أو ملاحظة أو مشكلة تقنية تواجهك أثناء استخدام التطبيق أو الموقع.</p>
+        <a class="contact-row" href="mailto:support@elyoum.live">
+          <span class="ci">📧</span>
+          <span class="ct"><span class="cl">البريد الإلكتروني</span><span class="cv">support@elyoum.live</span></span>
+          <span class="go">‹</span>
+        </a>
+        <a class="contact-row" href="https://www.elyoum.live">
+          <span class="ci">🌐</span>
+          <span class="ct"><span class="cl">الموقع الرسمي</span><span class="cv">www.elyoum.live</span></span>
+          <span class="go">‹</span>
+        </a>
+      </div>
 
-      <h2>سياسة الخصوصية</h2>
-      <p>لمزيد من التفاصيل حول كيفية التعامل مع بياناتك، يرجى مراجعة <a href="/privacy.html" style="color:var(--gold);">سياسة الخصوصية</a>.</p>
+      <div class="glass sec">
+        <span class="sec-num">👥</span>
+        <div>
+          <h2>فريق التطوير</h2>
+          <p>تطبيق اليوم مباشر من تطوير وإدارة Elshaboury Apps، ونعمل باستمرار على تحديث المحتوى وتحسين تجربة المستخدم.</p>
+        </div>
+      </div>
+
+      <div class="glass sec">
+        <span class="sec-num">🔒</span>
+        <div>
+          <h2>سياسة الخصوصية</h2>
+          <p>لمزيد من التفاصيل حول كيفية التعامل مع بياناتك، يرجى مراجعة <a href="/privacy.html">سياسة الخصوصية</a>.</p>
+        </div>
+      </div>
     </div>
 
     <div id="enContent" class="hidden">
-      <h1>Contact Us</h1>
-      <p class="date">Elyoum Live • Official Domain: elyoum.live</p>
-      <p>We'd love to hear from you — questions, feedback, or technical issues with the app or website.</p>
-
-      <div class="contact-card">
-        <div class="contact-row">📧 Email: <a href="mailto:support@elyoum.live">support@elyoum.live</a></div>
-        <div class="contact-row">🌐 Website: <a href="https://www.elyoum.live">www.elyoum.live</a></div>
+      <div class="hero">
+        <div class="hero-ic">💬</div>
+        <div>
+          <h1>Contact Us</h1>
+          <p class="date">Elyoum Live • Official Domain: elyoum.live</p>
+        </div>
       </div>
 
-      <h2>Development Team</h2>
-      <p>Elyoum Live is developed and maintained by Elshaboury Apps. We continuously update content and improve the user experience.</p>
+      <div class="glass">
+        <p class="lead">We'd love to hear from you — questions, feedback, or technical issues with the app or website.</p>
+        <a class="contact-row" href="mailto:support@elyoum.live">
+          <span class="ci">📧</span>
+          <span class="ct"><span class="cl">Email</span><span class="cv">support@elyoum.live</span></span>
+          <span class="go">›</span>
+        </a>
+        <a class="contact-row" href="https://www.elyoum.live">
+          <span class="ci">🌐</span>
+          <span class="ct"><span class="cl">Website</span><span class="cv">www.elyoum.live</span></span>
+          <span class="go">›</span>
+        </a>
+      </div>
 
-      <h2>Privacy Policy</h2>
-      <p>For details on how we handle your data, see our <a href="/privacy.html" style="color:var(--gold);">Privacy Policy</a>.</p>
+      <div class="glass sec">
+        <span class="sec-num">👥</span>
+        <div>
+          <h2>Development Team</h2>
+          <p>Elyoum Live is developed and maintained by Elshaboury Apps. We continuously update content and improve the user experience.</p>
+        </div>
+      </div>
+
+      <div class="glass sec">
+        <span class="sec-num">🔒</span>
+        <div>
+          <h2>Privacy Policy</h2>
+          <p>For details on how we handle your data, see our <a href="/privacy.html">Privacy Policy</a>.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <a href="/privacy.html" id="footPrivacy">سياسة الخصوصية</a>
+      <a href="/index.html" id="footHome">الصفحة الرئيسية</a>
     </div>
   </div>
 
@@ -106,7 +121,10 @@
       document.getElementById('arContent').classList.toggle('hidden', !isAr);
       document.getElementById('enContent').classList.toggle('hidden', isAr);
       document.getElementById('langToggle').textContent = isAr ? 'EN' : 'عربي';
-      document.getElementById('backBtn').textContent = isAr ? '← العودة للتطبيق' : '← Back to App';
+      document.getElementById('backBtn').textContent = isAr ? 'العودة للتطبيق ←' : '← Back to App';
+      document.getElementById('brandTitle').textContent = isAr ? 'اليوم مباشر' : 'Elyoum Live';
+      document.getElementById('footPrivacy').textContent = isAr ? 'سياسة الخصوصية' : 'Privacy policy';
+      document.getElementById('footHome').textContent = isAr ? 'الصفحة الرئيسية' : 'Home';
     }
     function toggleLang() {
       lang = lang === 'ar' ? 'en' : 'ar';

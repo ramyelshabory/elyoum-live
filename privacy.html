@@ -3,96 +3,130 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#FFFDF6">
   <title>سياسة الخصوصية - اليوم مباشر | Privacy Policy - Elyoum Live</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
-  <style>
-    :root { --bg: #070B19; --card: rgba(255,255,255,0.04); --gold: #F59E0B; --text: #E2E8F0; --muted: #94A3B8; }
-    body {
-      font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
-      background: radial-gradient(circle at top right, #161E38, var(--bg) 60%);
-      color: var(--text);
-      line-height: 1.85;
-      margin: 0;
-      padding: 24px 16px 48px;
-      min-height: 100vh;
-    }
-    .container {
-      max-width: 780px;
-      margin: auto;
-      background: var(--card);
-      backdrop-filter: blur(16px);
-      border: 1px solid rgba(245, 158, 11, 0.25);
-      border-radius: 24px;
-      padding: 28px;
-    }
-    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
-    .btn {
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(245, 158, 11, 0.4);
-      color: var(--gold);
-      padding: 8px 16px;
-      border-radius: 999px;
-      font-family: inherit;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: none;
-      font-size: 13px;
-    }
-    h1 { color: var(--gold); margin: 0 0 6px; font-size: 24px; }
-    h2 { color: #FBBF24; font-size: 18px; margin-top: 24px; }
-    p, li { color: #CBD5E1; font-size: 15px; }
-    .date { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
-    .hidden { display: none; }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/page-theme.css">
+  <script src="/page-theme.js"></script>
 </head>
 <body>
-  <div class="container">
+  <div class="page">
     <div class="topbar">
-      <a class="btn" href="/index.html" id="backBtn">← العودة للتطبيق</a>
-      <button class="btn" id="langToggle" onclick="toggleLang()">EN</button>
+      <a class="brand" href="/index.html">
+        <span class="brand-icon">☀️</span>
+        <span>
+          <span class="brand-title" id="brandTitle">اليوم مباشر</span><br>
+          <span class="brand-sub">elyoum.live</span>
+        </span>
+      </a>
+      <div class="actions">
+        <button class="btn" id="langToggle" onclick="toggleLang()">EN</button>
+        <a class="btn" href="/index.html" id="backBtn">العودة للتطبيق ←</a>
+      </div>
     </div>
 
     <div id="arContent">
-      <h1>سياسة الخصوصية لتطبيق اليوم مباشر (Elyoum Live)</h1>
-      <p class="date">آخر تحديث: ديسمبر 2026 • الموقع الرسمي: elyoum.live</p>
-      <p>نحترم خصوصيتك في تطبيق <strong>اليوم مباشر (Elyoum Live)</strong>، وتوضح هذه السياسة كيفية جمع البيانات واستخدامها وحمايتها عند استخدامك للتطبيق أو الموقع الإلكتروني.</p>
+      <div class="hero">
+        <div class="hero-ic">🔒</div>
+        <div>
+          <h1>سياسة الخصوصية</h1>
+          <p class="date">آخر تحديث: ديسمبر 2026 • الموقع الرسمي: elyoum.live</p>
+        </div>
+      </div>
 
-      <h2>1. البيانات التي نستخدمها</h2>
-      <ul>
-        <li><strong>الموقع الجغرافي (اختياري):</strong> يُستخدم فقط لعرض حالة الطقس لمدينتك وتوجيهك إلى أقرب الخدمات عبر خرائط جوجل، ولا يتم تخزين موقعك الدقيق على خوادمنا.</li>
-        <li><strong>تفضيلات الاستخدام:</strong> تُحفظ محلياً على جهازك (مثل اللغة المختارة، البرج المفضل، أو نتائج الحاسبة) لتحسين تجربتك.</li>
-      </ul>
+      <div class="glass">
+        <p class="lead">نحترم خصوصيتك في تطبيق <strong>اليوم مباشر (Elyoum Live)</strong>، وتوضح هذه السياسة كيفية جمع البيانات واستخدامها وحمايتها عند استخدامك للتطبيق أو الموقع الإلكتروني.</p>
+      </div>
 
-      <h2>2. خدمات الأطراف الثالثة</h2>
-      <p>يعتمد التطبيق على مزوّدي خدمات موثوقين لعرض البيانات اللحظية (مثل Supabase لإدارة المحتوى، OpenWeatherMap للطقس، ExchangeRate-API للعملات، وGoogle Maps للخرائط)، وتخضع هذه الخدمات لسياسات الخصوصية الخاصة بها.</p>
+      <div class="glass sec">
+        <span class="sec-num">١</span>
+        <div>
+          <h2>البيانات التي نستخدمها</h2>
+          <ul>
+            <li><strong>الموقع الجغرافي (اختياري):</strong> يُستخدم فقط لعرض حالة الطقس لمدينتك وتوجيهك إلى أقرب الخدمات عبر خرائط جوجل، ولا يتم تخزين موقعك الدقيق على خوادمنا.</li>
+            <li><strong>تفضيلات الاستخدام:</strong> تُحفظ محلياً على جهازك (مثل اللغة المختارة، البرج المفضل، أو نتائج الحاسبة) لتحسين تجربتك.</li>
+          </ul>
+        </div>
+      </div>
 
-      <h2>3. أمان البيانات</h2>
-      <p>لا نقوم ببيع أو مشاركة أي بيانات شخصية للمستخدمين مع أي جهات إعلانية أو أطراف خارجية، ويتم تشفير كافة الاتصالات عبر بروتوكول HTTPS.</p>
+      <div class="glass sec">
+        <span class="sec-num">٢</span>
+        <div>
+          <h2>خدمات الأطراف الثالثة</h2>
+          <p>يعتمد التطبيق على مزوّدي خدمات موثوقين لعرض البيانات اللحظية (مثل Supabase لإدارة المحتوى، OpenWeatherMap للطقس، ExchangeRate-API للعملات، وGoogle Maps للخرائط)، وتخضع هذه الخدمات لسياسات الخصوصية الخاصة بها.</p>
+        </div>
+      </div>
 
-      <h2>4. التواصل معنا</h2>
-      <p>لأي استفسار يتعلق بالخصوصية أو طلب حذف البيانات، يرجى التواصل عبر البريد الإلكتروني: <strong>support@elyoum.live</strong></p>
+      <div class="glass sec">
+        <span class="sec-num">٣</span>
+        <div>
+          <h2>أمان البيانات</h2>
+          <p>لا نقوم ببيع أو مشاركة أي بيانات شخصية للمستخدمين مع أي جهات إعلانية أو أطراف خارجية، ويتم تشفير كافة الاتصالات عبر بروتوكول HTTPS.</p>
+        </div>
+      </div>
+
+      <div class="glass sec">
+        <span class="sec-num">٤</span>
+        <div>
+          <h2>التواصل معنا</h2>
+          <p>لأي استفسار يتعلق بالخصوصية أو طلب حذف البيانات، يرجى التواصل عبر البريد الإلكتروني: <a href="mailto:support@elyoum.live">support@elyoum.live</a></p>
+        </div>
+      </div>
     </div>
 
     <div id="enContent" class="hidden">
-      <h1>Privacy Policy — Elyoum Live</h1>
-      <p class="date">Last Updated: December 2026 • Official Domain: elyoum.live</p>
-      <p>At <strong>Elyoum Live</strong>, we respect your privacy. This policy explains what data we use and how we protect it when you use our mobile app or web application.</p>
+      <div class="hero">
+        <div class="hero-ic">🔒</div>
+        <div>
+          <h1>Privacy Policy</h1>
+          <p class="date">Last Updated: December 2026 • Official Domain: elyoum.live</p>
+        </div>
+      </div>
 
-      <h2>1. Information We Use</h2>
-      <ul>
-        <li><strong>Location (Optional):</strong> Used solely to display local weather for your city and open nearby places in Google Maps. Your exact coordinates are never stored on our servers.</li>
-        <li><strong>App Preferences:</strong> Saved locally on your device (such as selected language, preferred zodiac sign, or calculator inputs) to enhance your experience.</li>
-      </ul>
+      <div class="glass">
+        <p class="lead">At <strong>Elyoum Live</strong>, we respect your privacy. This policy explains what data we use and how we protect it when you use our mobile app or web application.</p>
+      </div>
 
-      <h2>2. Third-Party Services</h2>
-      <p>Elyoum Live integrates trusted providers for live data (including Supabase for content delivery, OpenWeatherMap for weather, ExchangeRate-API for currencies, and Google Maps for nearby navigation), governed by their respective privacy policies.</p>
+      <div class="glass sec">
+        <span class="sec-num">1</span>
+        <div>
+          <h2>Information We Use</h2>
+          <ul>
+            <li><strong>Location (Optional):</strong> Used solely to display local weather for your city and open nearby places in Google Maps. Your exact coordinates are never stored on our servers.</li>
+            <li><strong>App Preferences:</strong> Saved locally on your device (such as selected language, preferred zodiac sign, or calculator inputs) to enhance your experience.</li>
+          </ul>
+        </div>
+      </div>
 
-      <h2>3. Data Security</h2>
-      <p>We do not sell or trade personal user data to third parties. All communication between the app and servers is encrypted via HTTPS.</p>
+      <div class="glass sec">
+        <span class="sec-num">2</span>
+        <div>
+          <h2>Third-Party Services</h2>
+          <p>Elyoum Live integrates trusted providers for live data (including Supabase for content delivery, OpenWeatherMap for weather, ExchangeRate-API for currencies, and Google Maps for nearby navigation), governed by their respective privacy policies.</p>
+        </div>
+      </div>
 
-      <h2>4. Contact Us</h2>
-      <p>For privacy inquiries or data deletion requests, contact us at: <strong>support@elyoum.live</strong></p>
+      <div class="glass sec">
+        <span class="sec-num">3</span>
+        <div>
+          <h2>Data Security</h2>
+          <p>We do not sell or trade personal user data to third parties. All communication between the app and servers is encrypted via HTTPS.</p>
+        </div>
+      </div>
+
+      <div class="glass sec">
+        <span class="sec-num">4</span>
+        <div>
+          <h2>Contact Us</h2>
+          <p>For privacy inquiries or data deletion requests, contact us at: <a href="mailto:support@elyoum.live">support@elyoum.live</a></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <a href="/contact.html" id="footContact">تواصل معنا</a>
+      <a href="/index.html" id="footHome">الصفحة الرئيسية</a>
     </div>
   </div>
 
@@ -105,7 +139,10 @@
       document.getElementById('arContent').classList.toggle('hidden', !isAr);
       document.getElementById('enContent').classList.toggle('hidden', isAr);
       document.getElementById('langToggle').textContent = isAr ? 'EN' : 'عربي';
-      document.getElementById('backBtn').textContent = isAr ? '← العودة للتطبيق' : '← Back to App';
+      document.getElementById('backBtn').textContent = isAr ? 'العودة للتطبيق ←' : '← Back to App';
+      document.getElementById('brandTitle').textContent = isAr ? 'اليوم مباشر' : 'Elyoum Live';
+      document.getElementById('footContact').textContent = isAr ? 'تواصل معنا' : 'Contact us';
+      document.getElementById('footHome').textContent = isAr ? 'الصفحة الرئيسية' : 'Home';
     }
     function toggleLang() {
       lang = lang === 'ar' ? 'en' : 'ar';
