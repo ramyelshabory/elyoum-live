@@ -790,6 +790,25 @@
     #secBento .bento-divider { margin: 0 8px; }
     #secBento .bento-cell .trend-up, #secBento .bento-cell .trend-down { margin-top: 2px; }
     #secBento .bento-wide { flex-direction: row; justify-content: center; gap: 10px; padding: 5px 12px; min-height: 0; }
+    /* 3D push-button look for the idea-log card */
+    #secBento .bento-wide {
+      background: linear-gradient(180deg, var(--gold-2) 0%, var(--gold-1) 100%);
+      border: 1px solid var(--gold-3);
+      border-bottom: 4px solid var(--gold-3);
+      border-radius: 16px;
+      box-shadow: 0 5px 0 rgba(0,0,0,0.10), 0 8px 14px rgba(138,106,20,0.28), inset 0 1px 0 rgba(255,255,255,0.65), inset 0 -2px 4px rgba(0,0,0,0.08);
+      backdrop-filter: none; -webkit-backdrop-filter: none;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, border-bottom-width 0.08s ease;
+    }
+    #secBento .bento-wide:active {
+      transform: translateY(3px);
+      border-bottom-width: 1px;
+      box-shadow: 0 1px 0 rgba(0,0,0,0.10), 0 2px 5px rgba(138,106,20,0.25), inset 0 2px 4px rgba(0,0,0,0.14);
+    }
+    #secBento .bento-wide .card-label, #secBento .bento-wide .bw-sub { color: var(--on-gold); }
+    #secBento .bento-wide .card-label { font-weight: 800; }
+    #secBento .bento-wide .bw-sub { opacity: 0.8; }
+    #secBento .bento-wide .ic.sm { background: rgba(255,255,255,0.45); border-color: rgba(43,34,16,0.25); }
     #secBento .bento-wide .card-label { align-self: auto; margin: 0; font-size: 13.2px; }
     #secBento .bento-wide .bw-sub { font-size: 12.65px; margin: 0; line-height: 1.4; }
     #secHero .weather-city { font-size: 11px; font-weight: 700; color: var(--gold); margin-bottom: 2px; }
