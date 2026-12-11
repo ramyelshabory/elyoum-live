@@ -1347,6 +1347,7 @@
         <button class="icon-btn" onclick="closeNumbersModal()">✕</button>
       </div>
       <input type="text" id="numbersSearchInput" class="input-field" style="width:100%;margin-top:4px;" oninput="renderNumbersList()" />
+      <select id="numbersCatFilter" class="input-field" style="width:100%;margin-top:8px;" onchange="renderNumbersList()"></select>
       <div id="numbersFavWrap" style="margin-top:12px;"></div>
       <div id="numbersListWrap" style="margin-top:4px;max-height:52vh;overflow-y:auto;"></div>
       <p class="muted" id="numbersDisclaimer" style="font-size:10.5px;margin-top:12px;line-height:1.6;"></p>
@@ -4748,6 +4749,13 @@
       document.getElementById('numbersDisclaimer').textContent = isAr
         ? 'الأرقام مجمّعة من مصادر رسمية ومعلنة للجمهور وقد تتغيّر دون إشعار مسبق من الجهات المعنية.'
         : 'Numbers are collected from official, publicly announced sources and may change without notice.';
+      const catSel = document.getElementById('numbersCatFilter');
+      catSel.innerHTML =
+        '<option value="">' + (isAr ? 'كل التصنيفات' : 'All Categories') + '</option>' +
+        NUMBER_CATEGORIES.map((cat) => (
+          '<option value="' + cat.id + '">' + cat.icon + ' ' + escapeHtml(isAr ? cat.ar : cat.en) + '</option>'
+        )).join('');
+      catSel.value = '';
       renderNumbersList();
       document.getElementById('numbersModal').classList.add('open');
     }
@@ -4781,13 +4789,14 @@
     function renderNumbersList() {
       const isAr = state.lang !== 'en';
       const q = normalizeAr(document.getElementById('numbersSearchInput').value);
+      const catFilter = document.getElementById('numbersCatFilter').value;
       const favIds = getFavNumberIds();
 
-      // Favorites row (always visible, independent of search, so the
-      // pinned quick-dial numbers stay one tap away).
+      // Favorites row (only when not searching/filtering, so the
+      // pinned quick-dial numbers stay one tap away by default).
       const favWrap = document.getElementById('numbersFavWrap');
       const favs = IMPORTANT_NUMBERS.filter((n) => favIds.includes(n.id));
-      if (!q && favs.length) {
+      if (!q && !catFilter && favs.length) {
         favWrap.innerHTML =
           '<div class="muted" style="font-size:11px;margin-bottom:6px;">⭐ ' + (isAr ? 'المفضلة' : 'Favorites') + '</div>' +
           '<div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;">' +
@@ -4811,6 +4820,7 @@
 
       let html = '';
       NUMBER_CATEGORIES.forEach((cat) => {
+        if (catFilter && cat.id !== catFilter) return;
         const items = IMPORTANT_NUMBERS.filter((n) => n.cat === cat.id && matches(n));
         if (!items.length) return;
         html += '<div style="color:var(--gold);font-weight:700;font-size:12px;margin:14px 0 6px;">' + cat.icon + ' ' + (isAr ? cat.ar : cat.en) + '</div>';
