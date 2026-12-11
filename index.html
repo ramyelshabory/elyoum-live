@@ -783,6 +783,8 @@
     #secBento .bento-cell[onclick] { cursor: pointer; }
     #secBento .bento-cell[onclick]:active { transform: scale(0.98); }
     #secBento .card-label { font-size: 11.5px; font-weight: 600; margin-bottom: 3px; gap: 6px; }
+    /* icon + title row pinned to the card's start edge so all six icons line up */
+    #secBento .bento-cell .card-label { align-self: stretch; justify-content: flex-start; }
     #secBento .med-price { font-size: 16px; line-height: 1.15; }
     #secBento .ic.sm { width: 19px; height: 19px; font-size: 10.5px; border-radius: 6px; }
     #secBento .bento-divider { margin: 0 8px; }
