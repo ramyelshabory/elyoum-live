@@ -777,15 +777,11 @@
           <div class="qt-icon">💬</div>
           <div class="qt-label" data-i18n="askTitle">اسألني</div>
         </div>
-        <div class="quick-tile" onclick="navigateToResult('more','news')">
-          <div class="qt-icon">📰</div>
-          <div class="qt-label" data-i18n="moreNews">الأخبار</div>
-        </div>
         <div class="quick-tile" onclick="navigateToResult('more','sports')">
           <div class="qt-icon">🏆</div>
           <div class="qt-label" data-i18n="moreSports">الرياضة</div>
         </div>
-        <div class="quick-tile" onclick="navigateToResult('more','opportunities')">
+        <div class="quick-tile" onclick="navigateToResult('services')">
           <div class="qt-icon">💼</div>
           <div class="qt-label" data-i18n="moreOpportunities">الفرص</div>
         </div>
@@ -1147,12 +1143,11 @@
       </div>
     </main>
 
-    <!-- TAB 5: MORE (News, Sports, Trending, Services, Opportunities) -->
+    <!-- TAB 5: MORE (News, Sports, Trending, Favorites) -->
     <main id="tab-more" class="section">
       <div class="glass sub-tabs">
         <button class="sub-tab active" data-subtab2="news" onclick="switchMoreTab('news', this)" data-i18n="moreNews">الأخبار</button>
         <button class="sub-tab" data-subtab2="sports" onclick="switchMoreTab('sports', this)" data-i18n="moreSports">الرياضة</button>
-        <button class="sub-tab" data-subtab2="opportunities" onclick="switchMoreTab('opportunities', this)" data-i18n="moreOpportunities">الفرص</button>
         <button class="sub-tab" data-subtab2="favorites" onclick="switchMoreTab('favorites', this)" data-i18n="favoritesTab">المفضلة</button>
       </div>
 
@@ -1187,13 +1182,6 @@
         </div>
       </div>
 
-      <div id="mo-opportunities" style="display:none;">
-        <div class="glass">
-          <div style="color:var(--gold);font-weight:700;font-size:13px;margin-bottom:10px;">💼 <span data-i18n="opportunitiesTitle">وظائف واستثمار</span></div>
-          <div class="chip-wrap" id="opportunitiesChips"></div>
-        </div>
-      </div>
-
       <div id="mo-favorites" style="display:none;">
         <div class="glass">
           <div style="color:var(--gold);font-weight:700;font-size:13px;margin-bottom:10px;">⭐ <span data-i18n="favoritesTab">المفضلة</span></div>
@@ -1207,6 +1195,10 @@
       <div class="glass">
         <div style="color:var(--gold);font-weight:700;font-size:13px;margin-bottom:10px;">🏛️ <span data-i18n="servicesTitle">أهم الخدمات الحكومية الإلكترونية</span></div>
         <div class="svc-grid" id="servicesChips"></div>
+      </div>
+      <div class="glass mt-14">
+        <div style="color:var(--gold);font-weight:700;font-size:13px;margin-bottom:10px;">💼 <span data-i18n="opportunitiesTitle">وظائف واستثمار</span></div>
+        <div class="chip-wrap" id="opportunitiesChips"></div>
       </div>
       <div class="glass mt-14" id="secNearby">
         <div style="font-weight:700;font-size:14px;margin-bottom:6px;">📍 <span data-i18n="nearbyTitle">حولك الآن • خرائط جوجل</span></div>
@@ -3769,7 +3761,7 @@
     }
 
     function switchMoreTab(id, btn) {
-      ['news', 'sports', 'opportunities', 'favorites'].forEach(k => {
+      ['news', 'sports', 'favorites'].forEach(k => {
         document.getElementById('mo-' + k).style.display = k === id ? 'block' : 'none';
       });
       document.querySelectorAll('#tab-more .sub-tab').forEach(b => b.classList.remove('active'));
@@ -3985,7 +3977,7 @@
         idx.push({ title: `${f.homeTeam || ''} vs ${f.awayTeam || ''}`, subtitle: isAr ? 'مباريات' : 'Fixtures', tab: 'more', subtab: 'sports' });
       });
       (t.services || []).forEach((s) => idx.push({ title: s.label, subtitle: isAr ? 'الخدمات' : 'Services', tab: 'services', url: s.url }));
-      (t.opportunities || []).forEach((s) => idx.push({ title: s.label, subtitle: isAr ? 'الفرص' : 'Opportunities', tab: 'more', subtab: 'opportunities', url: s.url }));
+      (t.opportunities || []).forEach((s) => idx.push({ title: s.label, subtitle: isAr ? 'الفرص' : 'Opportunities', tab: 'services', url: s.url }));
       idx.push({ title: t.storyTag, subtitle: isAr ? 'عالم الإلهام' : 'Inspiration', tab: 'inspire' });
       idx.push({ title: t.horoscopesTitle || (isAr ? 'الأبراج اليومية' : 'Daily horoscopes'), subtitle: isAr ? 'عالم الإلهام' : 'Inspiration', tab: 'inspire' });
       idx.push({ title: isAr ? 'طور القمر' : 'Moon phase', subtitle: isAr ? 'عالم الإلهام' : 'Inspiration', tab: 'inspire' });
