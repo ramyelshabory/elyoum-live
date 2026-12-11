@@ -736,7 +736,74 @@
     .footer-links a { color: var(--gold); text-decoration: none; margin: 0 8px; }
     .mt-14 { margin-top: 14px; }
     .muted { color: var(--muted); font-size: 13px; line-height: 1.65; }
-  </style>
+
+    /* ===== Today screen: unified, more polished layout system ===== */
+    .num { font-variant-numeric: tabular-nums; letter-spacing: 0.2px; }
+    .ic {
+      width: 32px; height: 32px; flex-shrink: 0;
+      border-radius: 10px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 16px; line-height: 1;
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+    }
+    .ic.sm { width: 22px; height: 22px; border-radius: 7px; font-size: 11.5px; }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .card-head .ch-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .card-head .ch-name { font-weight: 700; font-size: 14.5px; color: var(--text); line-height: 1.3; }
+    .card-head .ch-sub { font-size: 11px; color: var(--muted); font-weight: 500; margin-top: 1px; }
+    .card-head.compact { margin-bottom: 8px; }
+    .card-head.compact .ch-title { gap: 7px; }
+    .card-head.compact .ch-name { font-size: 12.5px; }
+    .soft-divider { border: 0; height: 1px; background: var(--white-3); margin: 14px 0; }
+    .kicker { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--gold); }
+
+    .sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin: 22px 4px 12px; }
+    .sec-head h2 { margin: 0; font-size: 15.5px; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 8px; }
+    .sec-head h2::before { content: ''; width: 4px; height: 17px; border-radius: 4px; background: var(--gold-1); }
+    .sec-head p { margin: 3px 0 0; padding-inline-start: 12px; font-size: 11.5px; color: var(--muted); }
+
+    /* Hero */
+    #secHero { padding: 16px 16px 14px; }
+    #secHero .hero-row { align-items: stretch; gap: 14px; }
+    #secHero .date-main { font-size: 16px; font-weight: 700; margin-bottom: 1px; }
+    #secHero .date-hijri { font-size: 11.5px; margin-bottom: 8px; }
+    #secHero .hero-clock { font-size: 24px; font-weight: 700; color: var(--gold); line-height: 1.15; margin-bottom: 8px; }
+    #secHero .weather-box {
+      min-width: 84px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding-inline-start: 14px; border-inline-start: 1px solid var(--white-3);
+    }
+    #secHero .weather-temp { font-size: 22px; margin-top: 2px; }
+    #secHero .weather-desc { font-size: 11px; }
+
+    /* Bento (prayer / idea log + four market cards) */
+    #secBento { margin-top: 14px; gap: 12px; }
+    #secBento .bento-cell { padding: 12px 10px; min-height: 86px; transition: transform 0.12s ease, box-shadow 0.12s ease; }
+    #secBento .bento-cell[onclick] { cursor: pointer; }
+    #secBento .bento-cell[onclick]:active { transform: scale(0.98); }
+    #secBento .card-label { font-size: 11.5px; font-weight: 600; margin-bottom: 6px; gap: 6px; }
+    #secBento .med-price { font-size: 16px; line-height: 1.25; }
+    #secBento .bento-divider { margin: 0 8px; }
+    #secBento .bento-cell .trend-up, #secBento .bento-cell .trend-down { margin-top: 5px; }
+
+    /* Quick shortcuts */
+    .quick-scroll { gap: 14px 4px; padding: 0 2px 4px; }
+    .quick-tile .qt-icon {
+      width: 48px; height: 48px; border-radius: 15px; font-size: 20px;
+      background: linear-gradient(145deg, rgba(var(--glass-rgb), 0.75), var(--gold-soft));
+      box-shadow: 0 4px 12px rgba(138, 106, 20, 0.10);
+    }
+    .quick-tile .qt-label { font-size: 11px; }
+
+    /* Content cards */
+    #tab-home .grid-2 { gap: 12px; margin-top: 14px; }
+    #tab-home .grid-2 > .glass { padding: 14px; }
+    #secTip .story-title { font-size: 15.5px; font-weight: 700; line-height: 1.6; margin: 4px 0 6px; }
+    #secMoon .moon-orb {
+      width: 64px; height: 64px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-size: 36px;
+      background: var(--gold-soft); border: 1px solid var(--gold-border);
+    }
 </head>
 <body>
   <div class="app-shell">
@@ -782,7 +849,7 @@
           <div>
             <div class="date-main" id="gregDate"></div>
             <div class="date-hijri" id="hijriDate"></div>
-            <div style="font-size:19px;font-weight:700;color:var(--gold);margin-top:4px;letter-spacing:0.5px;" id="liveClock">--:--:--</div>
+            <div class="hero-clock num" id="liveClock">--:--:--</div>
             <span class="pill-badge">● <span data-i18n="cairoLabel">القاهرة</span> • <span id="lastUpdated"></span></span>
           </div>
           <div class="weather-box">
@@ -795,45 +862,48 @@
 
       <div class="bento" id="secBento">
         <div class="bento-top-row">
-          <div class="glass bento-cell" style="padding:10px 14px;cursor:pointer;" onclick="navigateToResult('prayer')">
-            <div class="card-label" style="margin-bottom:3px;">🕌 <span data-i18n="prayerTimesCardTitle">مواقيت الصلاة</span></div>
-            <div class="med-price" style="color:var(--gold);font-size:14px;" id="homeBentoPrayerName">—</div>
-            <span class="trend-up" id="homeBentoPrayerCountdown">—</span>
+          <div class="glass bento-cell" onclick="navigateToResult('prayer')">
+            <div class="card-label"><span class="ic sm">🕌</span><span data-i18n="prayerTimesCardTitle">مواقيت الصلاة</span></div>
+            <div class="med-price" style="color:var(--gold);font-size:15px;" id="homeBentoPrayerName">—</div>
+            <span class="trend-up num" id="homeBentoPrayerCountdown">—</span>
           </div>
-          <div class="glass bento-cell" style="padding:10px 14px;cursor:pointer;" onclick="navigateToResult('remind','voice')">
-            <div class="card-label" style="margin-bottom:3px;">🔔 <span data-i18n="ideaLogCardTitle">سجل أفكارك</span></div>
-            <div class="muted" style="font-size:10.5px;" data-i18n="remindCardSub">مهامك وتذكيراتك وملاحظاتك</div>
+          <div class="glass bento-cell" onclick="navigateToResult('remind','voice')">
+            <div class="card-label"><span class="ic sm">🔔</span><span data-i18n="ideaLogCardTitle">سجل أفكارك</span></div>
+            <div class="muted" style="font-size:11px;line-height:1.5;" data-i18n="remindCardSub">مهامك وتذكيراتك وملاحظاتك</div>
           </div>
         </div>
 
         <div class="bento-divider"></div>
 
         <div class="bento-grid-4">
-          <div class="glass bento-cell" style="padding:10px 14px;">
-            <div class="card-label" style="margin-bottom:3px;">🪙 <span data-i18n="gold21">الذهب عيار 21</span></div>
-            <div class="med-price" id="homeGold21">3,750</div>
-            <span class="trend-up" id="homeGold21Trend">+0.4%</span>
+          <div class="glass bento-cell" onclick="navigateToResult('markets','metals')">
+            <div class="card-label"><span class="ic sm">🪙</span><span data-i18n="gold21">الذهب عيار 21</span></div>
+            <div class="med-price num" id="homeGold21">3,750</div>
+            <span class="trend-up num" id="homeGold21Trend">+0.4%</span>
           </div>
-          <div class="glass bento-cell" style="padding:10px 14px;">
-            <div class="card-label" style="margin-bottom:3px;">💵 <span data-i18n="usd">الدولار</span></div>
-            <div class="med-price" id="homeUsd">49.20</div>
-            <span class="trend-up" id="homeUsdTrend">+0.05</span>
+          <div class="glass bento-cell" onclick="navigateToResult('markets','fx')">
+            <div class="card-label"><span class="ic sm">💵</span><span data-i18n="usd">الدولار</span></div>
+            <div class="med-price num" id="homeUsd">49.20</div>
+            <span class="trend-up num" id="homeUsdTrend">+0.05</span>
           </div>
-          <div class="glass bento-cell" style="padding:10px 14px;cursor:pointer;" onclick="navigateToResult('markets','crypto')">
-            <div class="card-label" style="margin-bottom:3px;">₿ <span data-i18n="btcLabelShort">بيتكوين</span></div>
-            <div class="med-price" id="homeBtc">—</div>
+          <div class="glass bento-cell" onclick="navigateToResult('markets','crypto')">
+            <div class="card-label"><span class="ic sm">₿</span><span data-i18n="btcLabelShort">بيتكوين</span></div>
+            <div class="med-price num" id="homeBtc">—</div>
+            <span class="trend-up num" style="visibility:hidden;" aria-hidden="true">—</span>
           </div>
-          <div class="glass bento-cell" style="padding:10px 14px;cursor:pointer;" onclick="navigateToResult('markets','indices')">
-            <div class="card-label" style="margin-bottom:3px;">🇪🇬 <span data-i18n="egx30Label">مؤشر EGX30</span></div>
-            <div class="med-price" id="homeEgx30">—</div>
-            <span class="trend-up" id="homeEgx30Trend">+0.3%</span>
+          <div class="glass bento-cell" onclick="navigateToResult('markets','indices')">
+            <div class="card-label"><span class="ic sm">📈</span><span data-i18n="egx30Label">مؤشر EGX30</span></div>
+            <div class="med-price num" id="homeEgx30">—</div>
+            <span class="trend-up num" id="homeEgx30Trend">+0.3%</span>
           </div>
         </div>
       </div>
 
-      <div style="text-align:center;margin:14px 0 6px;">
-        <h2 style="margin:0;font-size:20px;color:var(--gold);" data-i18n="launcherTitle">معلوماتك اليومية</h2>
-        <p class="muted" style="margin:4px 0 0;font-size:13px;" data-i18n="launcherSubtitle">كل المعلومات المهمة في مكان واحد</p>
+      <div class="sec-head">
+        <div>
+          <h2 data-i18n="launcherTitle">معلوماتك اليومية</h2>
+          <p data-i18n="launcherSubtitle">كل المعلومات المهمة في مكان واحد</p>
+        </div>
       </div>
       <div class="quick-scroll" id="quickShortcuts">
         <div class="quick-tile" onclick="navigateToResult('markets')">
@@ -879,16 +949,20 @@
       </div>
 
       <div class="glass mt-14" id="secTip">
-        <div class="list-row" style="margin-bottom:8px;">
-          <div style="font-weight:700;color:var(--gold);font-size:15px;">✨ <span data-i18n="tipTitle">نصيحة وقصة اليوم</span></div>
-          <button class="icon-btn" style="width:32px;height:32px;" onclick="shareTip()">↗</button>
+        <div class="card-head">
+          <div class="ch-title">
+            <span class="ic">✨</span>
+            <div class="ch-name" data-i18n="tipTitle">نصيحة وقصة اليوم</div>
+          </div>
+          <button class="icon-btn" style="width:32px;height:32px;" onclick="shareTip()" aria-label="Share">↗</button>
         </div>
-        <p class="muted" id="homeTip" style="margin:0 0 12px;"></p>
-        <div class="list-row" style="margin-bottom:6px;">
-          <span style="color:var(--gold);font-weight:700;font-size:13px;">🏆 <span data-i18n="storyTag">قصة نجاح اليوم</span></span>
+        <p class="muted" id="homeTip" style="margin:0;"></p>
+        <hr class="soft-divider">
+        <div class="list-row" style="margin-bottom:4px;">
+          <span class="kicker">🏆 <span data-i18n="storyTag">قصة نجاح اليوم</span></span>
           <span class="pill-badge" data-i18n="readTime" id="storyFreshBadge">قراءة في دقيقتين</span>
         </div>
-        <div style="font-size:16px;font-weight:700;margin-bottom:6px;" id="storyTitle"></div>
+        <div class="story-title" id="storyTitle"></div>
         <p class="muted" id="storySummary" style="margin:0 0 14px;"></p>
         <button class="gold-btn" onclick="openStoryModal()">
           <span data-i18n="readStory">اقرأ القصة</span> ←
@@ -897,36 +971,44 @@
 
       <div class="grid-2 mt-14">
         <div class="glass" id="secOnThisDay">
-          <div style="color:var(--gold);font-weight:700;font-size:12px;margin-bottom:8px;">📅 <span data-i18n="onThisDay">حدث في مثل هذا اليوم</span></div>
-          <p class="muted" id="onThisDayText" style="margin:0;font-size:12px;"></p>
+          <div class="card-head compact">
+            <div class="ch-title"><span class="ic sm">📅</span><div class="ch-name" data-i18n="onThisDay">حدث في مثل هذا اليوم</div></div>
+          </div>
+          <p class="muted" id="onThisDayText" style="margin:0;font-size:12px;line-height:1.7;"></p>
         </div>
         <div class="glass" id="secRiddle">
-          <div style="color:var(--gold);font-weight:700;font-size:12px;margin-bottom:8px;">💡 <span data-i18n="riddleTitle">فزورة اليوم</span></div>
-          <div id="riddleQ" style="font-size:12px;margin-bottom:8px;"></div>
+          <div class="card-head compact">
+            <div class="ch-title"><span class="ic sm">💡</span><div class="ch-name" data-i18n="riddleTitle">فزورة اليوم</div></div>
+          </div>
+          <div id="riddleQ" style="font-size:12.5px;line-height:1.7;margin-bottom:4px;"></div>
           <div class="chip-wrap" id="riddleOpts"></div>
         </div>
       </div>
 
       <div class="glass mt-14" id="secPoll">
-        <div style="color:var(--gold);font-weight:700;font-size:13px;margin-bottom:6px;">📊 <span data-i18n="pollTitle">استطلاع اليوم</span></div>
-        <div id="pollQuestion" style="font-size:14px;font-weight:600;margin-bottom:6px;"></div>
+        <div class="card-head">
+          <div class="ch-title"><span class="ic">📊</span><div class="ch-name" data-i18n="pollTitle">استطلاع اليوم</div></div>
+        </div>
+        <div id="pollQuestion" style="font-size:14px;font-weight:600;line-height:1.6;margin-bottom:4px;"></div>
         <button class="poll-opt" id="pollYes" onclick="votePoll('yes')"><span data-i18n="yes">نعم</span><span id="pollYesPct"></span></button>
         <button class="poll-opt" id="pollNo" onclick="votePoll('no')"><span data-i18n="no">لا</span><span id="pollNoPct"></span></button>
       </div>
 
       <div class="glass mt-14" id="secMoon">
-        <div class="hero-row">
-          <div style="font-size:44px;">🌘</div>
+        <div class="hero-row" style="justify-content:flex-start;gap:14px;">
+          <div class="moon-orb">🌘</div>
           <div style="flex:1;">
-            <div style="font-size:12px;color:var(--gold);" data-i18n="moonTitle">طور القمر اليوم</div>
-            <div style="font-size:16px;font-weight:700;margin:4px 0;" data-i18n="moonFull">هلال متناقص • الإضاءة 24%</div>
+            <div class="kicker" data-i18n="moonTitle">طور القمر اليوم</div>
+            <div style="font-size:15.5px;font-weight:700;margin:4px 0;" data-i18n="moonFull">هلال متناقص • الإضاءة 24%</div>
             <div class="muted" style="font-size:12px;" data-i18n="moonFact">يقترب القمر من نهاية الدورة القمرية وبداية شهر هجري جديد.</div>
           </div>
         </div>
       </div>
 
       <div class="glass mt-14" id="secHoroscopes">
-        <div style="color:var(--gold);font-weight:700;font-size:14px;margin-bottom:10px;">✨ <span data-i18n="horoscopesTitle">الأبراج اليومية</span></div>
+        <div class="card-head">
+          <div class="ch-title"><span class="ic">♈</span><div class="ch-name" data-i18n="horoscopesTitle">الأبراج اليومية</div></div>
+        </div>
         <div class="zodiac-calc-row">
           <input type="date" class="input-field" id="zodiacBirthInput" style="margin-top:0;flex:1;">
           <button class="gold-btn" id="zodiacCalcBtn" onclick="calcZodiacFromBirthdate()" data-i18n="zodiacCalcBtn">احسب برجي</button>
@@ -947,8 +1029,15 @@
       </div>
 
       <div class="glass mt-14" id="secStoryLibrary">
-        <div style="color:var(--gold);font-weight:700;font-size:14px;margin-bottom:4px;">📚 <span data-i18n="libraryTitle">مكتبة الإلهام</span></div>
-        <p class="muted" style="font-size:12px;margin:0 0 10px;" data-i18n="libraryDesc">محتوى أصلي بأسلوبنا، منظّم في أربعة أقسام — جرّب كل تبويب.</p>
+        <div class="card-head">
+          <div class="ch-title">
+            <span class="ic">📚</span>
+            <div>
+              <div class="ch-name" data-i18n="libraryTitle">مكتبة الإلهام</div>
+              <div class="ch-sub" data-i18n="libraryDesc">محتوى أصلي بأسلوبنا، منظّم في أربعة أقسام — جرّب كل تبويب.</div>
+            </div>
+          </div>
+        </div>
         <div class="sub-tabs" style="margin-bottom:10px;flex-wrap:wrap;">
           <button class="sub-tab active" data-libtab="experiences" onclick="switchLibraryTab('experiences', this)" data-i18n="libTabExperiences">تجارب ملهمة</button>
           <button class="sub-tab" data-libtab="personalities" onclick="switchLibraryTab('personalities', this)" data-i18n="libTabPersonalities">شخصيات ملهمة</button>
@@ -3704,7 +3793,7 @@
         document.getElementById('homeEgx30').textContent = fmtNum(egx30.value);
         const egx30Pct = egx30.changePercent || 0;
         const egx30PctEl = document.getElementById('homeEgx30Trend');
-        egx30PctEl.className = egx30Pct >= 0 ? 'trend-up' : 'trend-down';
+        egx30PctEl.className = (egx30Pct >= 0 ? 'trend-up' : 'trend-down') + ' num';
         egx30PctEl.textContent = (egx30Pct >= 0 ? '+' : '') + fmtNum(egx30Pct.toFixed(2)) + '%';
       }
 
