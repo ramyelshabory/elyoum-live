@@ -156,7 +156,7 @@
     /* Today screen: quick-access shortcuts grid (fits in two rows, no horizontal scroll) */
     .quick-scroll {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 10px 4px;
       padding: 4px 2px 10px;
       margin-bottom: 2px;
@@ -1043,6 +1043,7 @@
     .nt-viewport:hover .nt-track, .nt-viewport:active .nt-track { animation-play-state: paused; }
     .nt-copy { display: flex; align-items: center; flex-shrink: 0; }
     .nt-item { font-size: 12.5px; font-weight: 600; color: var(--text); text-decoration: none; white-space: nowrap; padding: 0 4px; }
+    .nt-kind { display: inline-block; margin-inline-end: 6px; font-size: 12px; }
     .nt-sep { color: var(--gold); font-size: 8px; padding: 0 10px; }
     @keyframes ntScroll { from { transform: translateX(-50%); } to { transform: translateX(0); } }
     @media (prefers-reduced-motion: reduce) { .nt-track { animation: none; } .nt-viewport { overflow-x: auto; } }
@@ -1189,14 +1190,6 @@
         <div class="quick-tile" onclick="navigateToResult('services')">
           <div class="qt-icon">🏛️</div>
           <div class="qt-label" data-i18n="moreServices">الخدمات</div>
-        </div>
-        <div class="quick-tile" onclick="navigateToResult('services')">
-          <div class="qt-icon">💼</div>
-          <div class="qt-label" data-i18n="moreOpportunities">الفرص</div>
-        </div>
-        <div class="quick-tile" onclick="navigateToResult('more','sports')">
-          <div class="qt-icon">🏆</div>
-          <div class="qt-label" data-i18n="moreSports">الرياضة</div>
         </div>
         <div class="quick-tile" onclick="navigateToResult('fasa7ny')">
           <div class="qt-icon">🗺️</div>
@@ -5871,13 +5864,20 @@
       const track = document.getElementById('tickerTrack');
       if (!wrap || !track) return;
       const n = state.news || {};
-      const items = [...(n.egypt || []).slice(0, 2), ...(n.world || []).slice(0, 1)].filter((x) => x && x.title);
+      // alternate headlines: news, sports, news, sports…
+      const news = [...(n.egypt || []).slice(0, 3), ...(n.world || []).slice(0, 2)].filter((x) => x && x.title).map((x) => ({ ...x, kind: 'news' }));
+      const sports = (n.sports || []).slice(0, 5).filter((x) => x && x.title).map((x) => ({ ...x, kind: 'sports' }));
+      const items = [];
+      for (let i = 0; i < Math.max(news.length, sports.length); i++) {
+        if (news[i]) items.push(news[i]);
+        if (sports[i]) items.push(sports[i]);
+      }
       if (!items.length) { wrap.style.display = 'none'; tickerSig = ''; return; }
       wrap.style.display = state.visibility.homeTicker === false ? 'none' : '';
       const sig = items.map((x) => x.link).join('|');
       if (sig === tickerSig) return;
       tickerSig = sig;
-      const one = items.map((x) => `<a class="nt-item" href="${escapeHtml(x.link)}" target="_blank" rel="noopener" dir="auto">${escapeHtml(x.title)}</a>`).join('<span class="nt-sep">◆</span>');
+      const one = items.map((x) => `<a class="nt-item" href="${escapeHtml(x.link)}" target="_blank" rel="noopener" dir="auto"><span class="nt-kind ${x.kind}">${x.kind === 'sports' ? '⚽' : '📰'}</span>${escapeHtml(x.title)}</a>`).join('<span class="nt-sep">◆</span>');
       track.innerHTML = `<div class="nt-copy">${one}<span class="nt-sep">◆</span></div><div class="nt-copy" aria-hidden="true">${one}<span class="nt-sep">◆</span></div>`;
       requestAnimationFrame(() => {
         const w = track.firstElementChild ? track.firstElementChild.scrollWidth : 600;
