@@ -5388,7 +5388,7 @@
             <span class="lib-body">
               <span class="lib-title">${escapeHtml(isAr ? x.name : (x.en || x.name))}</span>
               <span class="lib-tag">${escapeHtml(x.title)}</span>
-              <span class="lib-teaser">${escapeHtml(x.era)} • ${escapeHtml(x.origin)}</span>
+              <span class="lib-teaser">${escapeHtml(isAr ? arabicDigits(x.era) : x.era)} • ${escapeHtml(isAr ? arabicDigits(x.origin) : x.origin)}</span>
               <span class="lib-meta"><span>${c.icon} ${escapeHtml(isAr ? c.ar : c.en)}</span></span>
             </span>
             <span class="lib-arrow">${isAr ? '‹' : '›'}</span>
@@ -5405,19 +5405,20 @@
       if (!x) return;
       const isAr = state.lang === 'ar';
       const c = T200_CATS.find((k) => k.id === x.cat) || T200_CATS[0];
+      const D = (t) => (isAr ? arabicDigits(t || '') : (t || ''));
       document.getElementById('personRank').textContent = (isAr ? 'شخصية رقم ' : 'Figure #') + (isAr ? arabicDigits(String(x.n).padStart(3, '0')) : String(x.n).padStart(3, '0')) + ' / ' + (isAr ? '٢٠٠' : '200');
       document.getElementById('personName').textContent = x.name;
       document.getElementById('personEn').textContent = x.en || '';
       document.getElementById('personTitle').textContent = x.title || '';
       document.getElementById('personFacts').innerHTML = [
-        [isAr ? 'الحقبة' : 'Era', x.era],
-        [isAr ? 'الموطن / الحضارة' : 'Origin', x.origin],
+        [isAr ? 'الحقبة' : 'Era', D(x.era)],
+        [isAr ? 'الموطن / الحضارة' : 'Origin', D(x.origin)],
         [isAr ? 'المجال' : 'Field', c.icon + ' ' + (isAr ? c.ar : c.en)]
       ].map(([k, v]) => `<div class="pf"><span>${escapeHtml(k)}</span><b>${escapeHtml(v || '—')}</b></div>`).join('');
-      document.getElementById('personBio').textContent = x.bio || '';
-      document.getElementById('personAch').innerHTML = (x.ach || []).map((a, i) => `<li><span class="num">${isAr ? arabicDigits(i + 1) : i + 1}</span><p>${escapeHtml(a)}</p></li>`).join('');
-      document.getElementById('personLegacy').textContent = x.legacy || '';
-      document.getElementById('personQuote').textContent = x.quote || '';
+      document.getElementById('personBio').textContent = D(x.bio);
+      document.getElementById('personAch').innerHTML = (x.ach || []).map((a, i) => `<li><span class="num">${isAr ? arabicDigits(i + 1) : i + 1}</span><p>${escapeHtml(D(a))}</p></li>`).join('');
+      document.getElementById('personLegacy').textContent = D(x.legacy);
+      document.getElementById('personQuote').textContent = D(x.quote);
       document.getElementById('personQuoteBy').textContent = '— ' + x.name;
       document.getElementById('personQuoteWrap').style.display = x.quote ? '' : 'none';
       const sheet = document.querySelector('#personModal .modal-sheet');
