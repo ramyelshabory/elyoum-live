@@ -885,11 +885,7 @@
         </button>
       </div>
 
-      <div style="text-align:center;margin:22px 0 6px;" id="secInspireHeading">
-        <h2 style="margin:0;font-size:18px;color:var(--gold);">🌙✨ <span data-i18n="navInspire">عالم الإلهام</span></h2>
-      </div>
-
-      <div class="glass" id="secStory">
+      <div class="glass mt-14" id="secStory">
         <div class="list-row" style="margin-bottom:10px;">
           <span style="color:var(--gold);font-weight:700;font-size:13px;">🏆 <span data-i18n="storyTag">قصة نجاح اليوم</span></span>
           <span class="pill-badge" data-i18n="readTime" id="storyFreshBadge">قراءة في دقيقتين</span>
@@ -4760,7 +4756,7 @@
     function navigateToInspireSection() {
       navigateToResult('home');
       setTimeout(() => {
-        const el = document.getElementById('secInspireHeading');
+        const el = document.getElementById('secStory');
         if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 150);
     }
