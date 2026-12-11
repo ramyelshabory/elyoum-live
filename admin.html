@@ -283,6 +283,11 @@
       : null;
     const MANAGE_STAFF_URL = SUPABASE_URL + '/functions/v1/manage-staff';
 
+    function escapeHtml(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
     let lang = localStorage.getItem('elyoum_lang') || 'ar';
     const defaults = { gold24: 4285, gold21: 3750, gold18: 3214, goldPound: 30000, silver999: 52, usd: 49.20, eur: 52.10, sar: 13.10 };
 
@@ -668,7 +673,7 @@
       return `
         <div class="row-item" data-tab-id="${t.id}">
           <div class="row-item-head">
-            <b>${t.icon || '⭐'} ${t.slug}</b>
+            <b>${escapeHtml(t.icon || '⭐')} ${escapeHtml(t.slug)}</b>
             <label class="perm-check"><input type="checkbox" class="tab-active" ${t.is_active ? 'checked' : ''}> ${isAr ? 'مفعّل' : 'Active'}</label>
           </div>
           <div class="field-2col">

@@ -3736,13 +3736,14 @@
       (state.customTabs || []).forEach((ct) => {
         const title = escCustomTabHtml(isAr ? ct.titleAr : ct.titleEn);
         const body = escCustomTabHtml(isAr ? ct.contentAr : ct.contentEn);
+        const icon = escCustomTabHtml(ct.icon);
 
         const main = document.createElement('main');
         main.id = 'tab-custom-' + ct.slug;
         main.className = 'section';
         main.setAttribute('data-custom-tab', ct.slug);
         main.innerHTML = `<div class="glass">
-          <div style="color:var(--gold);font-weight:700;font-size:15px;margin-bottom:10px;">${ct.icon} ${title}</div>
+          <div style="color:var(--gold);font-weight:700;font-size:15px;margin-bottom:10px;">${icon} ${title}</div>
           <div style="white-space:pre-wrap;line-height:1.9;font-size:14px;">${body}</div>
         </div>`;
         container.insertBefore(main, dock);
@@ -3751,7 +3752,7 @@
         dockBtn.className = 'dock-btn';
         dockBtn.dataset.tab = 'custom-' + ct.slug;
         dockBtn.setAttribute('data-custom-tab', ct.slug);
-        dockBtn.innerHTML = `<span class="dock-icon">${ct.icon}</span><span>${title}</span>`;
+        dockBtn.innerHTML = `<span class="dock-icon">${icon}</span><span>${title}</span>`;
         dockBtn.addEventListener('click', () => switchTab('custom-' + ct.slug, dockBtn));
         dock.insertBefore(dockBtn, adminBtn);
       });
