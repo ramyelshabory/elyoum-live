@@ -1335,6 +1335,20 @@
     </div>
   </div>
 
+  <!-- Important Numbers Modal -->
+  <div class="modal-backdrop" id="numbersModal" onclick="if(event.target===this) closeNumbersModal()">
+    <div class="modal-sheet">
+      <div class="list-row">
+        <h3 style="margin:0;color:var(--gold);" id="numbersModalTitle">📞 أرقام تهمك</h3>
+        <button class="icon-btn" onclick="closeNumbersModal()">✕</button>
+      </div>
+      <input type="text" id="numbersSearchInput" class="input-field" style="width:100%;margin-top:4px;" oninput="renderNumbersList()" />
+      <div id="numbersFavWrap" style="margin-top:12px;"></div>
+      <div id="numbersListWrap" style="margin-top:4px;max-height:52vh;overflow-y:auto;"></div>
+      <p class="muted" id="numbersDisclaimer" style="font-size:10.5px;margin-top:12px;line-height:1.6;"></p>
+    </div>
+  </div>
+
   <!-- Price Alert Modal -->
   <div class="modal-backdrop" id="priceAlertModal" onclick="if(event.target===this) closePriceAlertModal()">
     <div class="modal-sheet">
@@ -3512,6 +3526,9 @@
         });
       }
       renderServiceIcons('servicesChips', t.services);
+      document.getElementById('servicesChips').insertAdjacentHTML('beforeend',
+        '<button class="svc-tile" onclick="openNumbersModal()"><div class="svc-icon">📞</div><div class="svc-label">' +
+        (isAr ? 'أرقام تهمك' : 'Important Numbers') + '</div></button>');
       renderLinkChips('opportunitiesChips', t.opportunities);
       renderFavorites();
 
@@ -4092,6 +4109,9 @@
       (t.inspireExperiences || []).forEach((s) => idx.push({ title: s.title, subtitle: isAr ? 'تجارب ملهمة' : 'Inspiring Experiences', tab: 'inspire' }));
       (t.inspirePersonalities || []).forEach((s) => idx.push({ title: s.title, subtitle: isAr ? 'شخصيات ملهمة' : 'Inspiring Personalities', tab: 'inspire' }));
       (t.inspireRealStories || []).forEach((s) => idx.push({ title: s.title, subtitle: isAr ? 'قصص واقعية' : 'Real Stories', tab: 'inspire' }));
+      if (typeof IMPORTANT_NUMBERS !== 'undefined') {
+        IMPORTANT_NUMBERS.forEach((n) => idx.push({ title: (isAr ? n.ar : n.en) + ' ' + n.number, subtitle: isAr ? 'أرقام تهمك' : 'Important Numbers', action: 'numbers', kw: n.kw }));
+      }
       return idx;
     }
 
@@ -4111,7 +4131,11 @@
       const wrap = document.getElementById('searchResults');
       const t = i18n[state.lang];
       if (!q) { wrap.innerHTML = ''; return; }
-      const results = buildSearchIndex().filter(r => r.title && r.title.toLowerCase().includes(q)).slice(0, 25);
+      const nq = normalizeAr(q);
+      const results = buildSearchIndex().filter(r =>
+        (r.title && r.title.toLowerCase().includes(q)) ||
+        (r.kw && normalizeAr(r.kw).includes(nq))
+      ).slice(0, 25);
       if (!results.length) { wrap.innerHTML = `<p class="muted" style="margin:0;font-size:12px;">${t.noSearchResults}</p>`; return; }
       wrap.innerHTML = '';
       results.forEach((r, i) => {
@@ -4121,6 +4145,7 @@
         row.onclick = () => {
           if (r.url) { window.open(r.url, '_blank', 'noopener'); return; }
           closeSearchModal();
+          if (r.action === 'numbers') { openNumbersModal(); return; }
           navigateToResult(r.tab, r.subtab);
         };
         wrap.appendChild(row);
@@ -4518,6 +4543,200 @@
       document.getElementById('priceAlertTargetInput').value = '';
       statusEl.textContent = isAr ? '✓ هيوصلك إشعار لما السعر يوصل للرقم ده' : '✓ You will get notified when the price hits that';
       renderExistingPriceAlerts();
+    }
+
+    // ---- Important Numbers (أرقام تهمك) ----
+    // Curated directory of Egyptian emergency / government / utility /
+    // telecom / banking hotlines. Static data bundled with the app (no
+    // backend call needed); phone numbers rarely change and this keeps the
+    // feature fully offline-capable like the rest of the PWA.
+    const NUMBER_CATEGORIES = [
+      { id: 'emergency', icon: '🚨', ar: 'الطوارئ والإنقاذ', en: 'Emergency & Rescue' },
+      { id: 'utilities', icon: '🛠️', ar: 'المرافق والأعطال', en: 'Utilities & Outages' },
+      { id: 'complaints', icon: '📢', ar: 'الشكاوى والرقابة', en: 'Complaints & Oversight' },
+      { id: 'gov', icon: '🏛️', ar: 'الخدمات الحكومية', en: 'Government Services' },
+      { id: 'health', icon: '🩺', ar: 'الصحة والدعم النفسي', en: 'Health & Mental Support' },
+      { id: 'transport', icon: '🚆', ar: 'النقل والمواصلات', en: 'Transport & Travel' },
+      { id: 'telecom', icon: '📶', ar: 'الاتصالات والإنترنت', en: 'Telecom & Internet' },
+      { id: 'banking', icon: '🏦', ar: 'البنوك والمالية', en: 'Banking & Finance' },
+      { id: 'misc', icon: '🌤️', ar: 'خدمات متنوعة', en: 'Other Services' },
+    ];
+
+    const DEFAULT_FAV_NUMBER_IDS = ['police', 'ambulance', 'civil_defense', 'gas_emergency'];
+
+    const IMPORTANT_NUMBERS = [
+      { id: 'police', cat: 'emergency', free: true, number: '122', ar: 'شرطة النجدة', en: 'Police Emergency', descAr: 'للإبلاغ عن الحوادث والجرائم والحالات الأمنية العاجلة', descEn: 'Report crimes, incidents or urgent security situations', kw: 'شرطة بوليس نجدة حرامي سرقة خناقة امن' },
+      { id: 'ambulance', cat: 'emergency', free: true, number: '123', ar: 'هيئة الإسعاف المصرية', en: 'Ambulance', descAr: 'لنقل الحالات الطبية الطارئة والحوادث على مدار 24 ساعة', descEn: 'Emergency medical transport, 24/7', kw: 'اسعاف مريض حادثة طوارئ طبية مستشفى نقل' },
+      { id: 'civil_defense', cat: 'emergency', free: true, number: '180', ar: 'الحماية المدنية (المطافئ)', en: 'Fire & Civil Defense', descAr: 'للإبلاغ عن الحرائق وانهيار العقارات وعمليات الإنقاذ', descEn: 'Report fires, building collapses or rescue needs', kw: 'مطافي حريقة نار دخان انقاذ حماية مدنية' },
+      { id: 'traffic_police', cat: 'emergency', free: true, number: '128', ar: 'شرطة المرور', en: 'Traffic Police', descAr: 'للإبلاغ عن التكدسات والحوادث المرورية داخل المدن', descEn: 'Report traffic jams or accidents in the city', kw: 'مرور زحمة حادثة عربية ونش رخصة' },
+      { id: 'road_rescue', cat: 'emergency', free: false, number: '01221110000', ar: 'الإغاثة المرورية السريعة', en: 'Highway Rescue', descAr: 'للطوارئ والأعطال على الطرق السريعة والصحراوية', descEn: 'Breakdowns or emergencies on highways', kw: 'طريق سريع صحراوي عطل عربية اغاثة سفر' },
+      { id: 'cybercrime', cat: 'emergency', free: true, number: '108', ar: 'مباحث الإنترنت', en: 'Cybercrime Unit', descAr: 'للإبلاغ عن الابتزاز الإلكتروني وسرقة الحسابات', descEn: 'Report online blackmail or hacked accounts', kw: 'ابتزاز تهكير سرقة حساب فيسبوك واتساب نصب الكتروني' },
+      { id: 'tourist_police', cat: 'emergency', free: true, number: '126', ar: 'شرطة السياحة والآثار', en: 'Tourist & Antiquities Police', descAr: 'لتقديم المساعدة وتلقي بلاغات السائحين والزوار', descEn: 'Help and reports for tourists and visitors', kw: 'سياحة اثار فندق اجانب زوار' },
+
+      { id: 'electricity', cat: 'utilities', free: false, number: '121', ar: 'طوارئ الكهرباء', en: 'Electricity Faults', descAr: 'للإبلاغ عن انقطاع التيار أو أعطال العدادات والمحولات', descEn: 'Report power cuts or meter/transformer faults', kw: 'كهرباء نور انقطاع عداد شحن كارت ماس' },
+      { id: 'water', cat: 'utilities', free: false, number: '125', ar: 'طوارئ مياه الشرب', en: 'Drinking Water', descAr: 'للإبلاغ عن انقطاع المياه أو كسر المواسير الرئيسية', descEn: 'Report water cuts or burst mains', kw: 'مية مياه ماسورة انقطاع فاتورة مية' },
+      { id: 'gas_emergency', cat: 'utilities', free: true, number: '129', ar: 'طوارئ الغاز الطبيعي', en: 'Natural Gas Emergency', descAr: 'للإبلاغ الفوري عن تسربات الغاز أو الأعطال الفنية', descEn: 'Report gas leaks or technical faults immediately', kw: 'غاز تسريب ريحة غاز بوتاجاز سخان تاون جاس بتروتريد' },
+      { id: 'sewage', cat: 'utilities', free: false, number: '175', ar: 'طوارئ الصرف الصحي', en: 'Sewage', descAr: 'للإبلاغ عن انسداد وطفح شبكات الصرف الصحي', descEn: 'Report sewage blockages or overflow', kw: 'مجاري صرف صحي بلاعة طفح' },
+
+      { id: 'cabinet_complaints', cat: 'complaints', free: false, number: '16528', ar: 'منظومة الشكاوى الحكومية', en: 'Cabinet Complaints Line', descAr: 'الخط الموحد لمجلس الوزراء لتلقي شكاوى المواطنين', descEn: 'Unified Cabinet hotline for citizen complaints', kw: 'شكوى مجلس الوزراء حكومة تظلم مشكلة' },
+      { id: 'consumer_protection', cat: 'complaints', free: false, number: '19588', ar: 'جهاز حماية المستهلك', en: 'Consumer Protection', descAr: 'للإبلاغ عن غلاء الأسعار، الغش التجاري، ومشاكل الضمان', descEn: 'Report price gouging, fraud or warranty issues', kw: 'حماية المستهلك غلاء استغلال ضمان منتج بايظ استرجاع' },
+      { id: 'telecom_complaints', cat: 'complaints', free: false, number: '155', ar: 'تنظيم الاتصالات (شكاوى النت)', en: 'Telecom Regulator Complaints', descAr: 'تصعيد شكاوى شركات المحمول والإنترنت المنزلي', descEn: 'Escalate mobile/home-internet complaints', kw: 'نت انترنت باقة شركة اتصالات راوتر خط' },
+      { id: 'child_helpline', cat: 'complaints', free: true, number: '16000', ar: 'خط نجدة الطفل', en: 'Child Helpline', descAr: 'للإبلاغ عن أي خطر أو عنف أو استغلال يتعرض له الأطفال', descEn: 'Report danger, abuse or exploitation of children', kw: 'طفل اطفال عنف تائه نجدة طفل' },
+      { id: 'women_council', cat: 'complaints', free: true, number: '15115', ar: 'المجلس القومي للمرأة', en: 'National Council for Women', descAr: 'تقديم الدعم القانوني والنفسي وتلقي شكاوى المرأة', descEn: 'Legal/psychological support and complaints for women', kw: 'مرأة ستات عنف اسري استشارة قانونية' },
+
+      { id: 'civil_status', cat: 'gov', free: false, number: '15340', ar: 'الأحوال المدنية', en: 'Civil Status Registry', descAr: 'الاستعلام واستخراج بطاقة الرقم القومي وشهادات الميلاد', descEn: 'National ID and birth certificate inquiries', kw: 'بطاقة شهادة ميلاد سجل مدني احوال مدنية قسيمة' },
+      { id: 'digital_egypt', cat: 'gov', free: false, number: '15999', ar: 'بوابة مصر الرقمية', en: 'Digital Egypt Portal', descAr: 'الدعم الفني للخدمات الإلكترونية وبطاقات التموين', descEn: 'Tech support for e-services and ration cards', kw: 'مصر الرقمية تموين بطاقة تموين توثيق خدمات اونلاين' },
+      { id: 'notary', cat: 'gov', free: false, number: '15303', ar: 'الشهر العقاري والتوثيق', en: 'Notary & Real-Estate Registry', descAr: 'الاستفسار عن إجراءات التوكيلات وتسجيل العقارات', descEn: 'Power-of-attorney and property registration', kw: 'توكيل شهر عقاري توثيق عقد تسجيل' },
+      { id: 'egypt_post', cat: 'gov', free: false, number: '16789', ar: 'البريد المصري', en: 'Egypt Post', descAr: 'الاستعلام عن الطرود، الحوالات، وحسابات التوفير', descEn: 'Parcels, money transfers and savings accounts', kw: 'بريد بوسطة طرد حوالة فيزا البريد' },
+      { id: 'social_insurance', cat: 'gov', free: false, number: '16288', ar: 'التأمينات والمعاشات', en: 'Social Insurance & Pensions', descAr: 'الاستعلام عن المعاشات والرقم التأميني', descEn: 'Pension and insurance-number inquiries', kw: 'معاش تامينات رقم تاميني صرف معاش' },
+      { id: 'tax_authority', cat: 'gov', free: false, number: '16395', ar: 'مصلحة الضرائب المصرية', en: 'Egyptian Tax Authority', descAr: 'الاستفسارات الضريبية والبطاقة الضريبية والفاتورة الإلكترونية', descEn: 'Tax inquiries, tax card and e-invoicing', kw: 'ضرايب ضرائب فاتورة الكترونية بطاقة ضريبية' },
+
+      { id: 'health_hotline', cat: 'health', free: true, number: '105', ar: 'الخط الساخن لوزارة الصحة', en: 'Health Ministry Hotline', descAr: 'للاستفسارات الطبية، التطعيمات، والمبادرات الصحية', descEn: 'Medical inquiries, vaccinations and health programs', kw: 'صحة دكتور تطعيم مبادرات صحية استفسار طبي' },
+      { id: 'icu_beds', cat: 'health', free: true, number: '137', ar: 'طوارئ الرعاية والحضانات', en: 'ICU Beds & Incubators', descAr: 'البحث عن أسرّة رعاية مركزة وحضانات للأطفال', descEn: 'Find ICU beds or infant incubators', kw: 'عناية مركزة رعاية حضانة سرير مستشفى طوارئ' },
+      { id: 'drug_authority', cat: 'health', free: false, number: '15301', ar: 'هيئة الدواء المصرية', en: 'Egyptian Drug Authority', descAr: 'الاستفسار عن نواقص الأدوية أو الإبلاغ عن أدوية مغشوشة', descEn: 'Drug shortages or counterfeit medicine reports', kw: 'دواء علاج صيدلية دواء ناقص دواء مغشوش' },
+      { id: 'addiction_help', cat: 'health', free: true, number: '16023', ar: 'علاج الإدمان والتعاطي', en: 'Addiction Treatment', descAr: 'تقديم العلاج والمشورة مجاناً وبسرية تامة', descEn: 'Free, confidential treatment and counseling', kw: 'ادمان مخدرات تعافي مصحة علاج مجاني' },
+      { id: 'mental_health', cat: 'health', free: false, number: '16442', ar: 'خط الدعم النفسي', en: 'Mental Health Support Line', descAr: 'الاستشارات النفسية والدعم عبر الأمانة العامة للصحة النفسية', descEn: 'Psychological counseling and support', kw: 'نفسي اكتئاب قلق دعم نفسي طبيب نفسي' },
+
+      { id: 'railways', cat: 'transport', free: false, number: '15047', ar: 'سكك حديد مصر', en: 'Egyptian Railways', descAr: 'الاستعلام عن مواعيد القطارات وحجز التذاكر والشكاوى', descEn: 'Train schedules, ticket booking and complaints', kw: 'قطر قطار محطة مصر تذكرة قطر سكة حديد' },
+      { id: 'metro', cat: 'transport', free: false, number: '16048', ar: 'مترو الأنفاق', en: 'Cairo Metro', descAr: 'تقديم الشكاوى والاقتراحات ومتابعة حركة خطوط المترو', descEn: 'Complaints, suggestions and line updates', kw: 'مترو تذكرة مترو محطة مترو خط المترو' },
+      { id: 'egyptair_mobile', cat: 'transport', free: false, number: '1717', ar: 'مصر للطيران (محمول)', en: 'EgyptAir (mobile)', descAr: 'الاستعلام عن مواعيد الرحلات وحجز التذاكر من المحمول', descEn: 'Flight schedules and booking, from a mobile line', kw: 'طيران مطار رحلة تذكرة طيران سفر مصر للطيران' },
+      { id: 'egyptair_landline', cat: 'transport', free: false, number: '090070000', ar: 'مصر للطيران (أرضي)', en: 'EgyptAir (landline)', descAr: 'الاستعلام عن مواعيد الرحلات من أي خط أرضي', descEn: 'Flight schedules, from any landline', kw: 'طيران مطار رحلة تليفون ارضي مصر للطيران سفر' },
+
+      { id: 'we_telecom', cat: 'telecom', free: false, number: '111', ar: 'وي (WE)', en: 'WE Telecom', descAr: 'خدمة عملاء التليفون الأرضي، الإنترنت، والمحمول', descEn: 'Customer service: landline, internet and mobile', kw: 'وي المصرية للاتصالات تليفون ارضي راوتر وي باقة نت' },
+      { id: 'vodafone', cat: 'telecom', free: false, number: '888', ar: 'فودافون (Vodafone)', en: 'Vodafone', descAr: 'خدمة عملاء المحمول، فودافون كاش، والإنترنت', descEn: 'Mobile customer service, Vodafone Cash and internet', kw: 'فودافون كاش فودافون كاش باقة رصيد' },
+      { id: 'orange', cat: 'telecom', free: false, number: '110', ar: 'أورنج (Orange)', en: 'Orange', descAr: 'خدمة عملاء المحمول، أورنج كاش، والإنترنت', descEn: 'Mobile customer service, Orange Cash and internet', kw: 'اورنج موبينيل اورنج كاش نت اورنج' },
+      { id: 'etisalat_e_and', cat: 'telecom', free: false, number: '333', ar: 'إي آند مصر (اتصالات سابقاً)', en: 'e& Egypt (Etisalat)', descAr: 'خدمة عملاء المحمول، إي آند كاش، والإنترنت', descEn: 'Mobile customer service, e& Cash and internet', kw: 'اتصالات اي اند اتصالات كاش باقة اتصالات' },
+      { id: 'phone_directory', cat: 'telecom', free: false, number: '140', ar: 'دليل التليفون المصري', en: 'Egyptian Phone Directory', descAr: 'الاستعلام عن أرقام التليفونات الأرضية والجهات التجارية', descEn: 'Look up landline and business numbers', kw: 'دليل رقم ارضي استعلام ارقام' },
+
+      { id: 'central_bank', cat: 'banking', free: false, number: '16777', ar: 'البنك المركزي المصري', en: 'Central Bank of Egypt', descAr: 'تصعيد الشكاوى البنكية في حال عدم حلها من البنك', descEn: 'Escalate bank complaints unresolved by your bank', kw: 'بنك مركزي شكوى بنك فيزا مسروقة حساب بنكي' },
+      { id: 'nbe', cat: 'banking', free: false, number: '19623', ar: 'البنك الأهلي المصري', en: 'National Bank of Egypt', descAr: 'خدمة العملاء، إيقاف البطاقات، والاستفسار عن الحسابات', descEn: 'Customer service, card blocking, account inquiries', kw: 'بنك اهلي الاهلي فيزا الاهلي اهلي نت' },
+      { id: 'banque_misr', cat: 'banking', free: false, number: '19888', ar: 'بنك مصر', en: 'Banque Misr', descAr: 'خدمة العملاء، البطاقات البنكية، والخدمات المصرفية', descEn: 'Customer service, bank cards and banking services', kw: 'بنك مصر فيزا بنك مصر شهادات' },
+      { id: 'cib', cat: 'banking', free: false, number: '19666', ar: 'البنك التجاري الدولي (CIB)', en: 'CIB', descAr: 'خدمة العملاء والخدمات المصرفية للأفراد والشركات', descEn: 'Customer service for individuals and businesses', kw: 'سي اي بي cib تجاري دولي' },
+      { id: 'banque_du_caire', cat: 'banking', free: false, number: '16990', ar: 'بنك القاهرة', en: 'Banque du Caire', descAr: 'خدمة العملاء والاستفسار عن الحسابات والبطاقات', descEn: 'Customer service, accounts and cards', kw: 'بنك القاهرة القاهرة' },
+      { id: 'qnb', cat: 'banking', free: false, number: '19700', ar: 'بنك QNB الأهلي', en: 'QNB Al Ahli', descAr: 'خدمة العملاء والخدمات المصرفية', descEn: 'Customer service and banking services', kw: 'كيو ان بي qnb الاهلي القطري' },
+
+      { id: 'weather', cat: 'misc', free: false, number: '16516', ar: 'هيئة الأرصاد الجوية', en: 'Meteorological Authority', descAr: 'للاستعلام عن حالة الطقس والنوات', descEn: 'Weather conditions and storm updates', kw: 'طقس جو ارصاد مطر حرارة نوة رياح' },
+    ];
+
+    function normalizeAr(s) {
+      return String(s || '')
+        .replace(/[أإآا]/g, 'ا')
+        .replace(/ة/g, 'ه')
+        .replace(/ى/g, 'ي')
+        .replace(/[ً-ْ]/g, '')
+        .toLowerCase()
+        .trim();
+    }
+
+    function getFavNumberIds() {
+      try {
+        const raw = localStorage.getItem('elyoum_fav_numbers');
+        return raw ? JSON.parse(raw) : DEFAULT_FAV_NUMBER_IDS.slice();
+      } catch { return DEFAULT_FAV_NUMBER_IDS.slice(); }
+    }
+    function setFavNumberIds(ids) {
+      localStorage.setItem('elyoum_fav_numbers', JSON.stringify(ids));
+    }
+    function toggleFavNumber(id) {
+      const ids = getFavNumberIds();
+      const i = ids.indexOf(id);
+      if (i >= 0) ids.splice(i, 1); else ids.push(id);
+      setFavNumberIds(ids);
+      renderNumbersList();
+    }
+
+    function copyNumberToClipboard(number, btn) {
+      const done = () => {
+        if (!btn) return;
+        const old = btn.textContent;
+        btn.textContent = '✓';
+        setTimeout(() => { btn.textContent = old; }, 1200);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(number).then(done).catch(done);
+      } else {
+        done();
+      }
+    }
+
+    function openNumbersModal() {
+      const isAr = state.lang !== 'en';
+      document.getElementById('numbersModalTitle').textContent = isAr ? '📞 أرقام تهمك' : '📞 Important Numbers';
+      document.getElementById('numbersSearchInput').placeholder = isAr ? 'دور على رقم... (مثال: حريقة، غاز، بنك)' : 'Search a number... (e.g. fire, gas, bank)';
+      document.getElementById('numbersSearchInput').value = '';
+      document.getElementById('numbersDisclaimer').textContent = isAr
+        ? 'الأرقام مجمّعة من مصادر رسمية ومعلنة للجمهور وقد تتغيّر دون إشعار مسبق من الجهات المعنية.'
+        : 'Numbers are collected from official, publicly announced sources and may change without notice.';
+      renderNumbersList();
+      document.getElementById('numbersModal').classList.add('open');
+    }
+    function closeNumbersModal() {
+      document.getElementById('numbersModal').classList.remove('open');
+    }
+
+    function numberRowHtml(n, isAr, isFav) {
+      const name = isAr ? n.ar : n.en;
+      const desc = isAr ? n.descAr : n.descEn;
+      return (
+        '<div class="glass" style="padding:10px 12px;margin-bottom:8px;">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
+            '<div style="min-width:0;">' +
+              '<div style="font-weight:700;font-size:13px;">' + escapeHtml(name) + (n.free ? ' <span class="pill-badge" style="font-size:9px;">' + (isAr ? 'مجاني' : 'Free') + '</span>' : '') + '</div>' +
+              '<div class="muted" style="font-size:11px;margin-top:2px;">' + escapeHtml(desc) + '</div>' +
+            '</div>' +
+            '<div style="flex:0 0 auto;text-align:center;">' +
+              '<div style="font-weight:700;color:var(--gold);font-size:15px;direction:ltr;">' + n.number + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div style="display:flex;gap:8px;margin-top:8px;">' +
+            '<a class="gold-btn" style="flex:1;justify-content:center;text-decoration:none;padding:7px;font-size:12px;" href="tel:' + n.number + '">📞 ' + (isAr ? 'اتصال' : 'Call') + '</a>' +
+            '<button class="icon-btn" style="width:34px;height:34px;" onclick="copyNumberToClipboard(\'' + n.number + '\', this)">📋</button>' +
+            '<button class="icon-btn" style="width:34px;height:34px;" onclick="toggleFavNumber(\'' + n.id + '\')">' + (isFav ? '⭐' : '☆') + '</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    function renderNumbersList() {
+      const isAr = state.lang !== 'en';
+      const q = normalizeAr(document.getElementById('numbersSearchInput').value);
+      const favIds = getFavNumberIds();
+
+      // Favorites row (always visible, independent of search, so the
+      // pinned quick-dial numbers stay one tap away).
+      const favWrap = document.getElementById('numbersFavWrap');
+      const favs = IMPORTANT_NUMBERS.filter((n) => favIds.includes(n.id));
+      if (!q && favs.length) {
+        favWrap.innerHTML =
+          '<div class="muted" style="font-size:11px;margin-bottom:6px;">⭐ ' + (isAr ? 'المفضلة' : 'Favorites') + '</div>' +
+          '<div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;">' +
+          favs.map((n) => (
+            '<a href="tel:' + n.number + '" style="text-decoration:none;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:4px;width:68px;">' +
+              '<div style="width:52px;height:52px;border-radius:16px;background:linear-gradient(145deg,#FFFEFA,#F3E8CC);border:1px solid var(--gold-border);display:flex;align-items:center;justify-content:center;font-size:20px;">📞</div>' +
+              '<div style="font-size:10px;text-align:center;color:var(--text);line-height:1.2;">' + escapeHtml(isAr ? n.ar : n.en) + '</div>' +
+            '</a>'
+          )).join('') +
+          '</div>';
+      } else {
+        favWrap.innerHTML = '';
+      }
+
+      const listWrap = document.getElementById('numbersListWrap');
+      const matches = (n) => {
+        if (!q) return true;
+        const hay = normalizeAr((isAr ? n.ar : n.en) + ' ' + (isAr ? n.descAr : n.descEn) + ' ' + n.kw + ' ' + n.number);
+        return hay.includes(q);
+      };
+
+      let html = '';
+      NUMBER_CATEGORIES.forEach((cat) => {
+        const items = IMPORTANT_NUMBERS.filter((n) => n.cat === cat.id && matches(n));
+        if (!items.length) return;
+        html += '<div style="color:var(--gold);font-weight:700;font-size:12px;margin:14px 0 6px;">' + cat.icon + ' ' + (isAr ? cat.ar : cat.en) + '</div>';
+        html += items.map((n) => numberRowHtml(n, isAr, favIds.includes(n.id))).join('');
+      });
+
+      listWrap.innerHTML = html || '<p class="muted" style="font-size:12px;text-align:center;margin-top:20px;">' + (isAr ? 'مفيش نتائج' : 'No results') + '</p>';
     }
 
     refreshNotifyBtn();
