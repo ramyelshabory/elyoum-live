@@ -1029,40 +1029,6 @@
         </div>
       </div>
 
-      <div class="glass mt-14" id="secStoryLibrary">
-        <div class="card-head">
-          <div class="ch-title">
-            <span class="ic">📚</span>
-            <div>
-              <div class="ch-name" data-i18n="libraryTitle">مكتبة الإلهام</div>
-              <div class="ch-sub" data-i18n="libraryDesc">محتوى أصلي بأسلوبنا، منظّم في أربعة أقسام — جرّب كل تبويب.</div>
-            </div>
-          </div>
-        </div>
-        <div class="sub-tabs" style="margin-bottom:10px;flex-wrap:wrap;">
-          <button class="sub-tab active" data-libtab="experiences" onclick="switchLibraryTab('experiences', this)" data-i18n="libTabExperiences">تجارب ملهمة</button>
-          <button class="sub-tab" data-libtab="personalities" onclick="switchLibraryTab('personalities', this)" data-i18n="libTabPersonalities">شخصيات ملهمة</button>
-          <button class="sub-tab" data-libtab="real" onclick="switchLibraryTab('real', this)" data-i18n="libTabReal">قصص واقعية</button>
-          <button class="sub-tab" data-libtab="stories" onclick="switchLibraryTab('stories', this)" data-i18n="libTabStories">قصص ملهمة</button>
-        </div>
-        <div id="lib-experiences">
-          <p class="muted" style="font-size:11.5px;margin:0 0 8px;" data-i18n="libExperiencesDesc">ملخصات أصلية بأسلوبنا عن تجارب شخصيات عالمية حققت نجاحات لافتة في مسيرتها المهنية، بإلهام من كتاب "تجارب ملهمة" لسليمان الهتلان ومصادر أخرى.</p>
-          <div id="experienceLibraryList"></div>
-        </div>
-        <div id="lib-personalities" style="display:none;">
-          <p class="muted" style="font-size:11.5px;margin:0 0 8px;" data-i18n="libPersonalitiesDesc">ملخصات أصلية بأسلوبنا عن شخصيات ملهمة عربية وعالمية عبر التاريخ، بإلهام من كتب مثل "ملهمون" و"شخصيات وكتب".</p>
-          <div id="personalityLibraryList"></div>
-        </div>
-        <div id="lib-real" style="display:none;">
-          <p class="muted" style="font-size:11.5px;margin:0 0 8px;" data-i18n="libRealDesc">قصص واقعية وحكايات مواقف حياتية متداولة، معاد صياغتها بأسلوبنا، كل واحدة فيها عبرة أو درس إنساني.</p>
-          <div id="realStoryLibraryList"></div>
-        </div>
-        <div id="lib-stories" style="display:none;">
-          <p class="muted" style="font-size:11.5px;margin:0 0 8px;" data-i18n="storyLibraryDesc">قصص نجاح عربية وعالمية كاملة، مجمّعة من عدة مصادر، اضغط على أي قصة عشان تقرأها كاملة.</p>
-          <div id="storyLibraryList"></div>
-        </div>
-      </div>
-
       <div class="footer-links">
         <a href="/privacy.html" data-i18n="privacyLink">سياسة الخصوصية</a>
         <a href="/contact.html" data-i18n="contactLink">تواصل معنا</a>
@@ -1449,6 +1415,45 @@
       </div>
     </main>
 
+    <!-- TAB: TODAY'S LIBRARY -->
+    <main id="tab-library" class="section">
+      <div class="glass" id="secStoryLibrary">
+        <div class="card-head">
+          <div class="ch-title">
+            <span class="ic">📚</span>
+            <div>
+              <div class="ch-name" data-i18n="navLibrary">مكتبة اليوم</div>
+              <div class="ch-sub" data-i18n="libraryDesc">محتوى أصلي بأسلوبنا، منظّم في أربعة أقسام — جرّب كل تبويب.</div>
+            </div>
+          </div>
+        </div>
+        <div class="sub-tabs" style="margin-bottom:10px;flex-wrap:wrap;">
+          <button class="sub-tab active" data-libtab="experiences" onclick="switchLibraryTab('experiences', this)" data-i18n="libTabExperiences">تجارب ملهمة</button>
+          <button class="sub-tab" data-libtab="personalities" onclick="switchLibraryTab('personalities', this)" data-i18n="libTabPersonalities">شخصيات ملهمة</button>
+          <button class="sub-tab" data-libtab="real" onclick="switchLibraryTab('real', this)" data-i18n="libTabReal">قصص واقعية</button>
+          <button class="sub-tab" data-libtab="stories" onclick="switchLibraryTab('stories', this)" data-i18n="libTabStories">قصص ملهمة</button>
+        </div>
+        <div id="lib-experiences">
+          <p class="muted" style="font-size:11.5px;margin:0 0 8px;" data-i18n="libExperiencesDesc">ملخصات أصلية بأسلوبنا عن تجارب شخصيات عالمية حققت نجاحات لافتة في مسيرتها المهنية، بإلهام من كتاب "تجارب ملهمة" لسليمان الهتلان ومصادر أخرى.</p>
+          <div id="experienceLibraryList"></div>
+        </div>
+        <div id="lib-personalities" style="display:none;">
+          <p class="muted" style="font-size:11.5px;margin:0 0 8px;" data-i18n="libPersonalitiesDesc">ملخصات أصلية بأسلوبنا عن شخصيات ملهمة عربية وعالمية عبر التاريخ، بإلهام من كتب مثل "ملهمون" و"شخصيات وكتب".</p>
+          <div id="personalityLibraryList"></div>
+        </div>
+        <div id="lib-real" style="display:none;">
+          <p class="muted" style="font-size:11.5px;margin:0 0 8px;" data-i18n="libRealDesc">قصص واقعية وحكايات مواقف حياتية متداولة، معاد صياغتها بأسلوبنا، كل واحدة فيها عبرة أو درس إنساني.</p>
+          <div id="realStoryLibraryList"></div>
+        </div>
+        <div id="lib-stories" style="display:none;">
+          <p class="muted" style="font-size:11.5px;margin:0 0 8px;" data-i18n="storyLibraryDesc">قصص نجاح عربية وعالمية كاملة، مجمّعة من عدة مصادر، اضغط على أي قصة عشان تقرأها كاملة.</p>
+          <div id="storyLibraryList"></div>
+        </div>
+      </div>
+
+    </main>
+
+
     <!-- TAB: ADMIN (hidden unless the signed-in account is the admin account) -->
     <main id="tab-admin" class="section">
       <div class="glass" style="padding:0;overflow:hidden;">
@@ -1486,6 +1491,10 @@
       <button class="dock-btn" data-tab="fasa7ny" onclick="switchTab('fasa7ny', this)">
         <span class="dock-icon">🗺️</span>
         <span data-i18n="fasa7nyTitle">فسحني</span>
+      </button>
+      <button class="dock-btn" data-tab="library" onclick="switchTab('library', this)">
+        <span class="dock-icon">📚</span>
+        <span data-i18n="navLibrary">مكتبة اليوم</span>
       </button>
       <button class="dock-btn" data-tab="admin" id="adminDockBtn" style="display:none;" onclick="switchTab('admin', this)">
         <span class="dock-icon">⚙️</span>
@@ -1706,7 +1715,7 @@
       { key: 'inspirePoll',     tab: 'home',    elIds: ['secPoll'],       ar: 'استطلاع اليوم',              en: 'Daily poll' },
       { key: 'astroMoon',       tab: 'home',    elIds: ['secMoon'],       ar: 'طور القمر',                  en: 'Moon phase' },
       { key: 'astroHoroscopes', tab: 'home',    elIds: ['secHoroscopes'], ar: 'الأبراج',                    en: 'Horoscopes' },
-      { key: 'inspireLibrary',  tab: 'home',    elIds: ['secStoryLibrary'], ar: 'قصص ملهمة',                en: 'Inspiring stories' },
+      { key: 'inspireLibrary',  tab: 'library',    elIds: ['secStoryLibrary'], ar: 'قصص ملهمة',                en: 'Inspiring stories' },
       { key: 'marketsMetals',   tab: 'markets', subtab: 'metals',         ar: 'أسعار الذهب والفضة',         en: 'Gold & silver prices' },
       { key: 'marketsFx',       tab: 'markets', subtab: 'fx',             ar: 'أسعار العملات',              en: 'FX rates' },
       { key: 'marketsCalc',     tab: 'markets', subtab: 'calc',           ar: 'حاسبة الذهب',                en: 'Gold calculator' },
@@ -3330,7 +3339,7 @@
         horoscopesTitle: 'الأبراج اليومية', zodiacCalcBtn: 'احسب برجي', zodiacCalcEmpty: 'اختر تاريخ ميلادك الأول عشان أحسبلك برجك.', nearbyTitle: 'حولك الآن • خرائط جوجل', nearbyDesc: 'اضغط على أي خدمة لفتح أقرب مكان لك مباشرة عبر خرائط جوجل:', navNearbyFood: 'حواليك', fasa7nyTitle: 'فسحني',
         fasa7nyHeading: 'فسحني — دليلك لكل أماكن مصر', fasa7nySubtitle: 'اكتشف أماكن تستاهل تزورها في كل محافظات مصر، بتفاصيل الزيارة ولوكيشن جاهز على خرائط جوجل',
         fasa7nySearchPlaceholder: 'دور على مكان، منطقة، أو نوع رحلة...', fasa7nyShowMore: 'عرض المزيد',
-        navHome: 'اليوم', navMarkets: 'الأسعار', navInspire: 'عالم الإلهام', navPrayer: 'الصلاة', navMore: 'آخر الأحداث', navWeather: 'الطقس', shareBtn: 'مشاركة',
+        navHome: 'اليوم', navLibrary: 'مكتبة اليوم', navMarkets: 'الأسعار', navInspire: 'عالم الإلهام', navPrayer: 'الصلاة', navMore: 'آخر الأحداث', navWeather: 'الطقس', shareBtn: 'مشاركة',
         launcherTitle: 'معلوماتك اليومية', launcherSubtitle: 'كل المعلومات المهمة في مكان واحد',
         nextPrayerLabel: 'الصلاة القادمة', prayerTimesTitle: 'مواقيت الصلاة اليوم • القاهرة',
         prayerSourceNote: 'البيانات محدّثة تلقائيًا كل يوم من AlAdhan (مصدر مفتوح ومجاني) بطريقة حساب الهيئة المصرية العامة للمساحة',
@@ -3620,7 +3629,7 @@
         horoscopesTitle: 'Daily Horoscopes', zodiacCalcBtn: 'Find My Sign', zodiacCalcEmpty: 'Pick your birth date first so I can work out your sign.', nearbyTitle: 'Nearby • Google Maps', nearbyDesc: 'Tap any service to open the nearest location directly in Google Maps:', navNearbyFood: 'Around You', fasa7nyTitle: 'Fasa7ny',
         fasa7nyHeading: 'Fasa7ny — Your Guide to All of Egypt', fasa7nySubtitle: 'Discover worthwhile places to visit across every governorate in Egypt, with visit details and a ready Google Maps location',
         fasa7nySearchPlaceholder: 'Search a place, area, or trip type...', fasa7nyShowMore: 'Show more',
-        navHome: 'Today', navMarkets: 'Markets', navInspire: 'Inspiration', navPrayer: 'Prayer', navMore: 'Latest Events', navWeather: 'Weather', shareBtn: 'Share',
+        navHome: 'Today', navLibrary: "Today's Library", navMarkets: 'Markets', navInspire: 'Inspiration', navPrayer: 'Prayer', navMore: 'Latest Events', navWeather: 'Weather', shareBtn: 'Share',
         launcherTitle: 'Your Daily Info', launcherSubtitle: 'Everything important, in one place',
         nextPrayerLabel: 'Next Prayer', prayerTimesTitle: "Today's Prayer Times • Cairo",
         prayerSourceNote: 'Auto-updated daily from AlAdhan (free, open source), using the Egyptian General Authority of Survey method',
@@ -4235,7 +4244,7 @@
         palWrap.appendChild(b);
       });
 
-      const tabLabels = { home: t.navHome, markets: t.navMarkets, more: t.navMore, services: t.moreServices };
+      const tabLabels = { home: t.navHome, markets: t.navMarkets, more: t.navMore, services: t.moreServices, library: t.navLibrary };
       const secWrap = document.getElementById('sectionToggles');
       secWrap.innerHTML = '';
       let lastTab = null;
@@ -4802,10 +4811,10 @@
       idx.push({ title: t.storyTag, subtitle: isAr ? 'عالم الإلهام' : 'Inspiration', action: 'inspire' });
       idx.push({ title: t.horoscopesTitle || (isAr ? 'الأبراج اليومية' : 'Daily horoscopes'), subtitle: isAr ? 'عالم الإلهام' : 'Inspiration', action: 'inspire' });
       idx.push({ title: isAr ? 'طور القمر' : 'Moon phase', subtitle: isAr ? 'عالم الإلهام' : 'Inspiration', action: 'inspire' });
-      (t.inspireLibrary || []).forEach((s) => idx.push({ title: s.title, subtitle: isAr ? 'قصص ملهمة' : 'Inspiring Stories', action: 'inspire' }));
-      (t.inspireExperiences || []).forEach((s) => idx.push({ title: s.title, subtitle: isAr ? 'تجارب ملهمة' : 'Inspiring Experiences', action: 'inspire' }));
-      (t.inspirePersonalities || []).forEach((s) => idx.push({ title: s.title, subtitle: isAr ? 'شخصيات ملهمة' : 'Inspiring Personalities', action: 'inspire' }));
-      (t.inspireRealStories || []).forEach((s) => idx.push({ title: s.title, subtitle: isAr ? 'قصص واقعية' : 'Real Stories', action: 'inspire' }));
+      (t.inspireLibrary || []).forEach((s) => idx.push({ title: s.title, subtitle: isAr ? 'قصص ملهمة' : 'Inspiring Stories', action: 'library' }));
+      (t.inspireExperiences || []).forEach((s) => idx.push({ title: s.title, subtitle: isAr ? 'تجارب ملهمة' : 'Inspiring Experiences', action: 'library' }));
+      (t.inspirePersonalities || []).forEach((s) => idx.push({ title: s.title, subtitle: isAr ? 'شخصيات ملهمة' : 'Inspiring Personalities', action: 'library' }));
+      (t.inspireRealStories || []).forEach((s) => idx.push({ title: s.title, subtitle: isAr ? 'قصص واقعية' : 'Real Stories', action: 'library' }));
       if (typeof IMPORTANT_NUMBERS !== 'undefined') {
         IMPORTANT_NUMBERS.forEach((n) => idx.push({ title: (isAr ? n.ar : n.en) + ' ' + n.number, subtitle: isAr ? 'أرقام تهمك' : 'Important Numbers', action: 'numbers', kw: n.kw }));
       }
@@ -4848,6 +4857,7 @@
           if (r.action === 'numbers') { openNumbersModal(); return; }
           if (r.action === 'fasa7ny') { navigateToFasa7nySite(r.actionArg); return; }
           if (r.action === 'inspire') { navigateToInspireSection(); return; }
+          if (r.action === 'library') { navigateToResult('library'); return; }
           navigateToResult(r.tab, r.subtab);
         };
         wrap.appendChild(row);
