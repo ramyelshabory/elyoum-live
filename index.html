@@ -900,11 +900,6 @@
     #tab-home .grid-2 { gap: 12px; margin-top: 14px; }
     #tab-home .grid-2 > .glass { padding: 14px; }
     #secTip .story-title { font-size: 15.5px; font-weight: 700; line-height: 1.6; margin: 4px 0 6px; }
-    #secMoon .moon-orb {
-      width: 64px; height: 64px; border-radius: 50%; flex-shrink: 0;
-      display: flex; align-items: center; justify-content: center; font-size: 36px;
-      background: var(--gold-soft); border: 1px solid var(--gold-border);
-    }
   </style>
 </head>
 <body>
@@ -1087,17 +1082,6 @@
         <div id="pollQuestion" style="font-size:14px;font-weight:600;line-height:1.6;margin-bottom:4px;"></div>
         <button class="poll-opt" id="pollYes" onclick="votePoll('yes')"><span data-i18n="yes">نعم</span><span id="pollYesPct"></span></button>
         <button class="poll-opt" id="pollNo" onclick="votePoll('no')"><span data-i18n="no">لا</span><span id="pollNoPct"></span></button>
-      </div>
-
-      <div class="glass mt-14" id="secMoon">
-        <div class="hero-row" style="justify-content:flex-start;gap:14px;">
-          <div class="moon-orb">🌘</div>
-          <div style="flex:1;">
-            <div class="kicker" data-i18n="moonTitle">طور القمر اليوم</div>
-            <div style="font-size:15.5px;font-weight:700;margin:4px 0;" data-i18n="moonFull">هلال متناقص • الإضاءة 24%</div>
-            <div class="muted" style="font-size:12px;" data-i18n="moonFact">يقترب القمر من نهاية الدورة القمرية وبداية شهر هجري جديد.</div>
-          </div>
-        </div>
       </div>
 
       <div class="glass mt-14" id="secHoroscopes">
@@ -1827,7 +1811,6 @@
       { key: 'inspireOnThisDay',tab: 'home',    elIds: ['secOnThisDay'],  ar: 'حدث في مثل هذا اليوم',       en: 'On this day' },
       { key: 'inspireRiddle',   tab: 'home',    elIds: ['secRiddle'],     ar: 'فزورة اليوم',                en: 'Daily riddle' },
       { key: 'inspirePoll',     tab: 'home',    elIds: ['secPoll'],       ar: 'استطلاع اليوم',              en: 'Daily poll' },
-      { key: 'astroMoon',       tab: 'home',    elIds: ['secMoon'],       ar: 'طور القمر',                  en: 'Moon phase' },
       { key: 'astroHoroscopes', tab: 'home',    elIds: ['secHoroscopes'], ar: 'الأبراج',                    en: 'Horoscopes' },
       { key: 'inspireLibrary',  tab: 'library',    elIds: ['secStoryLibrary'], ar: 'قصص ملهمة',                en: 'Inspiring stories' },
       { key: 'marketsMetals',   tab: 'markets', subtab: 'metals',         ar: 'أسعار الذهب والفضة',         en: 'Gold & silver prices' },
@@ -4955,7 +4938,6 @@
       (t.opportunities || []).forEach((s) => idx.push({ title: s.label, subtitle: isAr ? 'الفرص' : 'Opportunities', tab: 'services', url: s.url }));
       idx.push({ title: t.storyTag, subtitle: isAr ? 'عالم الإلهام' : 'Inspiration', action: 'inspire' });
       idx.push({ title: t.horoscopesTitle || (isAr ? 'الأبراج اليومية' : 'Daily horoscopes'), subtitle: isAr ? 'عالم الإلهام' : 'Inspiration', action: 'inspire' });
-      idx.push({ title: isAr ? 'طور القمر' : 'Moon phase', subtitle: isAr ? 'عالم الإلهام' : 'Inspiration', action: 'inspire' });
       (t.inspireLibrary || []).forEach((s) => idx.push({ title: s.title, subtitle: isAr ? 'قصص ملهمة' : 'Inspiring Stories', action: 'library' }));
       (t.inspireExperiences || []).forEach((s) => idx.push({ title: s.title, subtitle: isAr ? 'تجارب ملهمة' : 'Inspiring Experiences', action: 'library' }));
       (t.inspirePersonalities || []).forEach((s) => idx.push({ title: s.title, subtitle: isAr ? 'شخصيات ملهمة' : 'Inspiring Personalities', action: 'library' }));
@@ -5122,7 +5104,6 @@
       { id: 'secTip', ar: 'نصيحة وقصة اليوم', en: 'Daily tip & story' },
       { id: 'secFunGrid', ar: 'حدث في مثل هذا اليوم + الفزورة', en: 'On this day + riddle' },
       { id: 'secPoll', ar: 'استطلاع اليوم', en: 'Daily poll' },
-      { id: 'secMoon', ar: 'طور القمر', en: 'Moon phase' },
       { id: 'secHoroscopes', ar: 'الأبراج اليومية', en: 'Daily horoscopes' }
     ];
     function getHomeOrder() {
