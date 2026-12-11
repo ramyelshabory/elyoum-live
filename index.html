@@ -2361,6 +2361,15 @@
       });
     }
 
+    // Guards against showing English text in the Arabic UI: the daily-content
+    // pipeline occasionally leaves an "_ar" field empty or filled with the
+    // English text by mistake. When that happens we keep the evergreen
+    // Arabic fallback already baked into i18n.ar instead of displaying
+    // untranslated English under the Arabic tip/story/riddle.
+    function hasArabicText(s) {
+      return typeof s === 'string' && /[؀-ۿ]/.test(s);
+    }
+
     async function fetchLiveData() {
       if (!sb) return;
       try {
@@ -2437,21 +2446,21 @@
         }
 
         if (daily) {
-          i18n.ar.tipText = daily.tip_text_ar || i18n.ar.tipText;
+          i18n.ar.tipText = hasArabicText(daily.tip_text_ar) ? daily.tip_text_ar : i18n.ar.tipText;
           i18n.en.tipText = daily.tip_text_en || i18n.en.tipText;
-          i18n.ar.storyTitle = daily.story_title_ar || i18n.ar.storyTitle;
+          i18n.ar.storyTitle = hasArabicText(daily.story_title_ar) ? daily.story_title_ar : i18n.ar.storyTitle;
           i18n.en.storyTitle = daily.story_title_en || i18n.en.storyTitle;
-          i18n.ar.storySummary = daily.story_summary_ar || i18n.ar.storySummary;
+          i18n.ar.storySummary = hasArabicText(daily.story_summary_ar) ? daily.story_summary_ar : i18n.ar.storySummary;
           i18n.en.storySummary = daily.story_summary_en || i18n.en.storySummary;
-          i18n.ar.storyBody = daily.story_body_ar || i18n.ar.storyBody;
+          i18n.ar.storyBody = hasArabicText(daily.story_body_ar) ? daily.story_body_ar : i18n.ar.storyBody;
           i18n.en.storyBody = daily.story_body_en || i18n.en.storyBody;
-          i18n.ar.onThisDayText = daily.on_this_day_ar || i18n.ar.onThisDayText;
+          i18n.ar.onThisDayText = hasArabicText(daily.on_this_day_ar) ? daily.on_this_day_ar : i18n.ar.onThisDayText;
           i18n.en.onThisDayText = daily.on_this_day_en || i18n.en.onThisDayText;
-          if (daily.riddle_question_ar) i18n.ar.riddleQ = daily.riddle_question_ar;
+          if (hasArabicText(daily.riddle_question_ar)) i18n.ar.riddleQ = daily.riddle_question_ar;
           if (daily.riddle_question_en) i18n.en.riddleQ = daily.riddle_question_en;
-          if (Array.isArray(daily.riddle_options_ar) && daily.riddle_options_ar.length) i18n.ar.riddleOpts = daily.riddle_options_ar;
+          if (Array.isArray(daily.riddle_options_ar) && daily.riddle_options_ar.length && daily.riddle_options_ar.some(hasArabicText)) i18n.ar.riddleOpts = daily.riddle_options_ar;
           if (Array.isArray(daily.riddle_options_en) && daily.riddle_options_en.length) i18n.en.riddleOpts = daily.riddle_options_en;
-          if (daily.riddle_answer_ar) i18n.ar.riddleCorrect = daily.riddle_answer_ar;
+          if (hasArabicText(daily.riddle_answer_ar)) i18n.ar.riddleCorrect = daily.riddle_answer_ar;
           if (daily.riddle_answer_en) i18n.en.riddleCorrect = daily.riddle_answer_en;
         }
 
