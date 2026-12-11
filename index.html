@@ -834,6 +834,52 @@
     .hc-opt.active { background: var(--gold-soft); border-color: var(--gold); color: var(--gold); }
     .hc-opt.used { opacity: 0.6; }
     .sec-link-btn { display: block; margin: 12px auto 0; background: none; border: none; color: var(--gold); font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    /* ===== Today's Library page ===== */
+    .lib-hero { display: flex; align-items: center; gap: 12px; padding: 4px 2px 14px; }
+    .lib-hero-ic { width: 48px; height: 48px; border-radius: 15px; display: flex; align-items: center; justify-content: center; font-size: 24px; background: linear-gradient(145deg, var(--gold-2), var(--gold-1)); box-shadow: 0 6px 16px rgba(138,106,20,0.25); flex-shrink: 0; }
+    .lib-hero-txt { flex: 1; min-width: 0; }
+    .lib-hero-txt h1 { margin: 0; font-size: 21px; font-weight: 800; color: var(--text); line-height: 1.25; }
+    .lib-hero-txt p { margin: 2px 0 0; font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .lib-hero-count { text-align: center; padding: 6px 10px; border-radius: 12px; background: var(--gold-soft); border: 1px solid var(--gold-border); flex-shrink: 0; }
+    .lib-hero-count b { display: block; font-size: 17px; color: var(--gold); line-height: 1.2; }
+    .lib-hero-count span { font-size: 10px; color: var(--muted); font-weight: 600; }
+    .lib-feature { position: relative; overflow: hidden; cursor: pointer; padding: 16px 16px 14px; border-radius: 20px; color: var(--on-gold);
+      background: radial-gradient(circle at 15% 0%, rgba(255,255,255,0.45), transparent 45%), linear-gradient(135deg, var(--gold-2), var(--gold-1));
+      box-shadow: 0 10px 24px rgba(138,106,20,0.25); border: 1px solid var(--gold-3); }
+    .lib-feature:active { transform: scale(0.99); }
+    .lib-feature-badge { display: inline-flex; gap: 6px; align-items: center; font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,0.45); }
+    .lib-feature-title { font-size: 18px; font-weight: 800; line-height: 1.45; margin: 10px 0 4px; }
+    .lib-feature-desc { font-size: 12.5px; line-height: 1.7; opacity: 0.85; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .lib-feature-cta { margin-top: 10px; font-size: 13px; font-weight: 800; }
+    .lib-search { display: flex; align-items: center; gap: 8px; margin: 14px 0 10px; padding: 0 14px; height: 44px; border-radius: 14px; background: rgba(var(--glass-rgb), 0.6); border: 1px solid var(--gold-border); }
+    .lib-search input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; color: var(--text); font-family: inherit; font-size: 14px; }
+    .lib-cats { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 0 10px; margin: 0; flex-wrap: nowrap; }
+    .lib-cats::-webkit-scrollbar { display: none; }
+    .lib-cat { flex: 0 0 auto !important; display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px !important; border: 1px solid var(--gold-border) !important; background: rgba(var(--glass-rgb), 0.5) !important; color: var(--text) !important; font-weight: 700 !important; }
+    .lib-cat.active { background: var(--gold) !important; color: var(--bg) !important; border-color: var(--gold) !important; }
+    .lib-cat .lc-n { font-size: 10px; min-width: 18px; padding: 1px 6px; border-radius: 999px; background: var(--gold-soft); color: var(--gold); }
+    .lib-cat.active .lc-n { background: rgba(255,255,255,0.25); color: inherit; }
+    .lib-cat .lc-n:empty { display: none; }
+    .lib-panel-desc { font-size: 11.5px; color: var(--muted); line-height: 1.7; margin: 2px 2px 10px; }
+    .lib-list { display: flex; flex-direction: column; gap: 10px; }
+    .lib-card { display: flex; align-items: flex-start; gap: 12px; width: 100%; text-align: start; padding: 14px; border-radius: 18px; cursor: pointer; font-family: inherit; color: var(--text);
+      background: linear-gradient(135deg, rgba(var(--glass-rgb),0.75), rgba(236,215,138,0.18)); border: 1px solid var(--gold-border); box-shadow: 0 6px 16px rgba(138,106,20,0.10); transition: transform 0.12s ease; }
+    .lib-card:active { transform: scale(0.985); }
+    .lib-av { width: 42px; height: 42px; border-radius: 13px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; color: var(--gold); background: var(--gold-soft); border: 1px solid var(--gold-border); }
+    .lib-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+    .lib-title { font-size: 14px; font-weight: 800; line-height: 1.5; }
+    .lib-new { display: inline-block; margin-inline-start: 6px; font-size: 9.5px; font-weight: 800; padding: 1px 7px; border-radius: 999px; background: var(--green); color: #fff; vertical-align: middle; }
+    .lib-tag { font-size: 11px; font-weight: 700; color: var(--gold); }
+    .lib-teaser { font-size: 12px; line-height: 1.7; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .lib-meta { display: flex; gap: 10px; font-size: 10.5px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+    .lib-meta span:first-child { max-width: 70%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lib-arrow { color: var(--gold); font-size: 18px; align-self: center; }
+    .lib-empty { text-align: center; font-size: 12.5px; color: var(--muted); margin: 18px 0; }
+    /* Reader */
+    .lib-reader .lr-title { margin: 0; font-size: 19px; font-weight: 800; line-height: 1.5; color: var(--text); }
+    .lib-reader .lr-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+    .lib-reader .lr-time { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .lib-reader .lr-body { white-space: pre-line; font-size: 15px; line-height: 2; color: var(--text); margin: 14px 0 0; }
     /* Daily inspiration card */
     .insp-card .insp-tip { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: var(--gold-soft); border: 1px solid var(--gold-border); }
     .insp-card .insp-tip-ic { font-size: 18px; line-height: 1.5; }
@@ -1527,45 +1573,62 @@
 
     <!-- TAB: TODAY'S LIBRARY -->
     <main id="tab-library" class="section">
-      <div class="glass" id="secStoryLibrary">
-        <div class="card-head">
-          <div class="ch-title">
-            <span class="ic">📚</span>
-            <div>
-              <div class="ch-name" data-i18n="navLibrary">مكتبة اليوم</div>
-              <div class="ch-sub" data-i18n="libraryDesc">محتوى أصلي بأسلوبنا، منظّم في أربعة أقسام — جرّب كل تبويب.</div>
-            </div>
+      <div id="secStoryLibrary">
+        <!-- Page header -->
+        <div class="lib-hero">
+          <div class="lib-hero-ic">📚</div>
+          <div class="lib-hero-txt">
+            <h1 data-i18n="navLibrary">مكتبة اليوم</h1>
+            <p data-i18n="libHeroSub">قصص نجاح وتجارب وشخصيات ملهمة، كلها في مكان واحد</p>
           </div>
+          <div class="lib-hero-count"><b class="num" id="libTotalCount">—</b><span data-i18n="libStoriesWord">قصة</span></div>
         </div>
-        <div class="sub-tabs" style="margin-bottom:10px;flex-wrap:wrap;">
-          <button class="sub-tab active" data-libtab="success" onclick="switchLibraryTab('success', this)" data-i18n="libTabSuccess">قصص نجاح متجددة</button>
-          <button class="sub-tab" data-libtab="experiences" onclick="switchLibraryTab('experiences', this)" data-i18n="libTabExperiences">تجارب ملهمة</button>
-          <button class="sub-tab" data-libtab="personalities" onclick="switchLibraryTab('personalities', this)" data-i18n="libTabPersonalities">شخصيات ملهمة</button>
-          <button class="sub-tab" data-libtab="real" onclick="switchLibraryTab('real', this)" data-i18n="libTabReal">قصص واقعية</button>
-          <button class="sub-tab" data-libtab="stories" onclick="switchLibraryTab('stories', this)" data-i18n="libTabStories">قصص ملهمة</button>
-        </div>
-        <div id="lib-success">
-          <p class="muted" style="font-size:11.5px;margin:0 0 8px;" data-i18n="libSuccessDesc">قصص نجاح حقيقية من مصادر مفتوحة (ويكيبيديا عربي وإنجليزي عن طريق ويكي داتا). بتتضاف قصص جديدة كل ١٢ ساعة ومفيش قصة بتتكرر.</p>
-          <div id="successStoryList"></div>
-        </div>
-        <div id="lib-experiences" style="display:none;">
-          <p class="muted" style="font-size:11.5px;margin:0 0 8px;" data-i18n="libExperiencesDesc">ملخصات أصلية بأسلوبنا عن تجارب شخصيات عالمية حققت نجاحات لافتة في مسيرتها المهنية، بإلهام من كتاب "تجارب ملهمة" لسليمان الهتلان ومصادر أخرى.</p>
-          <div id="experienceLibraryList"></div>
-        </div>
-        <div id="lib-personalities" style="display:none;">
-          <p class="muted" style="font-size:11.5px;margin:0 0 8px;" data-i18n="libPersonalitiesDesc">ملخصات أصلية بأسلوبنا عن شخصيات ملهمة عربية وعالمية عبر التاريخ، بإلهام من كتب مثل "ملهمون" و"شخصيات وكتب".</p>
-          <div id="personalityLibraryList"></div>
-        </div>
-        <div id="lib-real" style="display:none;">
-          <p class="muted" style="font-size:11.5px;margin:0 0 8px;" data-i18n="libRealDesc">قصص واقعية وحكايات مواقف حياتية متداولة، معاد صياغتها بأسلوبنا، كل واحدة فيها عبرة أو درس إنساني.</p>
-          <div id="realStoryLibraryList"></div>
-        </div>
-        <div id="lib-stories" style="display:none;">
-          <p class="muted" style="font-size:11.5px;margin:0 0 8px;" data-i18n="storyLibraryDesc">قصص نجاح عربية وعالمية كاملة، مجمّعة من عدة مصادر، اضغط على أي قصة عشان تقرأها كاملة.</p>
-          <div id="storyLibraryList"></div>
-        </div>
-      </div>
 
+        <!-- Featured story -->
+        <div class="lib-feature" id="libFeature" onclick="openFeaturedStory()">
+          <div class="lib-feature-badge">⭐ <span data-i18n="libFeaturedLabel">قصة اليوم المختارة</span></div>
+          <div class="lib-feature-title" id="libFeatureTitle"></div>
+          <div class="lib-feature-desc" id="libFeatureDesc"></div>
+          <div class="lib-feature-cta"><span data-i18n="readStory">اقرأ القصة</span> ←</div>
+        </div>
+
+        <!-- Search -->
+        <div class="lib-search">
+          <span aria-hidden="true">🔎</span>
+          <input type="search" id="libSearchInput" data-i18n-placeholder="libSearchPh" placeholder="دوّر على قصة أو شخصية…" oninput="filterLibrary()" autocomplete="off">
+        </div>
+
+        <!-- Categories -->
+        <div class="lib-cats" role="tablist">
+          <button class="sub-tab lib-cat active" data-libtab="success" onclick="switchLibraryTab('success', this)"><span class="lc-ic">🚀</span><span data-i18n="libTabSuccess">قصص نجاح متجددة</span><span class="lc-n num" id="libCount-success"></span></button>
+          <button class="sub-tab lib-cat" data-libtab="experiences" onclick="switchLibraryTab('experiences', this)"><span class="lc-ic">💼</span><span data-i18n="libTabExperiences">تجارب ملهمة</span><span class="lc-n num" id="libCount-experiences"></span></button>
+          <button class="sub-tab lib-cat" data-libtab="personalities" onclick="switchLibraryTab('personalities', this)"><span class="lc-ic">👤</span><span data-i18n="libTabPersonalities">شخصيات ملهمة</span><span class="lc-n num" id="libCount-personalities"></span></button>
+          <button class="sub-tab lib-cat" data-libtab="real" onclick="switchLibraryTab('real', this)"><span class="lc-ic">🌱</span><span data-i18n="libTabReal">قصص واقعية</span><span class="lc-n num" id="libCount-real"></span></button>
+          <button class="sub-tab lib-cat" data-libtab="stories" onclick="switchLibraryTab('stories', this)"><span class="lc-ic">🏆</span><span data-i18n="libTabStories">قصص ملهمة</span><span class="lc-n num" id="libCount-stories"></span></button>
+        </div>
+
+        <div id="lib-success" class="lib-panel">
+          <p class="lib-panel-desc" data-i18n="libSuccessDesc">قصص نجاح حقيقية من مصادر مفتوحة (ويكيبيديا عربي وإنجليزي عن طريق ويكي داتا). بتتضاف قصص جديدة كل ١٢ ساعة ومفيش قصة بتتكرر.</p>
+          <div id="successStoryList" class="lib-list"></div>
+        </div>
+        <div id="lib-experiences" class="lib-panel" style="display:none;">
+          <p class="lib-panel-desc" data-i18n="libExperiencesDesc">ملخصات أصلية بأسلوبنا عن تجارب شخصيات عالمية حققت نجاحات لافتة في مسيرتها المهنية، بإلهام من كتاب "تجارب ملهمة" لسليمان الهتلان ومصادر أخرى.</p>
+          <div id="experienceLibraryList" class="lib-list"></div>
+        </div>
+        <div id="lib-personalities" class="lib-panel" style="display:none;">
+          <p class="lib-panel-desc" data-i18n="libPersonalitiesDesc">ملخصات أصلية بأسلوبنا عن شخصيات ملهمة عربية وعالمية عبر التاريخ، بإلهام من كتب مثل "ملهمون" و"شخصيات وكتب".</p>
+          <div id="personalityLibraryList" class="lib-list"></div>
+        </div>
+        <div id="lib-real" class="lib-panel" style="display:none;">
+          <p class="lib-panel-desc" data-i18n="libRealDesc">قصص واقعية وحكايات مواقف حياتية متداولة، معاد صياغتها بأسلوبنا، كل واحدة فيها عبرة أو درس إنساني.</p>
+          <div id="realStoryLibraryList" class="lib-list"></div>
+        </div>
+        <div id="lib-stories" class="lib-panel" style="display:none;">
+          <p class="lib-panel-desc" data-i18n="storyLibraryDesc">قصص نجاح عربية وعالمية كاملة، مجمّعة من عدة مصادر، اضغط على أي قصة عشان تقرأها كاملة.</p>
+          <div id="storyLibraryList" class="lib-list"></div>
+        </div>
+        <p class="lib-empty" id="libNoResults" style="display:none;" data-i18n="libNoResults">مفيش قصص بالكلمة دي في القسم ده</p>
+      </div>
     </main>
 
 
@@ -1707,13 +1770,16 @@
 
   <!-- Inspiring Story Library Modal -->
   <div class="modal-backdrop" id="libraryStoryModal" onclick="if(event.target===this) closeLibraryStoryModal()">
-    <div class="modal-sheet">
-      <div class="list-row">
-        <h3 style="margin:0;color:var(--gold);" id="libraryStoryModalTitle"></h3>
+    <div class="modal-sheet lib-reader">
+      <div class="list-row" style="align-items:flex-start;gap:10px;">
+        <h3 class="lr-title" id="libraryStoryModalTitle"></h3>
         <button class="icon-btn" onclick="closeLibraryStoryModal()">✕</button>
       </div>
-      <span class="pill-badge" id="libraryStoryModalSource" style="margin-top:4px;display:inline-block;"></span>
-      <p class="muted" id="libraryStoryModalBody" style="white-space:pre-line;font-size:14px;margin-top:12px;"></p>
+      <div class="lr-meta">
+        <span class="pill-badge" id="libraryStoryModalSource" style="display:inline-block;"></span>
+        <span class="lr-time num" id="libraryStoryModalTime"></span>
+      </div>
+      <p class="lr-body" id="libraryStoryModalBody"></p>
       <a class="gold-btn mt-14" style="width:100%;justify-content:center;text-decoration:none;display:none;" id="libraryStoryModalLink" target="_blank" rel="noopener">
         <span data-i18n="storyLibraryReadMore">مصدر القصة</span> ↗
       </a>
@@ -3538,7 +3604,7 @@
         remindCardSub: 'مهامك وتذكيراتك وملاحظاتك',
         ideaLogCardTitle: 'سجل أفكارك', prayerTimesCardTitle: 'مواقيت الصلاة',
         btcLabelShort: 'بيتكوين', egx30Label: 'مؤشر EGX30',
-        homeCardsHint: 'اضغط مطولًا على أي كارت لتغييره', inspireCardTitle: 'إلهام اليوم', storyKicker: 'قصة نجاح', storyRenewNote: 'تتجدد كل ١٢ ساعة', moreStoriesBtn: 'مكتبة القصص', libTabSuccess: 'قصص نجاح متجددة', libSuccessDesc: 'قصص نجاح حقيقية من مصادر مفتوحة (ويكيبيديا عربي وإنجليزي عن طريق ويكي داتا). بتتضاف قصص جديدة كل ١٢ ساعة ومفيش قصة بتتكرر.', weatherMore: 'الساعات الجاية', tickerLabel: 'آخر الأحداث', homeOrderLabel: 'ترتيب أقسام اليوم', homeOrderHint: 'اسحب القسم من ⠿ لفوق أو لتحت، أو استخدم الأسهم.', homeOrderReset: 'رجّع الترتيب الافتراضي', homeCardPickTitle: 'اختار اللي يظهر في الكارت', homeCardPickSub: 'الاختيار بيتحفظ على جهازك. لو اخترت حاجة موجودة في كارت تاني، الكارتين هيبدّلوا مكانهم.', homeCardReset: 'رجّع الكروت الافتراضية',
+        homeCardsHint: 'اضغط مطولًا على أي كارت لتغييره', libHeroSub: 'قصص نجاح وتجارب وشخصيات ملهمة، كلها في مكان واحد', libStoriesWord: 'قصة', libFeaturedLabel: 'قصة اليوم المختارة', libSearchPh: 'دوّر على قصة أو شخصية…', libNoResults: 'مفيش قصص بالكلمة دي في القسم ده', inspireCardTitle: 'إلهام اليوم', storyKicker: 'قصة نجاح', storyRenewNote: 'تتجدد كل ١٢ ساعة', moreStoriesBtn: 'مكتبة القصص', libTabSuccess: 'قصص نجاح متجددة', libSuccessDesc: 'قصص نجاح حقيقية من مصادر مفتوحة (ويكيبيديا عربي وإنجليزي عن طريق ويكي داتا). بتتضاف قصص جديدة كل ١٢ ساعة ومفيش قصة بتتكرر.', weatherMore: 'الساعات الجاية', tickerLabel: 'آخر الأحداث', homeOrderLabel: 'ترتيب أقسام اليوم', homeOrderHint: 'اسحب القسم من ⠿ لفوق أو لتحت، أو استخدم الأسهم.', homeOrderReset: 'رجّع الترتيب الافتراضي', homeCardPickTitle: 'اختار اللي يظهر في الكارت', homeCardPickSub: 'الاختيار بيتحفظ على جهازك. لو اخترت حاجة موجودة في كارت تاني، الكارتين هيبدّلوا مكانهم.', homeCardReset: 'رجّع الكروت الافتراضية',
         importantNumbersTitle: 'أرقام تهمك',
         moreNews: 'الأخبار', moreSports: 'الرياضة', moreServices: 'الخدمات', moreOpportunities: 'الفرص',
         newsEgypt: 'أخبار مصر', newsWorld: 'أخبار العالم', sportsNewsTitle: 'آخر أخبار الرياضة • الأهلي والزمالك أولاً', leagueTable: 'ترتيب الدوري المصري الممتاز',
@@ -3829,7 +3895,7 @@
         remindCardSub: 'Your tasks, reminders and notes',
         ideaLogCardTitle: 'Your Idea Log', prayerTimesCardTitle: 'Prayer Times',
         btcLabelShort: 'Bitcoin', egx30Label: 'EGX30 Index',
-        homeCardsHint: 'Press and hold any card to change it', inspireCardTitle: 'Daily Inspiration', storyKicker: 'Success story', storyRenewNote: 'New every 12 hours', moreStoriesBtn: 'Story library', libTabSuccess: 'Fresh success stories', libSuccessDesc: 'Real success stories from open sources (Arabic and English Wikipedia via Wikidata). New stories are added every 12 hours, never repeated.', weatherMore: 'Next hours', tickerLabel: 'Latest', homeOrderLabel: 'Order of Today sections', homeOrderHint: 'Drag a section by ⠿ up or down, or use the arrows.', homeOrderReset: 'Restore default order', homeCardPickTitle: 'Choose what this card shows', homeCardPickSub: 'Saved on this device. Picking an item already on another card swaps the two.', homeCardReset: 'Restore default cards',
+        homeCardsHint: 'Press and hold any card to change it', libHeroSub: 'Success stories, experiences and inspiring people in one place', libStoriesWord: 'stories', libFeaturedLabel: "Today's featured story", libSearchPh: 'Search a story or a person…', libNoResults: 'No stories match that word in this section', inspireCardTitle: 'Daily Inspiration', storyKicker: 'Success story', storyRenewNote: 'New every 12 hours', moreStoriesBtn: 'Story library', libTabSuccess: 'Fresh success stories', libSuccessDesc: 'Real success stories from open sources (Arabic and English Wikipedia via Wikidata). New stories are added every 12 hours, never repeated.', weatherMore: 'Next hours', tickerLabel: 'Latest', homeOrderLabel: 'Order of Today sections', homeOrderHint: 'Drag a section by ⠿ up or down, or use the arrows.', homeOrderReset: 'Restore default order', homeCardPickTitle: 'Choose what this card shows', homeCardPickSub: 'Saved on this device. Picking an item already on another card swaps the two.', homeCardReset: 'Restore default cards',
         importantNumbersTitle: 'Important Numbers',
         moreNews: 'News', moreSports: 'Sports', moreServices: 'Services', moreOpportunities: 'Opportunities',
         newsEgypt: 'Egypt News', newsWorld: 'World News', sportsNewsTitle: 'Latest Sports News • Al Ahly & Zamalek first', leagueTable: 'Egyptian Premier League Table',
@@ -4078,38 +4144,20 @@
       const renderLibraryList = (wrapId, listKey) => {
         const wrap = document.getElementById(wrapId);
         if (!wrap) return;
-        wrap.innerHTML = '';
-        (t[listKey] || []).forEach((s, i) => {
-          const row = document.createElement('div');
-          row.className = 'list-row stock-row-clickable';
-          if (i > 0) row.style.borderTop = '1px solid var(--white-3)';
-          row.style.alignItems = 'flex-start';
-          row.style.padding = '10px 0';
-          row.onclick = () => openLibraryStoryModal(listKey, i);
-          const left = document.createElement('div');
-          left.style.flex = '1';
-          const titleEl = document.createElement('div');
-          titleEl.style.cssText = 'font-weight:700;font-size:13px;margin-bottom:3px;';
-          titleEl.textContent = s.title;
-          const teaserEl = document.createElement('div');
-          teaserEl.className = 'muted';
-          teaserEl.style.fontSize = '11.5px';
-          teaserEl.textContent = s.teaser;
-          left.appendChild(titleEl);
-          left.appendChild(teaserEl);
-          const arrow = document.createElement('span');
-          arrow.style.cssText = 'color:var(--gold);font-size:16px;margin-top:2px;';
-          arrow.textContent = isAr ? '‹' : '›';
-          row.appendChild(left);
-          row.appendChild(arrow);
-          wrap.appendChild(row);
-        });
+        const list = t[listKey] || [];
+        wrap.innerHTML = list.map((st, i) => libCardHtml({
+          title: st.title, teaser: st.teaser,
+          meta: st.source || (isAr ? 'محتوى أصلي' : 'Original'),
+          mins: readMinutes(st.body),
+          onclick: `openLibraryStoryModal('${listKey}', ${i})`
+        })).join('');
       };
       renderLibraryList('experienceLibraryList', 'inspireExperiences');
       renderLibraryList('personalityLibraryList', 'inspirePersonalities');
       renderLibraryList('realStoryLibraryList', 'inspireRealStories');
       renderLibraryList('storyLibraryList', 'inspireLibrary');
       renderSuccessLibrary();
+      renderLibraryChrome();
 
       // Maps
       const mChips = document.getElementById('mapChips');
@@ -4767,6 +4815,7 @@
       });
       document.querySelectorAll('#secStoryLibrary .sub-tab').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
+      filterLibrary();
     }
 
     function switchRemindTab(id, btn) {
@@ -4886,6 +4935,7 @@
       document.getElementById('libraryStoryModalSource').textContent = s.source || '';
       document.getElementById('libraryStoryModalSource').style.display = s.source ? 'inline-block' : 'none';
       document.getElementById('libraryStoryModalBody').textContent = s.body;
+      setReadTime(s.body);
       const linkBtn = document.getElementById('libraryStoryModalLink');
       if (s.url) {
         linkBtn.href = s.url;
@@ -5041,6 +5091,7 @@
           try { localStorage.setItem('elyoum_success_stories', JSON.stringify(data)); } catch {}
           renderInspireCard();
           renderSuccessLibrary();
+      renderLibraryChrome();
         }
       } catch (e) { console.warn('success stories fetch failed', e); }
     }
@@ -5099,6 +5150,7 @@
       linkBtn.href = url; linkBtn.style.display = url ? 'flex' : 'none';
       const cached = state.storyBodies[id];
       bodyEl.textContent = cached ? (isAr ? cached.ar : (cached.en || cached.ar)) : (isAr ? 'جاري تحميل القصة…' : 'Loading the story…');
+      setReadTime(cached ? bodyEl.textContent : '');
       openModal('libraryStoryModal');
       if (cached || !sb) return;
       try {
@@ -5106,6 +5158,7 @@
         if (error) throw error;
         state.storyBodies[id] = { ar: data.body_ar, en: data.body_en };
         bodyEl.textContent = isAr ? data.body_ar : (data.body_en || data.body_ar);
+        setReadTime(bodyEl.textContent);
       } catch (e) {
         bodyEl.textContent = (isAr ? s.summary_ar : (s.summary_en || s.summary_ar)) || '';
       }
@@ -5119,15 +5172,81 @@
         wrap.innerHTML = `<p class="muted" style="font-size:12px;margin:6px 0;">${isAr ? 'أول دفعة قصص هتظهر هنا قريب.' : 'The first batch of stories will appear here soon.'}</p>`;
         return;
       }
-      wrap.innerHTML = list.map((s, i) => `
-        <div class="list-row stock-row-clickable" style="align-items:flex-start;padding:10px 0;${i ? 'border-top:1px solid var(--white-3);' : ''}" onclick="openSuccessStory(${Number(s.id)})">
-          <div style="flex:1;">
-            <div style="font-weight:700;font-size:13px;margin-bottom:3px;">${escapeHtml(isAr ? s.name_ar : (s.name_en || s.name_ar))}</div>
-            <div class="muted" style="font-size:11.5px;">${escapeHtml((isAr ? s.desc_ar : (s.desc_en || s.desc_ar)) || '')}</div>
-          </div>
-          <span style="color:var(--gold);font-size:16px;margin-top:2px;">${isAr ? '‹' : '›'}</span>
-        </div>`).join('');
+      const dayMs = 86400000;
+      wrap.innerHTML = list.map((s) => libCardHtml({
+        title: isAr ? s.name_ar : (s.name_en || s.name_ar),
+        teaser: (isAr ? s.summary_ar : (s.summary_en || s.summary_ar)) || (isAr ? s.desc_ar : s.desc_en) || '',
+        tag: (isAr ? s.desc_ar : (s.desc_en || s.desc_ar)) || '',
+        meta: isAr ? 'ويكيبيديا' : 'Wikipedia',
+        isNew: s.created_at && (Date.now() - new Date(s.created_at).getTime()) < dayMs,
+        onclick: `openSuccessStory(${Number(s.id)})`
+      })).join('');
+      renderLibraryChrome();
     }
+    // ----- Library page helpers -----
+    function readMinutes(txt) { const n = String(txt || '').length; return n ? Math.max(1, Math.round(n / 900)) : 0; }
+    function setReadTime(txt) {
+      const el = document.getElementById('libraryStoryModalTime');
+      if (!el) return;
+      const m = readMinutes(txt);
+      el.textContent = m ? (state.lang === 'ar' ? `⏱ قراءة ${fmtNum(m)} ${m === 1 ? 'دقيقة' : 'دقايق'}` : `⏱ ${m} min read`) : '';
+    }
+    function libCardHtml(o) {
+      const isAr = state.lang === 'ar';
+      const initial = String(o.title || '?').trim().charAt(0);
+      const mins = o.mins ? `<span>⏱ ${isAr ? fmtNum(o.mins) + ' د' : o.mins + ' min'}</span>` : '';
+      return `<button class="lib-card" onclick="${o.onclick}" data-q="${escapeHtml(((o.title || '') + ' ' + (o.teaser || '') + ' ' + (o.tag || '')).toLowerCase())}">
+          <span class="lib-av">${escapeHtml(initial)}</span>
+          <span class="lib-body">
+            <span class="lib-title">${escapeHtml(o.title || '')}${o.isNew ? `<span class="lib-new">${isAr ? 'جديد' : 'New'}</span>` : ''}</span>
+            ${o.tag ? `<span class="lib-tag">${escapeHtml(o.tag)}</span>` : ''}
+            <span class="lib-teaser">${escapeHtml(o.teaser || '')}</span>
+            <span class="lib-meta"><span>${escapeHtml(o.meta || '')}</span>${mins}</span>
+          </span>
+          <span class="lib-arrow">${isAr ? '‹' : '›'}</span>
+        </button>`;
+    }
+    function renderLibraryChrome() {
+      const t = i18n[state.lang];
+      const counts = {
+        success: (state.successStories || []).length,
+        experiences: (t.inspireExperiences || []).length,
+        personalities: (t.inspirePersonalities || []).length,
+        real: (t.inspireRealStories || []).length,
+        stories: (t.inspireLibrary || []).length
+      };
+      Object.entries(counts).forEach(([k, n]) => {
+        const el = document.getElementById('libCount-' + k);
+        if (el) el.textContent = n ? fmtNum(n) : '';
+      });
+      const total = Object.values(counts).reduce((a, b) => a + b, 0);
+      const tc = document.getElementById('libTotalCount');
+      if (tc) tc.textContent = fmtNum(total);
+      const f = featuredStory();
+      const box = document.getElementById('libFeature');
+      if (box) {
+        box.style.display = f ? '' : 'none';
+        if (f) {
+          document.getElementById('libFeatureTitle').textContent = f.title;
+          document.getElementById('libFeatureDesc').textContent = f.desc || f.summary || '';
+        }
+      }
+      filterLibrary();
+    }
+    function filterLibrary() {
+      const input = document.getElementById('libSearchInput');
+      const q = (input && input.value || '').trim().toLowerCase();
+      const panel = [...document.querySelectorAll('#secStoryLibrary .lib-panel')].find((p) => p.style.display !== 'none');
+      let shown = 0;
+      document.querySelectorAll('#secStoryLibrary .lib-card').forEach((c) => {
+        const ok = !q || (c.dataset.q || '').includes(q);
+        c.style.display = ok ? '' : 'none';
+        if (ok && panel && panel.contains(c)) shown++;
+      });
+      const empty = document.getElementById('libNoResults');
+      if (empty) empty.style.display = q && !shown ? '' : 'none';
+    }
+
     function openStoriesLibrary() {
       navigateToResult('library');
       const btn = document.querySelector('#secStoryLibrary .sub-tab[data-libtab="success"]');
