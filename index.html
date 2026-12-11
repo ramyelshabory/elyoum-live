@@ -812,6 +812,27 @@
     #secBento .bento-wide .ic.sm { background: rgba(255,255,255,0.45); border-color: rgba(43,34,16,0.25); }
     #secBento .bento-wide .card-label { align-self: auto; margin: 0; font-size: 13.2px; }
     #secBento .bento-wide .bw-sub { font-size: 12.65px; margin: 0; line-height: 1.4; }
+    .trend-flat { display: inline-block; font-size: 10px; font-weight: 600; color: var(--muted); background: var(--gold-soft); padding: 1px 6px; border-radius: 8px; }
+    #secBento .hc-cell { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; }
+    #secBento .hc-cell:active { transform: scale(0.98); }
+    #secBento .hc-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    #secBento .hc-foot { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 2px; }
+    #secBento .hc-foot .trend-up, #secBento .hc-foot .trend-down, #secBento .hc-foot .trend-flat { margin: 0; }
+    .hc-spark { display: block; }
+    .hc-spark.up path { stroke: var(--green); }
+    .hc-spark.down path { stroke: var(--red); }
+    .hc-spark.flat path { stroke: var(--muted); }
+    .home-cards-hint { text-align: center; font-size: 10.5px; color: var(--muted); margin-top: -2px; }
+    .hc-picker { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-height: 52vh; overflow-y: auto; }
+    .hc-opt {
+      display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 12px;
+      background: rgba(var(--glass-rgb), 0.5); border: 1px solid var(--gold-border);
+      color: var(--text); font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; text-align: start;
+    }
+    .hc-opt span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hc-opt.active { background: var(--gold-soft); border-color: var(--gold); color: var(--gold); }
+    .hc-opt.used { opacity: 0.6; }
+    .sec-link-btn { display: block; margin: 12px auto 0; background: none; border: none; color: var(--gold); font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
     #secHero .weather-city { font-size: 11px; font-weight: 700; color: var(--gold); margin-bottom: 2px; }
     #secHero .hero-prayer { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; cursor: pointer; }
     #secHero .hp-label { font-size: 11.5px; font-weight: 600; color: var(--muted); }
@@ -908,28 +929,8 @@
 
         <div class="bento-divider"></div>
 
-        <div class="bento-grid-4">
-          <div class="glass bento-cell" onclick="navigateToResult('markets','metals')">
-            <div class="card-label"><span class="ic sm">🪙</span><span data-i18n="gold21">الذهب عيار 21</span></div>
-            <div class="med-price num" id="homeGold21">3,750</div>
-            <span class="trend-up num" id="homeGold21Trend">+0.4%</span>
-          </div>
-          <div class="glass bento-cell" onclick="navigateToResult('markets','fx')">
-            <div class="card-label"><span class="ic sm">💵</span><span data-i18n="usd">الدولار</span></div>
-            <div class="med-price num" id="homeUsd">49.20</div>
-            <span class="trend-up num" id="homeUsdTrend">+0.05</span>
-          </div>
-          <div class="glass bento-cell" onclick="navigateToResult('markets','crypto')">
-            <div class="card-label"><span class="ic sm">₿</span><span data-i18n="btcLabelShort">بيتكوين</span></div>
-            <div class="med-price num" id="homeBtc">—</div>
-            <span class="trend-up num" style="visibility:hidden;" aria-hidden="true">—</span>
-          </div>
-          <div class="glass bento-cell" onclick="navigateToResult('markets','indices')">
-            <div class="card-label"><span class="ic sm">📈</span><span data-i18n="egx30Label">مؤشر EGX30</span></div>
-            <div class="med-price num" id="homeEgx30">—</div>
-            <span class="trend-up num" id="homeEgx30Trend">+0.3%</span>
-          </div>
-        </div>
+        <div class="bento-grid-4" id="homeCardsGrid"></div>
+        <div class="home-cards-hint" id="homeCardsHint" data-i18n="homeCardsHint">اضغط مطولًا على أي كارت لتغييره</div>
       </div>
 
       <div class="sec-head">
@@ -1564,6 +1565,19 @@
   </div>
 
   <!-- Price Alert Modal -->
+  <!-- Home card picker (long-press a Today price card) -->
+  <div class="modal-backdrop" id="homeCardModal" onclick="if(event.target===this) closeHomeCardPicker()">
+    <div class="modal-sheet">
+      <div class="list-row">
+        <h3 style="margin:0;color:var(--gold);" data-i18n="homeCardPickTitle">اختار اللي يظهر في الكارت</h3>
+        <button class="icon-btn" onclick="closeHomeCardPicker()">✕</button>
+      </div>
+      <p class="muted" style="font-size:12px;margin:4px 0 12px;" data-i18n="homeCardPickSub">الاختيار بيتحفظ على جهازك. لو اخترت حاجة موجودة في كارت تاني، الكارتين هيبدّلوا مكانهم.</p>
+      <div class="hc-picker" id="homeCardPickerList"></div>
+      <button class="sec-link-btn" onclick="resetHomeCards()" data-i18n="homeCardReset">رجّع الكروت الافتراضية</button>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="priceAlertModal" onclick="if(event.target===this) closePriceAlertModal()">
     <div class="modal-sheet">
       <div class="list-row">
@@ -2189,6 +2203,9 @@
       isIosSafari: /iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase()) && !/crios|fxios/.test(navigator.userAgent.toLowerCase()),
       trends: { gold21Pct: '+0.4%', usdAmt: '+0.05' },
       altcoinChange: {},
+      // per-item % change + rolling sparkline for every market_prices row (Home cards)
+      priceChange: (JSON.parse(localStorage.getItem('elyoum_home_market') || 'null') || {}).change || {},
+      homeSparks: (JSON.parse(localStorage.getItem('elyoum_home_market') || 'null') || {}).sparks || {},
       customTabs: [],
       prices: Object.assign({
         gold24: 4285, gold21: 3750, gold18: 3214, goldPound: 30000, silver999: 52,
@@ -3074,6 +3091,11 @@
             const ca = Number(byKey.usd.change_amount);
             state.trends.usdAmt = (ca >= 0 ? '+' : '') + ca.toFixed(2);
           }
+          prices.forEach((r) => {
+            if (r.change_percent != null) state.priceChange[r.item_key] = Number(r.change_percent);
+            if (Array.isArray(r.sparkline_points) && r.sparkline_points.length > 1) state.homeSparks[r.item_key] = r.sparkline_points.map(Number);
+          });
+          try { localStorage.setItem('elyoum_home_market', JSON.stringify({ change: state.priceChange, sparks: state.homeSparks })); } catch {}
           const freshest = prices.map((r) => new Date(r.updated_at)).sort((a, b) => b - a)[0];
           if (freshest) state.lastUpdatedAt = freshest;
         }
@@ -3420,6 +3442,7 @@
         remindCardSub: 'مهامك وتذكيراتك وملاحظاتك',
         ideaLogCardTitle: 'سجل أفكارك', prayerTimesCardTitle: 'مواقيت الصلاة',
         btcLabelShort: 'بيتكوين', egx30Label: 'مؤشر EGX30',
+        homeCardsHint: 'اضغط مطولًا على أي كارت لتغييره', homeCardPickTitle: 'اختار اللي يظهر في الكارت', homeCardPickSub: 'الاختيار بيتحفظ على جهازك. لو اخترت حاجة موجودة في كارت تاني، الكارتين هيبدّلوا مكانهم.', homeCardReset: 'رجّع الكروت الافتراضية',
         importantNumbersTitle: 'أرقام تهمك',
         moreNews: 'الأخبار', moreSports: 'الرياضة', moreServices: 'الخدمات', moreOpportunities: 'الفرص',
         newsEgypt: 'أخبار مصر', newsWorld: 'أخبار العالم', sportsNewsTitle: 'آخر أخبار الرياضة • الأهلي والزمالك أولاً', leagueTable: 'ترتيب الدوري المصري الممتاز',
@@ -3710,6 +3733,7 @@
         remindCardSub: 'Your tasks, reminders and notes',
         ideaLogCardTitle: 'Your Idea Log', prayerTimesCardTitle: 'Prayer Times',
         btcLabelShort: 'Bitcoin', egx30Label: 'EGX30 Index',
+        homeCardsHint: 'Press and hold any card to change it', homeCardPickTitle: 'Choose what this card shows', homeCardPickSub: 'Saved on this device. Picking an item already on another card swaps the two.', homeCardReset: 'Restore default cards',
         importantNumbersTitle: 'Important Numbers',
         moreNews: 'News', moreSports: 'Sports', moreServices: 'Services', moreOpportunities: 'Opportunities',
         newsEgypt: 'Egypt News', newsWorld: 'World News', sportsNewsTitle: 'Latest Sports News • Al Ahly & Zamalek first', leagueTable: 'Egyptian Premier League Table',
@@ -3836,8 +3860,6 @@
       // Prices
       const u = t.currencyUnit;
       const p = state.prices;
-      document.getElementById('homeGold21').textContent = `${fmtNum(p.gold21)} ${u}`;
-      document.getElementById('homeUsd').textContent = `${fmtNum(p.usd, { minimumFractionDigits: 2 })} ${u}`;
       document.getElementById('mGold21').textContent = `${fmtNum(p.gold21)} ${u}`;
       document.getElementById('mGold24').textContent = `${fmtNum(p.gold24)} ${u}`;
       document.getElementById('mGold18').textContent = `${fmtNum(p.gold18)} ${u}`;
@@ -3848,17 +3870,7 @@
       document.getElementById('mSilver').textContent = `${fmtNum(p.silver999)} ${u}`;
       document.getElementById('mBtcEgp').textContent = p.btcEgp ? `${fmtNum(p.btcEgp)} ${u}` : '—';
       document.getElementById('mBtcUsd').textContent = p.btcUsd ? `$${fmtNum(p.btcUsd)}` : '—';
-      document.getElementById('homeBtc').textContent = p.btcUsd ? `$${fmtNum(p.btcUsd)}` : '—';
-
-      // EGX30 index (home quick card)
-      const egx30 = (state.indices || []).find(s => s.key === 'egx30');
-      if (egx30) {
-        document.getElementById('homeEgx30').textContent = fmtNum(egx30.value);
-        const egx30Pct = egx30.changePercent || 0;
-        const egx30PctEl = document.getElementById('homeEgx30Trend');
-        egx30PctEl.className = (egx30Pct >= 0 ? 'trend-up' : 'trend-down') + ' num';
-        egx30PctEl.textContent = (egx30Pct >= 0 ? '+' : '') + fmtNum(egx30Pct.toFixed(2)) + '%';
-      }
+      renderHomeCards();
 
       // Top 9 altcoins (after Bitcoin)
       const altWrap = document.getElementById('altcoinList');
@@ -3899,9 +3911,7 @@
       }
 
       // Trends
-      document.getElementById('homeGold21Trend').textContent = state.trends.gold21Pct;
       document.getElementById('mGold21Trend').textContent = state.trends.gold21Pct;
-      document.getElementById('homeUsdTrend').textContent = state.trends.usdAmt;
 
       // Last updated (real, computed from Supabase's updated_at when connected)
       const updText = relativeUpdateText(state.lastUpdatedAt);
@@ -4915,6 +4925,142 @@
         };
         wrap.appendChild(row);
       });
+    }
+
+    // ===== Today screen: customisable price cards =====
+    // Each option knows how to read its value, % change and sparkline from state.
+    const HC_EGP = (k, dec) => () => {
+      const v = state.prices[k];
+      return v ? `${fmtNum(v, dec ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : undefined)} ${i18n[state.lang].currencyUnit}` : '—';
+    };
+    const HC_USD = (k) => () => { const v = state.prices[k]; return v ? `$${fmtNum(v)}` : '—'; };
+    function homeCardOptions() {
+      const base = [
+        { key: 'gold21', icon: '🪙', ar: 'الذهب عيار 21', en: 'Gold 21K', val: HC_EGP('gold21'), pk: 'gold21', nav: ['markets', 'metals'] },
+        { key: 'gold24', icon: '🪙', ar: 'الذهب عيار 24', en: 'Gold 24K', val: HC_EGP('gold24'), pk: 'gold24', nav: ['markets', 'metals'] },
+        { key: 'gold18', icon: '🪙', ar: 'الذهب عيار 18', en: 'Gold 18K', val: HC_EGP('gold18'), pk: 'gold18', nav: ['markets', 'metals'] },
+        { key: 'goldPound', icon: '🏅', ar: 'الجنيه الذهب', en: 'Gold Pound', val: HC_EGP('goldPound'), pk: 'goldPound', nav: ['markets', 'metals'] },
+        { key: 'silver999', icon: '🥈', ar: 'الفضة 999', en: 'Silver 999', val: HC_EGP('silver999'), pk: 'silver999', nav: ['markets', 'metals'] },
+        { key: 'usd', icon: '💵', ar: 'الدولار', en: 'US Dollar', val: HC_EGP('usd', true), pk: 'usd', nav: ['markets', 'fx'] },
+        { key: 'eur', icon: '💶', ar: 'اليورو', en: 'Euro', val: HC_EGP('eur', true), pk: 'eur', nav: ['markets', 'fx'] },
+        { key: 'sar', icon: '🇸🇦', ar: 'الريال السعودي', en: 'Saudi Riyal', val: HC_EGP('sar', true), pk: 'sar', nav: ['markets', 'fx'] },
+        { key: 'btc', icon: '₿', ar: 'بيتكوين', en: 'Bitcoin', val: HC_USD('btcUsd'), pk: 'btcUsd', nav: ['markets', 'crypto'] },
+        { key: 'eth', icon: 'Ξ', ar: 'إيثريوم', en: 'Ethereum', val: HC_USD('ethUsd'), pk: 'ethUsd', nav: ['markets', 'crypto'] }
+      ];
+      (state.indices || []).forEach((ix) => {
+        const isIndex = ix.key === 'egx30';
+        const short = (name) => String(name || '').replace(/\s*\(.*\)\s*$/, '').trim();
+        base.push({
+          key: 'ix_' + ix.key, icon: isIndex ? '📈' : '🏢',
+          ar: isIndex ? 'مؤشر EGX30' : short(ix.nameAr), en: isIndex ? 'EGX30 Index' : short(ix.nameEn),
+          val: () => (ix.value != null ? fmtNum(ix.value) : '—'),
+          pct: () => (ix.changePercent != null ? Number(ix.changePercent) : null),
+          nav: ['markets', 'indices']
+        });
+      });
+      return base;
+    }
+    const HOME_CARDS_DEFAULT = ['gold21', 'usd', 'btc', 'ix_egx30'];
+    function getHomeCards() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('elyoum_home_cards') || 'null');
+        if (Array.isArray(saved) && saved.length === 4) return saved;
+      } catch {}
+      return HOME_CARDS_DEFAULT.slice();
+    }
+    function homeSparkSvg(pts, cls) {
+      if (!pts || pts.length < 2) return '';
+      const w = 46, h = 16, pad = 2;
+      const min = Math.min(...pts), max = Math.max(...pts), span = max - min || 1;
+      const d = pts.map((v, i) => {
+        const x = pad + (i / (pts.length - 1)) * (w - pad * 2);
+        const y = pad + (1 - (v - min) / span) * (h - pad * 2);
+        return (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
+      }).join(' ');
+      return `<svg class="hc-spark ${cls}" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true"><path d="${d}" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    }
+    function renderHomeCards() {
+      const grid = document.getElementById('homeCardsGrid');
+      if (!grid) return;
+      const isAr = state.lang === 'ar';
+      const opts = homeCardOptions();
+      const byKey = Object.fromEntries(opts.map((o) => [o.key, o]));
+      grid.innerHTML = getHomeCards().map((k, slot) => {
+        const o = byKey[k] || byKey[HOME_CARDS_DEFAULT[slot]];
+        const pct = o.pct ? o.pct() : (state.priceChange[o.pk] != null ? state.priceChange[o.pk] : null);
+        let pill = '<span class="trend-flat num" style="visibility:hidden;">—</span>';
+        let cls = 'flat';
+        if (pct != null && !isNaN(pct)) {
+          cls = pct > 0 ? 'up' : (pct < 0 ? 'down' : 'flat');
+          const arrow = pct > 0 ? '▲' : (pct < 0 ? '▼' : '•');
+          const pillCls = pct > 0 ? 'trend-up' : (pct < 0 ? 'trend-down' : 'trend-flat');
+          pill = `<span class="${pillCls} num" dir="ltr">${arrow} ${fmtNum(Math.abs(pct).toFixed(2))}%</span>`;
+        }
+        const spark = o.pk ? homeSparkSvg(state.homeSparks[o.pk], cls) : '';
+        return `<div class="glass bento-cell hc-cell" data-slot="${slot}" data-key="${escapeHtml(o.key)}">
+            <div class="card-label"><span class="ic sm">${o.icon}</span><span class="hc-name">${escapeHtml(isAr ? o.ar : o.en)}</span></div>
+            <div class="med-price num">${escapeHtml(o.val())}</div>
+            <div class="hc-foot">${pill}${spark}</div>
+          </div>`;
+      }).join('');
+      const hint = document.getElementById('homeCardsHint');
+      if (hint) hint.style.display = localStorage.getItem('elyoum_home_cards_customised') ? 'none' : '';
+    }
+    // Tap opens the item's Markets page; press-and-hold (~0.5s) opens the picker.
+    (function wireHomeCards() {
+      let timer = null, startX = 0, startY = 0, longFired = false;
+      const cellOf = (e) => e.target.closest && e.target.closest('#homeCardsGrid .hc-cell');
+      document.addEventListener('pointerdown', (e) => {
+        const cell = cellOf(e); if (!cell) return;
+        longFired = false; startX = e.clientX; startY = e.clientY;
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          longFired = true;
+          if (navigator.vibrate) { try { navigator.vibrate(15); } catch {} }
+          openHomeCardPicker(Number(cell.dataset.slot));
+        }, 500);
+      });
+      const cancel = () => clearTimeout(timer);
+      document.addEventListener('pointerup', cancel);
+      document.addEventListener('pointercancel', cancel);
+      document.addEventListener('pointermove', (e) => {
+        if (Math.abs(e.clientX - startX) > 8 || Math.abs(e.clientY - startY) > 8) clearTimeout(timer);
+      });
+      document.addEventListener('contextmenu', (e) => { if (cellOf(e)) e.preventDefault(); });
+      document.addEventListener('click', (e) => {
+        const cell = cellOf(e); if (!cell) return;
+        if (longFired) { longFired = false; return; }
+        const o = homeCardOptions().find((x) => x.key === cell.dataset.key);
+        if (o) navigateToResult(o.nav[0], o.nav[1]);
+      });
+    })();
+    let homeCardPickSlot = 0;
+    function openHomeCardPicker(slot) {
+      homeCardPickSlot = slot;
+      const isAr = state.lang === 'ar';
+      const cards = getHomeCards();
+      document.getElementById('homeCardPickerList').innerHTML = homeCardOptions().map((o) => {
+        const cur = cards[slot] === o.key;
+        const used = !cur && cards.includes(o.key);
+        return `<button class="hc-opt${cur ? ' active' : ''}${used ? ' used' : ''}" onclick="pickHomeCard('${o.key}')"><span class="ic sm">${o.icon}</span><span>${escapeHtml(isAr ? o.ar : o.en)}</span></button>`;
+      }).join('');
+      openModal('homeCardModal');
+    }
+    function closeHomeCardPicker() { closeModal('homeCardModal'); }
+    function pickHomeCard(key) {
+      const cards = getHomeCards();
+      const other = cards.indexOf(key);
+      if (other !== -1 && other !== homeCardPickSlot) cards[other] = cards[homeCardPickSlot];
+      cards[homeCardPickSlot] = key;
+      localStorage.setItem('elyoum_home_cards', JSON.stringify(cards));
+      localStorage.setItem('elyoum_home_cards_customised', '1');
+      renderHomeCards();
+      closeHomeCardPicker();
+    }
+    function resetHomeCards() {
+      localStorage.removeItem('elyoum_home_cards');
+      renderHomeCards();
+      closeHomeCardPicker();
     }
 
     function navigateToResult(tab, subtab) {
