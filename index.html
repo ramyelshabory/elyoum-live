@@ -860,6 +860,10 @@
     .lib-cat .lc-n { font-size: 10px; min-width: 18px; padding: 1px 6px; border-radius: 999px; background: var(--gold-soft); color: var(--gold); }
     .lib-cat.active .lc-n { background: rgba(255,255,255,0.25); color: inherit; }
     .lib-cat .lc-n:empty { display: none; }
+    .lib-filter { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 0 10px; }
+    .lib-filter::-webkit-scrollbar { display: none; }
+    .lib-filter button { flex: 0 0 auto; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--gold-border); background: transparent; color: var(--muted); font-family: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+    .lib-filter button.active { background: var(--gold-soft); color: var(--gold); border-color: var(--gold); }
     .lib-panel-desc { font-size: 11.5px; color: var(--muted); line-height: 1.7; margin: 2px 2px 10px; }
     .lib-list { display: flex; flex-direction: column; gap: 10px; }
     .lib-card { display: flex; align-items: flex-start; gap: 12px; width: 100%; text-align: start; padding: 14px; border-radius: 18px; cursor: pointer; font-family: inherit; color: var(--text);
@@ -1601,6 +1605,7 @@
         <!-- Categories -->
         <div class="lib-cats" role="tablist">
           <button class="sub-tab lib-cat active" data-libtab="success" onclick="switchLibraryTab('success', this)"><span class="lc-ic">🚀</span><span data-i18n="libTabSuccess">قصص نجاح متجددة</span><span class="lc-n num" id="libCount-success"></span></button>
+          <button class="sub-tab lib-cat" data-libtab="science" onclick="switchLibraryTab('science', this)"><span class="lc-ic">🔬</span><span data-i18n="libTabScience">اكتشافات وعلماء العصر الحديث</span><span class="lc-n num" id="libCount-science"></span></button>
           <button class="sub-tab lib-cat" data-libtab="experiences" onclick="switchLibraryTab('experiences', this)"><span class="lc-ic">💼</span><span data-i18n="libTabExperiences">تجارب ملهمة</span><span class="lc-n num" id="libCount-experiences"></span></button>
           <button class="sub-tab lib-cat" data-libtab="personalities" onclick="switchLibraryTab('personalities', this)"><span class="lc-ic">👤</span><span data-i18n="libTabPersonalities">شخصيات ملهمة</span><span class="lc-n num" id="libCount-personalities"></span></button>
           <button class="sub-tab lib-cat" data-libtab="real" onclick="switchLibraryTab('real', this)"><span class="lc-ic">🌱</span><span data-i18n="libTabReal">قصص واقعية</span><span class="lc-n num" id="libCount-real"></span></button>
@@ -1610,6 +1615,16 @@
         <div id="lib-success" class="lib-panel">
           <p class="lib-panel-desc" data-i18n="libSuccessDesc">قصص نجاح حقيقية من مصادر مفتوحة (ويكيبيديا عربي وإنجليزي عن طريق ويكي داتا). بتتضاف قصص جديدة كل ١٢ ساعة ومفيش قصة بتتكرر.</p>
           <div id="successStoryList" class="lib-list"></div>
+        </div>
+        <div id="lib-science" class="lib-panel" style="display:none;">
+          <p class="lib-panel-desc" data-i18n="libScienceDesc">أهم الاكتشافات والاختراعات من سنة ١٨٥٠ لحد النهارده، وسير علماء العصر الحديث (الحاصلين على نوبل وجائزة تورنج وميدالية فيلدز، وعلماء عرب). المحتوى من ويكيبيديا وويكي داتا وبيتحدّث كل ١٢ ساعة من غير تكرار.</p>
+          <div class="lib-filter" id="sciFilter">
+            <button class="active" data-f="all" onclick="setScienceFilter('all', this)" data-i18n="sciAll">الكل</button>
+            <button data-f="discovery" onclick="setScienceFilter('discovery', this)" data-i18n="sciDiscoveries">اكتشافات واختراعات</button>
+            <button data-f="global" onclick="setScienceFilter('global', this)" data-i18n="sciScientists">علماء عالميين</button>
+            <button data-f="arab" onclick="setScienceFilter('arab', this)" data-i18n="sciArab">علماء عرب</button>
+          </div>
+          <div id="scienceStoryList" class="lib-list"></div>
         </div>
         <div id="lib-experiences" class="lib-panel" style="display:none;">
           <p class="lib-panel-desc" data-i18n="libExperiencesDesc">ملخصات أصلية بأسلوبنا عن تجارب شخصيات عالمية حققت نجاحات لافتة في مسيرتها المهنية، بإلهام من كتاب "تجارب ملهمة" لسليمان الهتلان ومصادر أخرى.</p>
@@ -2355,7 +2370,9 @@
       isIosSafari: /iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase()) && !/crios|fxios/.test(navigator.userAgent.toLowerCase()),
       trends: { gold21Pct: '+0.4%', usdAmt: '+0.05' },
       altcoinChange: {},
-      successStories: JSON.parse(localStorage.getItem('elyoum_success_stories') || '[]'),
+      successStories: JSON.parse(localStorage.getItem('elyoum_success_stories') || '[]').filter((x) => (x.category || 'success') === 'success'),
+      scienceStories: JSON.parse(localStorage.getItem('elyoum_success_stories') || '[]').filter((x) => x.category === 'science'),
+      scienceFilter: 'all',
       storyBodies: {},
       weatherHourly: JSON.parse(localStorage.getItem('elyoum_weather_hourly') || '[]'),
       // per-item % change + rolling sparkline for every market_prices row (Home cards)
@@ -3604,7 +3621,7 @@
         remindCardSub: 'مهامك وتذكيراتك وملاحظاتك',
         ideaLogCardTitle: 'سجل أفكارك', prayerTimesCardTitle: 'مواقيت الصلاة',
         btcLabelShort: 'بيتكوين', egx30Label: 'مؤشر EGX30',
-        homeCardsHint: 'اضغط مطولًا على أي كارت لتغييره', libHeroSub: 'قصص نجاح وتجارب وشخصيات ملهمة، كلها في مكان واحد', libStoriesWord: 'قصة', libFeaturedLabel: 'قصة اليوم المختارة', libSearchPh: 'دوّر على قصة أو شخصية…', libNoResults: 'مفيش قصص بالكلمة دي في القسم ده', inspireCardTitle: 'إلهام اليوم', storyKicker: 'قصة نجاح', storyRenewNote: 'تتجدد كل ١٢ ساعة', moreStoriesBtn: 'مكتبة القصص', libTabSuccess: 'قصص نجاح متجددة', libSuccessDesc: 'قصص نجاح حقيقية من مصادر مفتوحة (ويكيبيديا عربي وإنجليزي عن طريق ويكي داتا). بتتضاف قصص جديدة كل ١٢ ساعة ومفيش قصة بتتكرر.', weatherMore: 'الساعات الجاية', tickerLabel: 'آخر الأحداث', homeOrderLabel: 'ترتيب أقسام اليوم', homeOrderHint: 'اسحب القسم من ⠿ لفوق أو لتحت، أو استخدم الأسهم.', homeOrderReset: 'رجّع الترتيب الافتراضي', homeCardPickTitle: 'اختار اللي يظهر في الكارت', homeCardPickSub: 'الاختيار بيتحفظ على جهازك. لو اخترت حاجة موجودة في كارت تاني، الكارتين هيبدّلوا مكانهم.', homeCardReset: 'رجّع الكروت الافتراضية',
+        homeCardsHint: 'اضغط مطولًا على أي كارت لتغييره', libTabScience: 'اكتشافات وعلماء العصر الحديث', libScienceDesc: 'أهم الاكتشافات والاختراعات من سنة ١٨٥٠ لحد النهارده، وسير علماء العصر الحديث (الحاصلين على نوبل وجائزة تورنج وميدالية فيلدز، وعلماء عرب). المحتوى من ويكيبيديا وويكي داتا وبيتحدّث كل ١٢ ساعة من غير تكرار.', sciAll: 'الكل', sciDiscoveries: 'اكتشافات واختراعات', sciScientists: 'علماء عالميين', sciArab: 'علماء عرب', libHeroSub: 'قصص نجاح وتجارب وشخصيات ملهمة، كلها في مكان واحد', libStoriesWord: 'قصة', libFeaturedLabel: 'قصة اليوم المختارة', libSearchPh: 'دوّر على قصة أو شخصية…', libNoResults: 'مفيش قصص بالكلمة دي في القسم ده', inspireCardTitle: 'إلهام اليوم', storyKicker: 'قصة نجاح', storyRenewNote: 'تتجدد كل ١٢ ساعة', moreStoriesBtn: 'مكتبة القصص', libTabSuccess: 'قصص نجاح متجددة', libSuccessDesc: 'قصص نجاح حقيقية من مصادر مفتوحة (ويكيبيديا عربي وإنجليزي عن طريق ويكي داتا). بتتضاف قصص جديدة كل ١٢ ساعة ومفيش قصة بتتكرر.', weatherMore: 'الساعات الجاية', tickerLabel: 'آخر الأحداث', homeOrderLabel: 'ترتيب أقسام اليوم', homeOrderHint: 'اسحب القسم من ⠿ لفوق أو لتحت، أو استخدم الأسهم.', homeOrderReset: 'رجّع الترتيب الافتراضي', homeCardPickTitle: 'اختار اللي يظهر في الكارت', homeCardPickSub: 'الاختيار بيتحفظ على جهازك. لو اخترت حاجة موجودة في كارت تاني، الكارتين هيبدّلوا مكانهم.', homeCardReset: 'رجّع الكروت الافتراضية',
         importantNumbersTitle: 'أرقام تهمك',
         moreNews: 'الأخبار', moreSports: 'الرياضة', moreServices: 'الخدمات', moreOpportunities: 'الفرص',
         newsEgypt: 'أخبار مصر', newsWorld: 'أخبار العالم', sportsNewsTitle: 'آخر أخبار الرياضة • الأهلي والزمالك أولاً', leagueTable: 'ترتيب الدوري المصري الممتاز',
@@ -3895,7 +3912,7 @@
         remindCardSub: 'Your tasks, reminders and notes',
         ideaLogCardTitle: 'Your Idea Log', prayerTimesCardTitle: 'Prayer Times',
         btcLabelShort: 'Bitcoin', egx30Label: 'EGX30 Index',
-        homeCardsHint: 'Press and hold any card to change it', libHeroSub: 'Success stories, experiences and inspiring people in one place', libStoriesWord: 'stories', libFeaturedLabel: "Today's featured story", libSearchPh: 'Search a story or a person…', libNoResults: 'No stories match that word in this section', inspireCardTitle: 'Daily Inspiration', storyKicker: 'Success story', storyRenewNote: 'New every 12 hours', moreStoriesBtn: 'Story library', libTabSuccess: 'Fresh success stories', libSuccessDesc: 'Real success stories from open sources (Arabic and English Wikipedia via Wikidata). New stories are added every 12 hours, never repeated.', weatherMore: 'Next hours', tickerLabel: 'Latest', homeOrderLabel: 'Order of Today sections', homeOrderHint: 'Drag a section by ⠿ up or down, or use the arrows.', homeOrderReset: 'Restore default order', homeCardPickTitle: 'Choose what this card shows', homeCardPickSub: 'Saved on this device. Picking an item already on another card swaps the two.', homeCardReset: 'Restore default cards',
+        homeCardsHint: 'Press and hold any card to change it', libTabScience: 'Modern discoveries & scientists', libScienceDesc: 'Major discoveries and inventions since 1850, plus modern scientists (Nobel, Turing and Fields laureates, and Arab scientists). From Wikipedia and Wikidata, refreshed every 12 hours with no repeats.', sciAll: 'All', sciDiscoveries: 'Discoveries & inventions', sciScientists: 'Global scientists', sciArab: 'Arab scientists', libHeroSub: 'Success stories, experiences and inspiring people in one place', libStoriesWord: 'stories', libFeaturedLabel: "Today's featured story", libSearchPh: 'Search a story or a person…', libNoResults: 'No stories match that word in this section', inspireCardTitle: 'Daily Inspiration', storyKicker: 'Success story', storyRenewNote: 'New every 12 hours', moreStoriesBtn: 'Story library', libTabSuccess: 'Fresh success stories', libSuccessDesc: 'Real success stories from open sources (Arabic and English Wikipedia via Wikidata). New stories are added every 12 hours, never repeated.', weatherMore: 'Next hours', tickerLabel: 'Latest', homeOrderLabel: 'Order of Today sections', homeOrderHint: 'Drag a section by ⠿ up or down, or use the arrows.', homeOrderReset: 'Restore default order', homeCardPickTitle: 'Choose what this card shows', homeCardPickSub: 'Saved on this device. Picking an item already on another card swaps the two.', homeCardReset: 'Restore default cards',
         importantNumbersTitle: 'Important Numbers',
         moreNews: 'News', moreSports: 'Sports', moreServices: 'Services', moreOpportunities: 'Opportunities',
         newsEgypt: 'Egypt News', newsWorld: 'World News', sportsNewsTitle: 'Latest Sports News • Al Ahly & Zamalek first', leagueTable: 'Egyptian Premier League Table',
@@ -4157,6 +4174,7 @@
       renderLibraryList('realStoryLibraryList', 'inspireRealStories');
       renderLibraryList('storyLibraryList', 'inspireLibrary');
       renderSuccessLibrary();
+      renderScienceLibrary();
       renderLibraryChrome();
 
       // Maps
@@ -4810,7 +4828,7 @@
     }
 
     function switchLibraryTab(id, btn) {
-      ['success', 'experiences', 'personalities', 'real', 'stories'].forEach(k => {
+      ['success', 'science', 'experiences', 'personalities', 'real', 'stories'].forEach(k => {
         document.getElementById('lib-' + k).style.display = k === id ? 'block' : 'none';
       });
       document.querySelectorAll('#secStoryLibrary .sub-tab').forEach(b => b.classList.remove('active'));
@@ -5083,14 +5101,16 @@
       if (!sb) return;
       try {
         const { data, error } = await sb.from('success_stories')
-          .select('id,name_ar,name_en,desc_ar,desc_en,summary_ar,summary_en,source_url_ar,source_url_en,created_at')
-          .order('created_at', { ascending: false }).limit(120);
+          .select('id,category,region,year,name_ar,name_en,desc_ar,desc_en,summary_ar,summary_en,source_url_ar,source_url_en,created_at')
+          .order('created_at', { ascending: false }).limit(300);
         if (error) throw error;
         if (Array.isArray(data)) {
-          state.successStories = data;
+          state.successStories = data.filter((x) => (x.category || 'success') === 'success');
+          state.scienceStories = data.filter((x) => x.category === 'science');
           try { localStorage.setItem('elyoum_success_stories', JSON.stringify(data)); } catch {}
           renderInspireCard();
           renderSuccessLibrary();
+          renderScienceLibrary();
       renderLibraryChrome();
         }
       } catch (e) { console.warn('success stories fetch failed', e); }
@@ -5137,7 +5157,7 @@
     function openFeaturedStory() { const f = featuredStory(); if (f) f.open(); }
     async function openSuccessStory(id) {
       const isAr = state.lang === 'ar';
-      const s = (state.successStories || []).find((x) => x.id === id);
+      const s = [...(state.successStories || []), ...(state.scienceStories || [])].find((x) => x.id === id);
       if (!s) return;
       const title = isAr ? s.name_ar : (s.name_en || s.name_ar);
       const url = isAr ? s.source_url_ar : (s.source_url_en || s.source_url_ar);
@@ -5183,6 +5203,42 @@
       })).join('');
       renderLibraryChrome();
     }
+    function storyYearLabel(s) {
+      if (!s.year) return '';
+      const isAr = state.lang === 'ar';
+      const y = isAr ? arabicDigits(Math.abs(s.year)) : String(Math.abs(s.year));
+      if (s.region === 'discovery') return isAr ? `📅 ${y}` : `📅 ${y}`;
+      return isAr ? `مواليد ${y}` : `Born ${y}`;
+    }
+    function renderScienceLibrary() {
+      const wrap = document.getElementById('scienceStoryList');
+      if (!wrap) return;
+      const isAr = state.lang === 'ar';
+      const f = state.scienceFilter || 'all';
+      const list = (state.scienceStories || []).filter((s) => f === 'all' || s.region === f);
+      if (!(state.scienceStories || []).length) {
+        wrap.innerHTML = `<p class="muted" style="font-size:12px;margin:6px 0;">${isAr ? 'أول دفعة اكتشافات وعلماء هتظهر هنا قريب.' : 'The first batch of discoveries and scientists will appear here soon.'}</p>`;
+        renderLibraryChrome();
+        return;
+      }
+      const dayMs = 86400000;
+      wrap.innerHTML = list.map((s) => libCardHtml({
+        title: isAr ? s.name_ar : (s.name_en || s.name_ar),
+        teaser: (isAr ? s.summary_ar : (s.summary_en || s.summary_ar)) || '',
+        tag: (isAr ? s.desc_ar : (s.desc_en || s.desc_ar)) || '',
+        meta: (isAr ? 'ويكيبيديا' : 'Wikipedia') + (s.year ? ' • ' + storyYearLabel(s) : ''),
+        avatar: s.region === 'discovery' ? '💡' : null,
+        isNew: s.created_at && (Date.now() - new Date(s.created_at).getTime()) < dayMs,
+        onclick: `openSuccessStory(${Number(s.id)})`
+      })).join('') || `<p class="lib-empty">${isAr ? 'مفيش عناصر في التصنيف ده لسه' : 'Nothing in this filter yet'}</p>`;
+      renderLibraryChrome();
+    }
+    function setScienceFilter(f, btn) {
+      state.scienceFilter = f;
+      document.querySelectorAll('#sciFilter button').forEach((b) => b.classList.toggle('active', b === btn));
+      renderScienceLibrary();
+    }
+
     // ----- Library page helpers -----
     function readMinutes(txt) { const n = String(txt || '').length; return n ? Math.max(1, Math.round(n / 900)) : 0; }
     function setReadTime(txt) {
@@ -5193,7 +5249,7 @@
     }
     function libCardHtml(o) {
       const isAr = state.lang === 'ar';
-      const initial = String(o.title || '?').trim().charAt(0);
+      const initial = o.avatar || String(o.title || '?').trim().charAt(0);
       const mins = o.mins ? `<span>⏱ ${isAr ? fmtNum(o.mins) + ' د' : o.mins + ' min'}</span>` : '';
       return `<button class="lib-card" onclick="${o.onclick}" data-q="${escapeHtml(((o.title || '') + ' ' + (o.teaser || '') + ' ' + (o.tag || '')).toLowerCase())}">
           <span class="lib-av">${escapeHtml(initial)}</span>
@@ -5210,6 +5266,7 @@
       const t = i18n[state.lang];
       const counts = {
         success: (state.successStories || []).length,
+        science: (state.scienceStories || []).length,
         experiences: (t.inspireExperiences || []).length,
         personalities: (t.inspirePersonalities || []).length,
         real: (t.inspireRealStories || []).length,
