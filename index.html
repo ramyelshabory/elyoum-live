@@ -860,7 +860,7 @@
           <div class="qt-icon">💼</div>
           <div class="qt-label" data-i18n="moreOpportunities">الفرص</div>
         </div>
-        <div class="quick-tile" onclick="navigateToResult('inspire')">
+        <div class="quick-tile" onclick="navigateToInspireSection()">
           <div class="qt-icon">🌙✨</div>
           <div class="qt-label" data-i18n="navInspire">إلهام</div>
         </div>
@@ -883,6 +883,98 @@
         <button class="gold-btn" onclick="openStoryModal()">
           <span data-i18n="readStory">اقرأ القصة</span> ←
         </button>
+      </div>
+
+      <div style="text-align:center;margin:22px 0 6px;" id="secInspireHeading">
+        <h2 style="margin:0;font-size:18px;color:var(--gold);">🌙✨ <span data-i18n="navInspire">عالم الإلهام</span></h2>
+      </div>
+
+      <div class="glass" id="secStory">
+        <div class="list-row" style="margin-bottom:10px;">
+          <span style="color:var(--gold);font-weight:700;font-size:13px;">🏆 <span data-i18n="storyTag">قصة نجاح اليوم</span></span>
+          <span class="pill-badge" data-i18n="readTime" id="storyFreshBadge">قراءة في دقيقتين</span>
+        </div>
+        <div style="font-size:19px;font-weight:700;margin-bottom:8px;" id="storyTitle"></div>
+        <p class="muted" id="storySummary" style="margin:0 0 14px;"></p>
+        <button class="gold-btn" onclick="openStoryModal()" data-i18n="readStory">اقرأ القصة</button>
+      </div>
+
+      <div class="grid-2 mt-14">
+        <div class="glass" id="secOnThisDay">
+          <div style="color:var(--gold);font-weight:700;font-size:12px;margin-bottom:8px;">📅 <span data-i18n="onThisDay">حدث في مثل هذا اليوم</span></div>
+          <p class="muted" id="onThisDayText" style="margin:0;font-size:12px;"></p>
+        </div>
+        <div class="glass" id="secRiddle">
+          <div style="color:var(--gold);font-weight:700;font-size:12px;margin-bottom:8px;">💡 <span data-i18n="riddleTitle">فزورة اليوم</span></div>
+          <div id="riddleQ" style="font-size:12px;margin-bottom:8px;"></div>
+          <div class="chip-wrap" id="riddleOpts"></div>
+        </div>
+      </div>
+
+      <div class="glass mt-14" id="secPoll">
+        <div style="color:var(--gold);font-weight:700;font-size:13px;margin-bottom:6px;">📊 <span data-i18n="pollTitle">استطلاع اليوم</span></div>
+        <div id="pollQuestion" style="font-size:14px;font-weight:600;margin-bottom:6px;"></div>
+        <button class="poll-opt" id="pollYes" onclick="votePoll('yes')"><span data-i18n="yes">نعم</span><span id="pollYesPct"></span></button>
+        <button class="poll-opt" id="pollNo" onclick="votePoll('no')"><span data-i18n="no">لا</span><span id="pollNoPct"></span></button>
+      </div>
+
+      <div class="glass mt-14" id="secMoon">
+        <div class="hero-row">
+          <div style="font-size:44px;">🌘</div>
+          <div style="flex:1;">
+            <div style="font-size:12px;color:var(--gold);" data-i18n="moonTitle">طور القمر اليوم</div>
+            <div style="font-size:16px;font-weight:700;margin:4px 0;" data-i18n="moonFull">هلال متناقص • الإضاءة 24%</div>
+            <div class="muted" style="font-size:12px;" data-i18n="moonFact">يقترب القمر من نهاية الدورة القمرية وبداية شهر هجري جديد.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass mt-14" id="secHoroscopes">
+        <div style="color:var(--gold);font-weight:700;font-size:14px;margin-bottom:10px;">✨ <span data-i18n="horoscopesTitle">الأبراج اليومية</span></div>
+        <div class="zodiac-calc-row">
+          <input type="date" class="input-field" id="zodiacBirthInput" style="margin-top:0;flex:1;">
+          <button class="gold-btn" id="zodiacCalcBtn" onclick="calcZodiacFromBirthdate()" data-i18n="zodiacCalcBtn">احسب برجي</button>
+        </div>
+        <p class="muted" id="zodiacCalcResult" style="margin:8px 0 0;min-height:16px;"></p>
+        <div class="zodiac-scroll" id="zodiacList"></div>
+        <div class="zodiac-card" id="zodiacCard">
+          <div class="zc-top">
+            <span class="zc-symbol" id="zcSymbol"></span>
+            <div>
+              <div class="zc-name" id="zcName"></div>
+              <div class="zc-meta" id="zcMeta"></div>
+            </div>
+          </div>
+          <p class="zc-traits" id="zcTraits"></p>
+          <p class="zc-tip" id="zcTip"></p>
+        </div>
+      </div>
+
+      <div class="glass mt-14" id="secStoryLibrary">
+        <div style="color:var(--gold);font-weight:700;font-size:14px;margin-bottom:4px;">📚 <span data-i18n="libraryTitle">مكتبة الإلهام</span></div>
+        <p class="muted" style="font-size:12px;margin:0 0 10px;" data-i18n="libraryDesc">محتوى أصلي بأسلوبنا، منظّم في أربعة أقسام — جرّب كل تبويب.</p>
+        <div class="sub-tabs" style="margin-bottom:10px;flex-wrap:wrap;">
+          <button class="sub-tab active" data-libtab="experiences" onclick="switchLibraryTab('experiences', this)" data-i18n="libTabExperiences">تجارب ملهمة</button>
+          <button class="sub-tab" data-libtab="personalities" onclick="switchLibraryTab('personalities', this)" data-i18n="libTabPersonalities">شخصيات ملهمة</button>
+          <button class="sub-tab" data-libtab="real" onclick="switchLibraryTab('real', this)" data-i18n="libTabReal">قصص واقعية</button>
+          <button class="sub-tab" data-libtab="stories" onclick="switchLibraryTab('stories', this)" data-i18n="libTabStories">قصص ملهمة</button>
+        </div>
+        <div id="lib-experiences">
+          <p class="muted" style="font-size:11.5px;margin:0 0 8px;" data-i18n="libExperiencesDesc">ملخصات أصلية بأسلوبنا عن تجارب شخصيات عالمية حققت نجاحات لافتة في مسيرتها المهنية، بإلهام من كتاب "تجارب ملهمة" لسليمان الهتلان ومصادر أخرى.</p>
+          <div id="experienceLibraryList"></div>
+        </div>
+        <div id="lib-personalities" style="display:none;">
+          <p class="muted" style="font-size:11.5px;margin:0 0 8px;" data-i18n="libPersonalitiesDesc">ملخصات أصلية بأسلوبنا عن شخصيات ملهمة عربية وعالمية عبر التاريخ، بإلهام من كتب مثل "ملهمون" و"شخصيات وكتب".</p>
+          <div id="personalityLibraryList"></div>
+        </div>
+        <div id="lib-real" style="display:none;">
+          <p class="muted" style="font-size:11.5px;margin:0 0 8px;" data-i18n="libRealDesc">قصص واقعية وحكايات مواقف حياتية متداولة، معاد صياغتها بأسلوبنا، كل واحدة فيها عبرة أو درس إنساني.</p>
+          <div id="realStoryLibraryList"></div>
+        </div>
+        <div id="lib-stories" style="display:none;">
+          <p class="muted" style="font-size:11.5px;margin:0 0 8px;" data-i18n="storyLibraryDesc">قصص نجاح عربية وعالمية كاملة، مجمّعة من عدة مصادر، اضغط على أي قصة عشان تقرأها كاملة.</p>
+          <div id="storyLibraryList"></div>
+        </div>
       </div>
 
       <div class="footer-links">
@@ -1068,95 +1160,6 @@
     </main>
 
     <!-- TAB 3: INSPIRATION -->
-    <main id="tab-inspire" class="section">
-      <div class="glass" id="secStory">
-        <div class="list-row" style="margin-bottom:10px;">
-          <span style="color:var(--gold);font-weight:700;font-size:13px;">🏆 <span data-i18n="storyTag">قصة نجاح اليوم</span></span>
-          <span class="pill-badge" data-i18n="readTime" id="storyFreshBadge">قراءة في دقيقتين</span>
-        </div>
-        <div style="font-size:19px;font-weight:700;margin-bottom:8px;" id="storyTitle"></div>
-        <p class="muted" id="storySummary" style="margin:0 0 14px;"></p>
-        <button class="gold-btn" onclick="openStoryModal()" data-i18n="readStory">اقرأ القصة</button>
-      </div>
-
-      <div class="grid-2 mt-14">
-        <div class="glass" id="secOnThisDay">
-          <div style="color:var(--gold);font-weight:700;font-size:12px;margin-bottom:8px;">📅 <span data-i18n="onThisDay">حدث في مثل هذا اليوم</span></div>
-          <p class="muted" id="onThisDayText" style="margin:0;font-size:12px;"></p>
-        </div>
-        <div class="glass" id="secRiddle">
-          <div style="color:var(--gold);font-weight:700;font-size:12px;margin-bottom:8px;">💡 <span data-i18n="riddleTitle">فزورة اليوم</span></div>
-          <div id="riddleQ" style="font-size:12px;margin-bottom:8px;"></div>
-          <div class="chip-wrap" id="riddleOpts"></div>
-        </div>
-      </div>
-
-      <div class="glass mt-14" id="secPoll">
-        <div style="color:var(--gold);font-weight:700;font-size:13px;margin-bottom:6px;">📊 <span data-i18n="pollTitle">استطلاع اليوم</span></div>
-        <div id="pollQuestion" style="font-size:14px;font-weight:600;margin-bottom:6px;"></div>
-        <button class="poll-opt" id="pollYes" onclick="votePoll('yes')"><span data-i18n="yes">نعم</span><span id="pollYesPct"></span></button>
-        <button class="poll-opt" id="pollNo" onclick="votePoll('no')"><span data-i18n="no">لا</span><span id="pollNoPct"></span></button>
-      </div>
-
-      <div class="glass mt-14" id="secMoon">
-        <div class="hero-row">
-          <div style="font-size:44px;">🌘</div>
-          <div style="flex:1;">
-            <div style="font-size:12px;color:var(--gold);" data-i18n="moonTitle">طور القمر اليوم</div>
-            <div style="font-size:16px;font-weight:700;margin:4px 0;" data-i18n="moonFull">هلال متناقص • الإضاءة 24%</div>
-            <div class="muted" style="font-size:12px;" data-i18n="moonFact">يقترب القمر من نهاية الدورة القمرية وبداية شهر هجري جديد.</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="glass mt-14" id="secHoroscopes">
-        <div style="color:var(--gold);font-weight:700;font-size:14px;margin-bottom:10px;">✨ <span data-i18n="horoscopesTitle">الأبراج اليومية</span></div>
-        <div class="zodiac-calc-row">
-          <input type="date" class="input-field" id="zodiacBirthInput" style="margin-top:0;flex:1;">
-          <button class="gold-btn" id="zodiacCalcBtn" onclick="calcZodiacFromBirthdate()" data-i18n="zodiacCalcBtn">احسب برجي</button>
-        </div>
-        <p class="muted" id="zodiacCalcResult" style="margin:8px 0 0;min-height:16px;"></p>
-        <div class="zodiac-scroll" id="zodiacList"></div>
-        <div class="zodiac-card" id="zodiacCard">
-          <div class="zc-top">
-            <span class="zc-symbol" id="zcSymbol"></span>
-            <div>
-              <div class="zc-name" id="zcName"></div>
-              <div class="zc-meta" id="zcMeta"></div>
-            </div>
-          </div>
-          <p class="zc-traits" id="zcTraits"></p>
-          <p class="zc-tip" id="zcTip"></p>
-        </div>
-      </div>
-
-      <div class="glass mt-14" id="secStoryLibrary">
-        <div style="color:var(--gold);font-weight:700;font-size:14px;margin-bottom:4px;">📚 <span data-i18n="libraryTitle">مكتبة الإلهام</span></div>
-        <p class="muted" style="font-size:12px;margin:0 0 10px;" data-i18n="libraryDesc">محتوى أصلي بأسلوبنا، منظّم في أربعة أقسام — جرّب كل تبويب.</p>
-        <div class="sub-tabs" style="margin-bottom:10px;flex-wrap:wrap;">
-          <button class="sub-tab active" data-libtab="experiences" onclick="switchLibraryTab('experiences', this)" data-i18n="libTabExperiences">تجارب ملهمة</button>
-          <button class="sub-tab" data-libtab="personalities" onclick="switchLibraryTab('personalities', this)" data-i18n="libTabPersonalities">شخصيات ملهمة</button>
-          <button class="sub-tab" data-libtab="real" onclick="switchLibraryTab('real', this)" data-i18n="libTabReal">قصص واقعية</button>
-          <button class="sub-tab" data-libtab="stories" onclick="switchLibraryTab('stories', this)" data-i18n="libTabStories">قصص ملهمة</button>
-        </div>
-        <div id="lib-experiences">
-          <p class="muted" style="font-size:11.5px;margin:0 0 8px;" data-i18n="libExperiencesDesc">ملخصات أصلية بأسلوبنا عن تجارب شخصيات عالمية حققت نجاحات لافتة في مسيرتها المهنية، بإلهام من كتاب "تجارب ملهمة" لسليمان الهتلان ومصادر أخرى.</p>
-          <div id="experienceLibraryList"></div>
-        </div>
-        <div id="lib-personalities" style="display:none;">
-          <p class="muted" style="font-size:11.5px;margin:0 0 8px;" data-i18n="libPersonalitiesDesc">ملخصات أصلية بأسلوبنا عن شخصيات ملهمة عربية وعالمية عبر التاريخ، بإلهام من كتب مثل "ملهمون" و"شخصيات وكتب".</p>
-          <div id="personalityLibraryList"></div>
-        </div>
-        <div id="lib-real" style="display:none;">
-          <p class="muted" style="font-size:11.5px;margin:0 0 8px;" data-i18n="libRealDesc">قصص واقعية وحكايات مواقف حياتية متداولة، معاد صياغتها بأسلوبنا، كل واحدة فيها عبرة أو درس إنساني.</p>
-          <div id="realStoryLibraryList"></div>
-        </div>
-        <div id="lib-stories" style="display:none;">
-          <p class="muted" style="font-size:11.5px;margin:0 0 8px;" data-i18n="storyLibraryDesc">قصص نجاح عربية وعالمية كاملة، مجمّعة من عدة مصادر، اضغط على أي قصة عشان تقرأها كاملة.</p>
-          <div id="storyLibraryList"></div>
-        </div>
-      </div>
-    </main>
 
     <!-- TAB: PRAYER TIMES -->
     <main id="tab-prayer" class="section">
@@ -1390,10 +1393,6 @@
         <span class="dock-icon">📰</span>
         <span data-i18n="navMore">آخر الأحداث</span>
       </button>
-      <button class="dock-btn" data-tab="inspire" onclick="switchTab('inspire', this)">
-        <span class="dock-icon">🌙✨</span>
-        <span data-i18n="navInspire">إلهام</span>
-      </button>
       <button class="dock-btn" data-tab="remind" id="remindDockBtn" style="display:none;" onclick="switchTab('remind', this)">
         <span class="dock-icon">🔔</span>
         <span data-i18n="navRemind">ذكرني</span>
@@ -1616,17 +1615,17 @@
       { key: 'heroCard',        tab: 'home',    elIds: ['secHero'],       ar: 'بطاقة التاريخ والطقس',       en: 'Date & weather card' },
       { key: 'bentoCard',       tab: 'home',    elIds: ['secBento'],      ar: 'أسعار سريعة واختصار ملاحظة صوتية',      en: 'Quick prices & voice note shortcut' },
       { key: 'tipCard',         tab: 'home',    elIds: ['secTip'],        ar: 'نصيحة وقصة اليوم',           en: 'Daily tip & story' },
+      { key: 'inspireStory',    tab: 'home',    elIds: ['secStory'],      ar: 'الاقتباس الملهم',            en: 'Inspiring quote' },
+      { key: 'inspireOnThisDay',tab: 'home',    elIds: ['secOnThisDay'],  ar: 'حدث في مثل هذا اليوم',       en: 'On this day' },
+      { key: 'inspireRiddle',   tab: 'home',    elIds: ['secRiddle'],     ar: 'فزورة اليوم',                en: 'Daily riddle' },
+      { key: 'inspirePoll',     tab: 'home',    elIds: ['secPoll'],       ar: 'استطلاع اليوم',              en: 'Daily poll' },
+      { key: 'astroMoon',       tab: 'home',    elIds: ['secMoon'],       ar: 'طور القمر',                  en: 'Moon phase' },
+      { key: 'astroHoroscopes', tab: 'home',    elIds: ['secHoroscopes'], ar: 'الأبراج',                    en: 'Horoscopes' },
+      { key: 'inspireLibrary',  tab: 'home',    elIds: ['secStoryLibrary'], ar: 'قصص ملهمة',                en: 'Inspiring stories' },
       { key: 'marketsMetals',   tab: 'markets', subtab: 'metals',         ar: 'أسعار الذهب والفضة',         en: 'Gold & silver prices' },
       { key: 'marketsFx',       tab: 'markets', subtab: 'fx',             ar: 'أسعار العملات',              en: 'FX rates' },
       { key: 'marketsCalc',     tab: 'markets', subtab: 'calc',           ar: 'حاسبة الذهب',                en: 'Gold calculator' },
       { key: 'marketsIndices',  tab: 'markets', subtab: 'indices',        ar: 'مؤشرات البورصة',             en: 'Stock indices' },
-      { key: 'inspireStory',    tab: 'inspire', elIds: ['secStory'],      ar: 'الاقتباس الملهم',            en: 'Inspiring quote' },
-      { key: 'inspireOnThisDay',tab: 'inspire', elIds: ['secOnThisDay'],  ar: 'حدث في مثل هذا اليوم',       en: 'On this day' },
-      { key: 'inspireRiddle',   tab: 'inspire', elIds: ['secRiddle'],     ar: 'فزورة اليوم',                en: 'Daily riddle' },
-      { key: 'inspirePoll',     tab: 'inspire', elIds: ['secPoll'],       ar: 'استطلاع اليوم',              en: 'Daily poll' },
-      { key: 'astroMoon',       tab: 'inspire', elIds: ['secMoon'],       ar: 'طور القمر',                  en: 'Moon phase' },
-      { key: 'astroHoroscopes', tab: 'inspire', elIds: ['secHoroscopes'], ar: 'الأبراج',                    en: 'Horoscopes' },
-      { key: 'inspireLibrary',  tab: 'inspire', elIds: ['secStoryLibrary'], ar: 'قصص ملهمة',                en: 'Inspiring stories' },
       { key: 'moreTrendingCard',tab: 'more',    elIds: ['secTrending'],   ar: 'الأكثر بحثاً',               en: 'Trending searches' },
       { key: 'moreNearby',      tab: 'services',elIds: ['secNearby'],     ar: 'حولك الآن (خرائط)',          en: 'Nearby places (maps)' }
     ];
@@ -4138,7 +4137,7 @@
         palWrap.appendChild(b);
       });
 
-      const tabLabels = { home: t.navHome, markets: t.navMarkets, inspire: t.navInspire, more: t.navMore, services: t.moreServices };
+      const tabLabels = { home: t.navHome, markets: t.navMarkets, more: t.navMore, services: t.moreServices };
       const secWrap = document.getElementById('sectionToggles');
       secWrap.innerHTML = '';
       let lastTab = null;
@@ -4677,13 +4676,13 @@
       });
       (t.services || []).forEach((s) => idx.push({ title: s.label, subtitle: isAr ? 'الخدمات' : 'Services', tab: 'services', url: s.url }));
       (t.opportunities || []).forEach((s) => idx.push({ title: s.label, subtitle: isAr ? 'الفرص' : 'Opportunities', tab: 'services', url: s.url }));
-      idx.push({ title: t.storyTag, subtitle: isAr ? 'عالم الإلهام' : 'Inspiration', tab: 'inspire' });
-      idx.push({ title: t.horoscopesTitle || (isAr ? 'الأبراج اليومية' : 'Daily horoscopes'), subtitle: isAr ? 'عالم الإلهام' : 'Inspiration', tab: 'inspire' });
-      idx.push({ title: isAr ? 'طور القمر' : 'Moon phase', subtitle: isAr ? 'عالم الإلهام' : 'Inspiration', tab: 'inspire' });
-      (t.inspireLibrary || []).forEach((s) => idx.push({ title: s.title, subtitle: isAr ? 'قصص ملهمة' : 'Inspiring Stories', tab: 'inspire' }));
-      (t.inspireExperiences || []).forEach((s) => idx.push({ title: s.title, subtitle: isAr ? 'تجارب ملهمة' : 'Inspiring Experiences', tab: 'inspire' }));
-      (t.inspirePersonalities || []).forEach((s) => idx.push({ title: s.title, subtitle: isAr ? 'شخصيات ملهمة' : 'Inspiring Personalities', tab: 'inspire' }));
-      (t.inspireRealStories || []).forEach((s) => idx.push({ title: s.title, subtitle: isAr ? 'قصص واقعية' : 'Real Stories', tab: 'inspire' }));
+      idx.push({ title: t.storyTag, subtitle: isAr ? 'عالم الإلهام' : 'Inspiration', action: 'inspire' });
+      idx.push({ title: t.horoscopesTitle || (isAr ? 'الأبراج اليومية' : 'Daily horoscopes'), subtitle: isAr ? 'عالم الإلهام' : 'Inspiration', action: 'inspire' });
+      idx.push({ title: isAr ? 'طور القمر' : 'Moon phase', subtitle: isAr ? 'عالم الإلهام' : 'Inspiration', action: 'inspire' });
+      (t.inspireLibrary || []).forEach((s) => idx.push({ title: s.title, subtitle: isAr ? 'قصص ملهمة' : 'Inspiring Stories', action: 'inspire' }));
+      (t.inspireExperiences || []).forEach((s) => idx.push({ title: s.title, subtitle: isAr ? 'تجارب ملهمة' : 'Inspiring Experiences', action: 'inspire' }));
+      (t.inspirePersonalities || []).forEach((s) => idx.push({ title: s.title, subtitle: isAr ? 'شخصيات ملهمة' : 'Inspiring Personalities', action: 'inspire' }));
+      (t.inspireRealStories || []).forEach((s) => idx.push({ title: s.title, subtitle: isAr ? 'قصص واقعية' : 'Real Stories', action: 'inspire' }));
       if (typeof IMPORTANT_NUMBERS !== 'undefined') {
         IMPORTANT_NUMBERS.forEach((n) => idx.push({ title: (isAr ? n.ar : n.en) + ' ' + n.number, subtitle: isAr ? 'أرقام تهمك' : 'Important Numbers', action: 'numbers', kw: n.kw }));
       }
@@ -4725,6 +4724,7 @@
           closeSearchModal();
           if (r.action === 'numbers') { openNumbersModal(); return; }
           if (r.action === 'fasa7ny') { navigateToFasa7nySite(r.actionArg); return; }
+          if (r.action === 'inspire') { navigateToInspireSection(); return; }
           navigateToResult(r.tab, r.subtab);
         };
         wrap.appendChild(row);
@@ -4753,6 +4753,14 @@
       navigateToResult('services');
       setTimeout(() => {
         const el = document.getElementById('secNearby');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 150);
+    }
+
+    function navigateToInspireSection() {
+      navigateToResult('home');
+      setTimeout(() => {
+        const el = document.getElementById('secInspireHeading');
         if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 150);
     }
