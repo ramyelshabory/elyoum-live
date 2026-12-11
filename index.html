@@ -40,6 +40,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js" defer></script>
   <style>
     :root {
       /* Palette: 3 shades of off-white + 3 shades of gold */
@@ -833,6 +834,52 @@
     .hc-opt.active { background: var(--gold-soft); border-color: var(--gold); color: var(--gold); }
     .hc-opt.used { opacity: 0.6; }
     .sec-link-btn { display: block; margin: 12px auto 0; background: none; border: none; color: var(--gold); font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    /* #3 greeting */
+    #secHero .hero-greet { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 2px; }
+    /* #4 hourly weather */
+    #secHero .weather-box { cursor: pointer; border-radius: 12px; }
+    #secHero .weather-more { font-size: 9.5px; color: var(--gold); font-weight: 700; margin-top: 3px; white-space: nowrap; }
+    #secHero .weather-box.open .weather-more { opacity: 0.6; }
+    .wx-dot { margin-inline-end: 2px; }
+    .wx-hourly { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--white-3); }
+    .wx-alert { font-size: 11.5px; font-weight: 700; color: var(--red); background: rgba(179, 38, 30, 0.08); border: 1px solid rgba(179, 38, 30, 0.2); border-radius: 10px; padding: 6px 10px; margin-bottom: 8px; }
+    .wx-strip { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+    .wx-strip::-webkit-scrollbar { display: none; }
+    .wx-h { flex: 0 0 auto; min-width: 48px; text-align: center; padding: 6px 4px; border-radius: 12px; background: rgba(var(--glass-rgb), 0.45); border: 1px solid var(--gold-border); }
+    .wx-t { font-size: 10px; color: var(--muted); font-weight: 600; }
+    .wx-i { font-size: 18px; line-height: 1.4; }
+    .wx-c { font-size: 13px; font-weight: 700; }
+    .wx-pop { font-size: 9.5px; color: var(--blue); font-weight: 600; }
+    /* #5 idea-log count */
+    #secBento .bento-wide .bw-sub.has-count { opacity: 1; font-weight: 800; }
+    /* #6 ticker */
+    .news-ticker { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 6px 6px 6px 0; border-radius: 14px; background: rgba(var(--glass-rgb), 0.55); border: 1px solid var(--gold-border); overflow: hidden; }
+    html[dir="rtl"] .news-ticker { padding: 6px 0 6px 6px; }
+    .nt-label { flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; margin-inline-start: 6px; padding: 4px 10px; border-radius: 10px; border: none; background: var(--gold-1); color: var(--on-gold); font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer; }
+    .nt-live { width: 7px; height: 7px; border-radius: 50%; background: var(--red); animation: ntPulse 1.4s ease-in-out infinite; }
+    @keyframes ntPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+    .nt-viewport { flex: 1; overflow: hidden; min-width: 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+    .news-ticker:has(.nt-track:empty) { display: none !important; }
+    .nt-track { display: flex; width: max-content; direction: ltr; animation: ntScroll 30s linear infinite; }
+    .nt-viewport:hover .nt-track, .nt-viewport:active .nt-track { animation-play-state: paused; }
+    .nt-copy { display: flex; align-items: center; flex-shrink: 0; }
+    .nt-item { font-size: 12.5px; font-weight: 600; color: var(--text); text-decoration: none; white-space: nowrap; padding: 0 4px; }
+    .nt-sep { color: var(--gold); font-size: 8px; padding: 0 10px; }
+    @keyframes ntScroll { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+    @media (prefers-reduced-motion: reduce) { .nt-track { animation: none; } .nt-viewport { overflow-x: auto; } }
+    /* #7 reorder list */
+    .ho-list { display: flex; flex-direction: column; gap: 6px; }
+    .ho-row { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 12px; background: rgba(var(--glass-rgb), 0.5); border: 1px solid var(--gold-border); font-size: 13px; }
+    .ho-handle { cursor: grab; color: var(--gold); font-size: 16px; touch-action: none; padding: 0 2px; }
+    .ho-name { flex: 1; min-width: 0; }
+    .ho-btn { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--gold-border); background: transparent; color: var(--gold); cursor: pointer; font-size: 10px; }
+    .ho-btn:disabled { opacity: 0.3; cursor: default; }
+    .ho-ghost { opacity: 0.4; }
+    #homeOrderable > * + * { margin-top: 14px; }
+    /* #8 lighter first paint: sections below the fold are laid out/painted only when scrolled near */
+    #homeOrderable > *:not(:first-child), #tab-library .glass, #tab-fasa7ny .glass { content-visibility: auto; contain-intrinsic-size: auto 280px; }
+    #homeOrderable > #secQuick .sec-head { margin-top: 22px; }
+    #homeOrderable > #secQuick:not(:first-child) .sec-head { margin-top: 8px; }
     #secHero .weather-city { font-size: 11px; font-weight: 700; color: var(--gold); margin-bottom: 2px; }
     #secHero .hero-prayer { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; cursor: pointer; }
     #secHero .hp-label { font-size: 11.5px; font-weight: 600; color: var(--muted); }
@@ -902,6 +949,7 @@
       <div class="glass" id="secHero">
         <div class="hero-row">
           <div>
+            <div class="hero-greet" id="heroGreeting"></div>
             <div class="date-main" id="gregDate"></div>
             <div class="date-hijri" id="hijriDate"></div>
             <div class="hero-clock num" id="liveClock">--:--:--</div>
@@ -912,19 +960,24 @@
             </div>
             <div class="hero-updated" id="lastUpdated"></div>
           </div>
-          <div class="weather-box">
+          <div class="weather-box" onclick="toggleWeatherHourly()" role="button" aria-expanded="false" id="weatherBox">
             <div class="weather-city">📍 <span data-i18n="cairoLabel">القاهرة</span></div>
             <div style="font-size:26px;" id="weatherIcon">☀️</div>
             <div class="weather-temp" id="weatherTemp">22°</div>
             <div class="weather-desc" id="weatherDesc">مشمس</div>
+            <div class="weather-more"><span id="weatherAlertDot" class="wx-dot" style="display:none;">⚠️</span><span data-i18n="weatherMore">الساعات الجاية</span> ▾</div>
           </div>
+        </div>
+        <div class="wx-hourly" id="weatherHourly" style="display:none;">
+          <div class="wx-alert" id="weatherAlert" style="display:none;"></div>
+          <div class="wx-strip" id="weatherHourlyStrip"></div>
         </div>
       </div>
 
       <div class="bento" id="secBento">
         <div class="glass bento-cell bento-wide" onclick="navigateToResult('remind','voice')">
           <div class="card-label"><span class="ic sm">🔔</span><span data-i18n="ideaLogCardTitle">سجل أفكارك</span></div>
-          <div class="muted bw-sub" data-i18n="remindCardSub">مهامك وتذكيراتك وملاحظاتك</div>
+          <div class="muted bw-sub" id="ideaLogSub">مهامك وتذكيراتك وملاحظاتك</div>
         </div>
 
         <div class="bento-divider"></div>
@@ -933,6 +986,13 @@
         <div class="home-cards-hint" id="homeCardsHint" data-i18n="homeCardsHint">اضغط مطولًا على أي كارت لتغييره</div>
       </div>
 
+      <div class="news-ticker" id="secTicker" style="display:none;">
+        <button class="nt-label" onclick="navigateToResult('more')"><span class="nt-live"></span><span data-i18n="tickerLabel">آخر الأحداث</span></button>
+        <div class="nt-viewport"><div class="nt-track" id="tickerTrack"></div></div>
+      </div>
+
+      <div id="homeOrderable">
+      <div id="secQuick">
       <div class="sec-head">
         <div>
           <h2 data-i18n="launcherTitle">معلوماتك اليومية</h2>
@@ -981,6 +1041,7 @@
           <div class="qt-label" data-i18n="navNearbyFood">حواليك</div>
         </div>
       </div>
+      </div>
 
       <div class="glass mt-14" id="secTip">
         <div class="card-head">
@@ -1003,7 +1064,7 @@
         </button>
       </div>
 
-      <div class="grid-2 mt-14">
+      <div class="grid-2 mt-14" id="secFunGrid">
         <div class="glass" id="secOnThisDay">
           <div class="card-head compact">
             <div class="ch-title"><span class="ic sm">📅</span><div class="ch-name" data-i18n="onThisDay">حدث في مثل هذا اليوم</div></div>
@@ -1060,6 +1121,8 @@
           <p class="zc-traits" id="zcTraits"></p>
           <p class="zc-tip" id="zcTip"></p>
         </div>
+      </div>
+
       </div>
 
       <div class="footer-links">
@@ -1668,7 +1731,11 @@
         </label>
       </div>
       <div class="palette-row" id="paletteSwatches"></div>
-      <div class="settings-group-label" style="margin-top:0;" data-i18n="sectionsLabel">ما يظهر في التطبيق</div>
+      <div class="settings-group-label" style="margin-top:0;" data-i18n="homeOrderLabel">ترتيب أقسام اليوم</div>
+      <p class="muted" style="font-size:11.5px;margin:0 0 6px;" data-i18n="homeOrderHint">اسحب القسم من ⠿ لفوق أو لتحت، أو استخدم الأسهم.</p>
+      <div id="homeOrderList" class="ho-list"></div>
+      <button class="sec-link-btn" style="margin-top:6px;" onclick="resetHomeOrder()" data-i18n="homeOrderReset">رجّع الترتيب الافتراضي</button>
+      <div class="settings-group-label" data-i18n="sectionsLabel">ما يظهر في التطبيق</div>
       <div id="sectionToggles"></div>
     </div>
   </div>
@@ -1754,6 +1821,7 @@
     // containers; subtab marks a Markets sub-tab button + panel instead.
     const SECTIONS = [
       { key: 'heroCard',        tab: 'home',    elIds: ['secHero'],       ar: 'بطاقة التاريخ والطقس',       en: 'Date & weather card' },
+      { key: 'homeTicker',      tab: 'home',    elIds: ['secTicker'],     ar: 'شريط آخر الأحداث',           en: 'Latest events ticker' },
       { key: 'bentoCard',       tab: 'home',    elIds: ['secBento'],      ar: 'أسعار سريعة واختصار ملاحظة صوتية',      en: 'Quick prices & voice note shortcut' },
       { key: 'tipCard',         tab: 'home',    elIds: ['secTip'],        ar: 'نصيحة وقصة اليوم واقتباس ملهم', en: 'Daily tip, story & inspiring quote' },
       { key: 'inspireOnThisDay',tab: 'home',    elIds: ['secOnThisDay'],  ar: 'حدث في مثل هذا اليوم',       en: 'On this day' },
@@ -2203,6 +2271,7 @@
       isIosSafari: /iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase()) && !/crios|fxios/.test(navigator.userAgent.toLowerCase()),
       trends: { gold21Pct: '+0.4%', usdAmt: '+0.05' },
       altcoinChange: {},
+      weatherHourly: JSON.parse(localStorage.getItem('elyoum_weather_hourly') || '[]'),
       // per-item % change + rolling sparkline for every market_prices row (Home cards)
       priceChange: (JSON.parse(localStorage.getItem('elyoum_home_market') || 'null') || {}).change || {},
       homeSparks: (JSON.parse(localStorage.getItem('elyoum_home_market') || 'null') || {}).sparks || {},
@@ -2280,6 +2349,7 @@
 
     function updateClock() {
       tickPrayerCountdown();
+      renderGreeting(false);
       const el = document.getElementById('liveClock');
       if (!el) return;
       const now = new Date();
@@ -2298,11 +2368,17 @@
 
     async function fetchWeather() {
       try {
-        const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=30.0444&longitude=31.2357&current=temperature_2m,weather_code,is_day&timezone=Africa%2FCairo');
+        const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=30.0444&longitude=31.2357&current=temperature_2m,weather_code,is_day&hourly=temperature_2m,weather_code,precipitation_probability,is_day&forecast_hours=12&timezone=Africa%2FCairo');
         if (!res.ok) throw new Error('weather fetch failed: ' + res.status);
         const data = await res.json();
         const c = data.current;
         state.weather = { temp: Math.round(c.temperature_2m), code: c.weather_code, isDay: c.is_day };
+        const hr = data.hourly || {};
+        state.weatherHourly = (hr.time || []).map((tm, i) => ({
+          time: tm, temp: Math.round(hr.temperature_2m[i]), code: hr.weather_code[i],
+          pop: hr.precipitation_probability ? hr.precipitation_probability[i] : null, isDay: hr.is_day ? hr.is_day[i] : 1
+        }));
+        try { localStorage.setItem('elyoum_weather_hourly', JSON.stringify(state.weatherHourly)); } catch {}
         localStorage.setItem('elyoum_weather', JSON.stringify(state.weather));
         render();
       } catch (e) {
@@ -2496,7 +2572,7 @@
     }
 
     // -- To-Do list (localStorage only) --
-    function saveTodos() { localStorage.setItem('elyoum_todos', JSON.stringify(state.todos)); queueUserDataSync(); }
+    function saveTodos() { localStorage.setItem('elyoum_todos', JSON.stringify(state.todos)); queueUserDataSync(); renderIdeaLogCount(); }
 
     function addTodo() {
       const t = i18n[state.lang];
@@ -2598,7 +2674,7 @@
       } catch {}
     }
 
-    function saveReminders() { localStorage.setItem('elyoum_reminders', JSON.stringify(state.reminders)); queueUserDataSync(); }
+    function saveReminders() { localStorage.setItem('elyoum_reminders', JSON.stringify(state.reminders)); queueUserDataSync(); renderIdeaLogCount(); }
 
     function openReminderForm() {
       document.getElementById('reminderFormCard').style.display = 'block';
@@ -3442,7 +3518,7 @@
         remindCardSub: 'مهامك وتذكيراتك وملاحظاتك',
         ideaLogCardTitle: 'سجل أفكارك', prayerTimesCardTitle: 'مواقيت الصلاة',
         btcLabelShort: 'بيتكوين', egx30Label: 'مؤشر EGX30',
-        homeCardsHint: 'اضغط مطولًا على أي كارت لتغييره', homeCardPickTitle: 'اختار اللي يظهر في الكارت', homeCardPickSub: 'الاختيار بيتحفظ على جهازك. لو اخترت حاجة موجودة في كارت تاني، الكارتين هيبدّلوا مكانهم.', homeCardReset: 'رجّع الكروت الافتراضية',
+        homeCardsHint: 'اضغط مطولًا على أي كارت لتغييره', weatherMore: 'الساعات الجاية', tickerLabel: 'آخر الأحداث', homeOrderLabel: 'ترتيب أقسام اليوم', homeOrderHint: 'اسحب القسم من ⠿ لفوق أو لتحت، أو استخدم الأسهم.', homeOrderReset: 'رجّع الترتيب الافتراضي', homeCardPickTitle: 'اختار اللي يظهر في الكارت', homeCardPickSub: 'الاختيار بيتحفظ على جهازك. لو اخترت حاجة موجودة في كارت تاني، الكارتين هيبدّلوا مكانهم.', homeCardReset: 'رجّع الكروت الافتراضية',
         importantNumbersTitle: 'أرقام تهمك',
         moreNews: 'الأخبار', moreSports: 'الرياضة', moreServices: 'الخدمات', moreOpportunities: 'الفرص',
         newsEgypt: 'أخبار مصر', newsWorld: 'أخبار العالم', sportsNewsTitle: 'آخر أخبار الرياضة • الأهلي والزمالك أولاً', leagueTable: 'ترتيب الدوري المصري الممتاز',
@@ -3733,7 +3809,7 @@
         remindCardSub: 'Your tasks, reminders and notes',
         ideaLogCardTitle: 'Your Idea Log', prayerTimesCardTitle: 'Prayer Times',
         btcLabelShort: 'Bitcoin', egx30Label: 'EGX30 Index',
-        homeCardsHint: 'Press and hold any card to change it', homeCardPickTitle: 'Choose what this card shows', homeCardPickSub: 'Saved on this device. Picking an item already on another card swaps the two.', homeCardReset: 'Restore default cards',
+        homeCardsHint: 'Press and hold any card to change it', weatherMore: 'Next hours', tickerLabel: 'Latest', homeOrderLabel: 'Order of Today sections', homeOrderHint: 'Drag a section by ⠿ up or down, or use the arrows.', homeOrderReset: 'Restore default order', homeCardPickTitle: 'Choose what this card shows', homeCardPickSub: 'Saved on this device. Picking an item already on another card swaps the two.', homeCardReset: 'Restore default cards',
         importantNumbersTitle: 'Important Numbers',
         moreNews: 'News', moreSports: 'Sports', moreServices: 'Services', moreOpportunities: 'Opportunities',
         newsEgypt: 'Egypt News', newsWorld: 'World News', sportsNewsTitle: 'Latest Sports News • Al Ahly & Zamalek first', leagueTable: 'Egyptian Premier League Table',
@@ -3871,6 +3947,11 @@
       document.getElementById('mBtcEgp').textContent = p.btcEgp ? `${fmtNum(p.btcEgp)} ${u}` : '—';
       document.getElementById('mBtcUsd').textContent = p.btcUsd ? `$${fmtNum(p.btcUsd)}` : '—';
       renderHomeCards();
+      renderGreeting(true);
+      renderWeatherHourly();
+      renderIdeaLogCount();
+      renderTicker();
+      applyHomeOrder();
 
       // Top 9 altcoins (after Bitcoin)
       const altWrap = document.getElementById('altcoinList');
@@ -4290,6 +4371,7 @@
     function renderSettingsModal() {
       const t = i18n[state.lang];
       const isAr = state.lang === 'ar';
+      renderHomeOrderList();
 
       const darkToggle = document.getElementById('darkModeToggle');
       if (darkToggle) darkToggle.checked = state.darkMode;
@@ -4927,6 +5009,176 @@
       });
     }
 
+    // ===== #3 Greeting by Cairo time of day =====
+    let lastGreetKey = '';
+    function renderGreeting(force) {
+      const el = document.getElementById('heroGreeting');
+      if (!el) return;
+      const h = Number(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hour12: false, timeZone: 'Africa/Cairo' }).format(new Date())) % 24;
+      const slot = (h >= 5 && h < 12) ? 'morning' : (h >= 12 && h < 17) ? 'afternoon' : 'evening';
+      const key = slot + state.lang;
+      if (!force && key === lastGreetKey) return;
+      lastGreetKey = key;
+      const G = {
+        morning: { ar: 'صباح الخير ☀️', en: 'Good morning ☀️' },
+        afternoon: { ar: 'نهارك سعيد 🌤️', en: 'Good afternoon 🌤️' },
+        evening: { ar: 'مساء الخير 🌙', en: 'Good evening 🌙' }
+      };
+      el.textContent = G[slot][state.lang === 'ar' ? 'ar' : 'en'];
+    }
+
+    // ===== #4 Hourly weather strip + alerts (tap the weather box) =====
+    function upcomingWeatherHours() {
+      const nowKey = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hour12: false })
+        .format(new Date()).replace(' ', 'T').slice(0, 13); // "YYYY-MM-DDTHH"
+      return (state.weatherHourly || []).filter((h) => String(h.time).slice(0, 13) > nowKey).slice(0, 8);
+    }
+    function renderWeatherHourly() {
+      const strip = document.getElementById('weatherHourlyStrip');
+      if (!strip) return;
+      const isAr = state.lang === 'ar';
+      const hours = upcomingWeatherHours();
+      strip.innerHTML = hours.map((h) => {
+        const hh = Number(String(h.time).slice(11, 13));
+        const h12 = hh % 12 || 12;
+        const label = isAr ? `${arabicDigits(h12)} ${hh < 12 ? 'ص' : 'م'}` : `${h12} ${hh < 12 ? 'AM' : 'PM'}`;
+        const w = weatherInfo(h.code, h.isDay);
+        const pop = h.pop != null && h.pop >= 30 ? `<div class="wx-pop">💧${fmtNum(h.pop)}%</div>` : '';
+        return `<div class="wx-h"><div class="wx-t">${label}</div><div class="wx-i">${w.icon}</div><div class="wx-c num">${fmtNum(h.temp)}°</div>${pop}</div>`;
+      }).join('') || `<div class="muted" style="font-size:12px;">${isAr ? 'مفيش بيانات دلوقتي' : 'No data yet'}</div>`;
+      // Alerts: rain likely, or extreme heat, within the coming hours
+      const rain = hours.find((h) => h.pop != null && h.pop >= 50);
+      const maxT = hours.length ? Math.max(...hours.map((h) => h.temp)) : null;
+      const alerts = [];
+      if (rain) {
+        const hh = Number(String(rain.time).slice(11, 13)); const h12 = hh % 12 || 12;
+        alerts.push(isAr ? `☔ احتمال مطر ${fmtNum(rain.pop)}% حوالي الساعة ${arabicDigits(h12)} ${hh < 12 ? 'ص' : 'م'}` : `☔ ${rain.pop}% chance of rain around ${h12} ${hh < 12 ? 'AM' : 'PM'}`);
+      }
+      if (maxT != null && maxT >= 38) alerts.push(isAr ? `🔥 حر شديد، الحرارة توصل ${fmtNum(maxT)}°` : `🔥 Extreme heat, up to ${maxT}°`);
+      const alertEl = document.getElementById('weatherAlert');
+      alertEl.textContent = alerts.join(' • ');
+      alertEl.style.display = alerts.length ? '' : 'none';
+      document.getElementById('weatherAlertDot').style.display = alerts.length ? '' : 'none';
+    }
+    function toggleWeatherHourly() {
+      const box = document.getElementById('weatherHourly');
+      const open = box.style.display === 'none';
+      if (open) renderWeatherHourly();
+      box.style.display = open ? '' : 'none';
+      document.getElementById('weatherBox').setAttribute('aria-expanded', String(open));
+      document.getElementById('weatherBox').classList.toggle('open', open);
+    }
+
+    // ===== #5 Idea-log button: today's tasks/reminders count =====
+    function cairoDayKey(d) { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(d); }
+    function renderIdeaLogCount() {
+      const el = document.getElementById('ideaLogSub');
+      if (!el) return;
+      const isAr = state.lang === 'ar';
+      const today = cairoDayKey(new Date());
+      const isToday = (iso) => iso && cairoDayKey(new Date(iso)) === today;
+      const todayCount = (state.todos || []).filter((x) => !x.done && isToday(x.remindAt)).length
+        + (state.reminders || []).filter((r) => isToday(r.remindAt)).length;
+      const openTodos = (state.todos || []).filter((x) => !x.done).length;
+      const plural = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : (n >= 3 && n <= 10) ? few : many;
+      let txt;
+      if (todayCount) {
+        txt = isAr ? `${fmtNum(todayCount)} ${plural(todayCount, 'مهمة', 'مهمتين', 'مهام', 'مهمة')} النهارده` : `${todayCount} ${todayCount === 1 ? 'item' : 'items'} today`;
+        if (isAr && todayCount <= 2) txt = (todayCount === 1 ? 'مهمة واحدة' : 'مهمتين') + ' النهارده';
+      } else if (openTodos) {
+        txt = isAr ? `مفيش حاجة النهارده • ${fmtNum(openTodos)} ${plural(openTodos, 'مهمة', 'مهمتين', 'مهام', 'مهمة')} مفتوحة` : `Nothing today • ${openTodos} open ${openTodos === 1 ? 'task' : 'tasks'}`;
+        if (isAr && openTodos <= 2) txt = 'مفيش حاجة النهارده • ' + (openTodos === 1 ? 'مهمة واحدة مفتوحة' : 'مهمتين مفتوحين');
+      } else {
+        txt = i18n[state.lang].remindCardSub;
+      }
+      el.textContent = txt;
+      el.classList.toggle('has-count', !!todayCount);
+    }
+
+    // ===== #6 Latest-events ticker (top 3 headlines) =====
+    let tickerSig = '';
+    function renderTicker() {
+      const wrap = document.getElementById('secTicker');
+      const track = document.getElementById('tickerTrack');
+      if (!wrap || !track) return;
+      const n = state.news || {};
+      const items = [...(n.egypt || []).slice(0, 2), ...(n.world || []).slice(0, 1)].filter((x) => x && x.title);
+      if (!items.length) { wrap.style.display = 'none'; tickerSig = ''; return; }
+      wrap.style.display = state.visibility.homeTicker === false ? 'none' : '';
+      const sig = items.map((x) => x.link).join('|');
+      if (sig === tickerSig) return;
+      tickerSig = sig;
+      const one = items.map((x) => `<a class="nt-item" href="${escapeHtml(x.link)}" target="_blank" rel="noopener" dir="auto">${escapeHtml(x.title)}</a>`).join('<span class="nt-sep">◆</span>');
+      track.innerHTML = `<div class="nt-copy">${one}<span class="nt-sep">◆</span></div><div class="nt-copy" aria-hidden="true">${one}<span class="nt-sep">◆</span></div>`;
+      requestAnimationFrame(() => {
+        const w = track.firstElementChild ? track.firstElementChild.scrollWidth : 600;
+        track.style.animationDuration = Math.max(18, Math.round(w / 45)) + 's';
+      });
+    }
+
+    // ===== #7 Reorder Today sections (drag in Settings) =====
+    const HOME_ORDER_ITEMS = [
+      { id: 'secQuick', ar: 'معلوماتك اليومية (الاختصارات)', en: 'Daily shortcuts' },
+      { id: 'secTip', ar: 'نصيحة وقصة اليوم', en: 'Daily tip & story' },
+      { id: 'secFunGrid', ar: 'حدث في مثل هذا اليوم + الفزورة', en: 'On this day + riddle' },
+      { id: 'secPoll', ar: 'استطلاع اليوم', en: 'Daily poll' },
+      { id: 'secMoon', ar: 'طور القمر', en: 'Moon phase' },
+      { id: 'secHoroscopes', ar: 'الأبراج اليومية', en: 'Daily horoscopes' }
+    ];
+    function getHomeOrder() {
+      const ids = HOME_ORDER_ITEMS.map((x) => x.id);
+      let saved = [];
+      try { saved = JSON.parse(localStorage.getItem('elyoum_home_order') || '[]'); } catch {}
+      const out = (Array.isArray(saved) ? saved : []).filter((id) => ids.includes(id));
+      ids.forEach((id) => { if (!out.includes(id)) out.push(id); });
+      return out;
+    }
+    function applyHomeOrder() {
+      const host = document.getElementById('homeOrderable');
+      if (!host) return;
+      getHomeOrder().forEach((id) => {
+        const el = document.getElementById(id);
+        if (el && el.parentElement === host) host.appendChild(el);
+      });
+    }
+    function saveHomeOrder(ids) {
+      localStorage.setItem('elyoum_home_order', JSON.stringify(ids));
+      applyHomeOrder();
+    }
+    function moveHomeSection(id, dir) {
+      const ids = getHomeOrder();
+      const i = ids.indexOf(id), j = i + dir;
+      if (i < 0 || j < 0 || j >= ids.length) return;
+      [ids[i], ids[j]] = [ids[j], ids[i]];
+      saveHomeOrder(ids);
+      renderHomeOrderList();
+    }
+    function resetHomeOrder() {
+      localStorage.removeItem('elyoum_home_order');
+      applyHomeOrder();
+      renderHomeOrderList();
+    }
+    let homeOrderSortable = null;
+    function renderHomeOrderList() {
+      const list = document.getElementById('homeOrderList');
+      if (!list) return;
+      const isAr = state.lang === 'ar';
+      const byId = Object.fromEntries(HOME_ORDER_ITEMS.map((x) => [x.id, x]));
+      const ids = getHomeOrder();
+      list.innerHTML = ids.map((id, i) => `<div class="ho-row" data-id="${id}">
+          <span class="ho-handle" aria-hidden="true">⠿</span>
+          <span class="ho-name">${escapeHtml(isAr ? byId[id].ar : byId[id].en)}</span>
+          <button class="ho-btn" ${i === 0 ? 'disabled' : ''} onclick="moveHomeSection('${id}', -1)" aria-label="up">▲</button>
+          <button class="ho-btn" ${i === ids.length - 1 ? 'disabled' : ''} onclick="moveHomeSection('${id}', 1)" aria-label="down">▼</button>
+        </div>`).join('');
+      if (window.Sortable && !homeOrderSortable) {
+        homeOrderSortable = Sortable.create(list, {
+          handle: '.ho-handle', animation: 150, ghostClass: 'ho-ghost',
+          onEnd: () => { saveHomeOrder([...list.children].map((r) => r.dataset.id)); renderHomeOrderList(); }
+        });
+      }
+    }
+
     // ===== Today screen: customisable price cards =====
     // Each option knows how to read its value, % change and sparkline from state.
     const HC_EGP = (k, dec) => () => {
@@ -5055,11 +5307,21 @@
       localStorage.setItem('elyoum_home_cards', JSON.stringify(cards));
       localStorage.setItem('elyoum_home_cards_customised', '1');
       renderHomeCards();
+      renderGreeting(true);
+      renderWeatherHourly();
+      renderIdeaLogCount();
+      renderTicker();
+      applyHomeOrder();
       closeHomeCardPicker();
     }
     function resetHomeCards() {
       localStorage.removeItem('elyoum_home_cards');
       renderHomeCards();
+      renderGreeting(true);
+      renderWeatherHourly();
+      renderIdeaLogCount();
+      renderTicker();
+      applyHomeOrder();
       closeHomeCardPicker();
     }
 
