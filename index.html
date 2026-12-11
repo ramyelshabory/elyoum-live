@@ -879,20 +879,16 @@
           <div style="font-weight:700;color:var(--gold);font-size:15px;">✨ <span data-i18n="tipTitle">نصيحة وقصة اليوم</span></div>
           <button class="icon-btn" style="width:32px;height:32px;" onclick="shareTip()">↗</button>
         </div>
-        <p class="muted" id="homeTip" style="margin:0 0 14px;"></p>
-        <button class="gold-btn" onclick="openStoryModal()">
-          <span data-i18n="readStory">اقرأ القصة</span> ←
-        </button>
-      </div>
-
-      <div class="glass mt-14" id="secStory">
-        <div class="list-row" style="margin-bottom:10px;">
+        <p class="muted" id="homeTip" style="margin:0 0 12px;"></p>
+        <div class="list-row" style="margin-bottom:6px;">
           <span style="color:var(--gold);font-weight:700;font-size:13px;">🏆 <span data-i18n="storyTag">قصة نجاح اليوم</span></span>
           <span class="pill-badge" data-i18n="readTime" id="storyFreshBadge">قراءة في دقيقتين</span>
         </div>
-        <div style="font-size:19px;font-weight:700;margin-bottom:8px;" id="storyTitle"></div>
+        <div style="font-size:16px;font-weight:700;margin-bottom:6px;" id="storyTitle"></div>
         <p class="muted" id="storySummary" style="margin:0 0 14px;"></p>
-        <button class="gold-btn" onclick="openStoryModal()" data-i18n="readStory">اقرأ القصة</button>
+        <button class="gold-btn" onclick="openStoryModal()">
+          <span data-i18n="readStory">اقرأ القصة</span> ←
+        </button>
       </div>
 
       <div class="grid-2 mt-14">
@@ -1610,8 +1606,7 @@
     const SECTIONS = [
       { key: 'heroCard',        tab: 'home',    elIds: ['secHero'],       ar: 'بطاقة التاريخ والطقس',       en: 'Date & weather card' },
       { key: 'bentoCard',       tab: 'home',    elIds: ['secBento'],      ar: 'أسعار سريعة واختصار ملاحظة صوتية',      en: 'Quick prices & voice note shortcut' },
-      { key: 'tipCard',         tab: 'home',    elIds: ['secTip'],        ar: 'نصيحة وقصة اليوم',           en: 'Daily tip & story' },
-      { key: 'inspireStory',    tab: 'home',    elIds: ['secStory'],      ar: 'الاقتباس الملهم',            en: 'Inspiring quote' },
+      { key: 'tipCard',         tab: 'home',    elIds: ['secTip'],        ar: 'نصيحة وقصة اليوم واقتباس ملهم', en: 'Daily tip, story & inspiring quote' },
       { key: 'inspireOnThisDay',tab: 'home',    elIds: ['secOnThisDay'],  ar: 'حدث في مثل هذا اليوم',       en: 'On this day' },
       { key: 'inspireRiddle',   tab: 'home',    elIds: ['secRiddle'],     ar: 'فزورة اليوم',                en: 'Daily riddle' },
       { key: 'inspirePoll',     tab: 'home',    elIds: ['secPoll'],       ar: 'استطلاع اليوم',              en: 'Daily poll' },
@@ -4165,10 +4160,10 @@
 
     function openSettingsModal() {
       renderSettingsModal();
-      document.getElementById('settingsModal').classList.add('open');
+      openModal('settingsModal');
     }
     function closeSettingsModal() {
-      document.getElementById('settingsModal').classList.remove('open');
+      closeModal('settingsModal');
     }
 
     // --- Optional account: email login/sign-up + cross-device sync of
@@ -4183,10 +4178,10 @@
       document.getElementById('authPasswordInput').value = '';
       document.getElementById('authStatusMsg').textContent = '';
       renderAuthModalMode();
-      document.getElementById('authModal').classList.add('open');
+      openModal('authModal');
     }
     function closeAuthModal() {
-      document.getElementById('authModal').classList.remove('open');
+      closeModal('authModal');
     }
     function toggleAuthMode() {
       openAuthModal(authMode === 'login' ? 'signup' : 'login');
@@ -4393,6 +4388,31 @@
       if (btn) switchTab(id, btn, true);
     }
 
+    // --- Generic modal open/close with back-button support: opening a modal
+    // pushes a history entry, so the mobile/TWA back button closes it instead
+    // of exiting the app or switching tabs; no need to tap the ✕. Closing a
+    // modal programmatically (✕, backdrop click, or opening another modal
+    // right after) collapses that entry with replaceState rather than
+    // history.back(), so a close immediately followed by another open()
+    // never races an in-flight back-navigation.
+    let modalHistoryStack = [];
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add('open');
+      if (history.state && history.state.modal === id) return; // already open, e.g. toggling auth mode
+      modalHistoryStack.push(history.state);
+      history.pushState({ modal: id }, '');
+    }
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('open');
+      if (history.state && history.state.modal === id) {
+        const prevState = modalHistoryStack.length ? modalHistoryStack.pop() : { tab: 'home' };
+        history.replaceState(prevState, '');
+      }
+    }
+
     // --- Custom tabs: admin/staff-created tabs that appear live for every visitor ---
     function escCustomTabHtml(s) {
       return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -4508,8 +4528,8 @@
       }
     }
 
-    function openStoryModal() { document.getElementById('storyModal').classList.add('open'); }
-    function closeStoryModal() { document.getElementById('storyModal').classList.remove('open'); }
+    function openStoryModal() { openModal('storyModal'); }
+    function closeStoryModal() { closeModal('storyModal'); }
 
     // --- Stock detail modal (opened instead of navigating to an external link) ---
     function openStockModal(key) {
@@ -4572,9 +4592,9 @@
         linkBtn.style.display = 'none';
       }
 
-      document.getElementById('stockModal').classList.add('open');
+      openModal('stockModal');
     }
-    function closeStockModal() { document.getElementById('stockModal').classList.remove('open'); }
+    function closeStockModal() { closeModal('stockModal'); }
 
     // --- Inspiring story library modal (shared by all three library tabs) ---
     function openLibraryStoryModal(listKey, i) {
@@ -4592,9 +4612,9 @@
       } else {
         linkBtn.style.display = 'none';
       }
-      document.getElementById('libraryStoryModal').classList.add('open');
+      openModal('libraryStoryModal');
     }
-    function closeLibraryStoryModal() { document.getElementById('libraryStoryModal').classList.remove('open'); }
+    function closeLibraryStoryModal() { closeModal('libraryStoryModal'); }
 
     // --- Favorites (news items saved by the visitor, stored locally) ---
     function getFavorites() {
@@ -4694,10 +4714,10 @@
       input.placeholder = t.searchPlaceholder;
       input.value = '';
       document.getElementById('searchResults').innerHTML = '';
-      document.getElementById('searchModal').classList.add('open');
+      openModal('searchModal');
       setTimeout(() => input.focus(), 50);
     }
-    function closeSearchModal() { document.getElementById('searchModal').classList.remove('open'); }
+    function closeSearchModal() { closeModal('searchModal'); }
 
     function onSearchInput() {
       const q = document.getElementById('searchInput').value.trim().toLowerCase();
@@ -4756,7 +4776,7 @@
     function navigateToInspireSection() {
       navigateToResult('home');
       setTimeout(() => {
-        const el = document.getElementById('secStory');
+        const el = document.getElementById('secTip');
         if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 150);
     }
@@ -4786,6 +4806,14 @@
       history.replaceState({ tab: 'home' }, '');
     }
     window.addEventListener('popstate', (e) => {
+      // The user pressed back while a modal was open: we've already moved
+      // past its pushed history entry, so just close it visually — no
+      // history.back()/replaceState here, the browser already navigated.
+      const openModals = document.querySelectorAll('.modal-backdrop.open');
+      if (openModals.length) {
+        openModals.forEach((m) => m.classList.remove('open'));
+        modalHistoryStack = [];
+      }
       if (e.state && e.state.tab) switchTabById(e.state.tab);
     });
     applyTheme();
@@ -4956,10 +4984,10 @@
       document.getElementById('priceAlertTargetInput').value = '';
       document.getElementById('priceAlertStatus').textContent = '';
       renderExistingPriceAlerts();
-      document.getElementById('priceAlertModal').classList.add('open');
+      openModal('priceAlertModal');
     }
     function closePriceAlertModal() {
-      document.getElementById('priceAlertModal').classList.remove('open');
+      closeModal('priceAlertModal');
     }
 
     function renderExistingPriceAlerts() {
@@ -5366,10 +5394,10 @@
         )).join('');
       catSel.value = '';
       renderNumbersList();
-      document.getElementById('numbersModal').classList.add('open');
+      openModal('numbersModal');
     }
     function closeNumbersModal() {
-      document.getElementById('numbersModal').classList.remove('open');
+      closeModal('numbersModal');
     }
 
     function numberRowHtml(n, isAr, isFav) {
