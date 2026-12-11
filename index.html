@@ -836,51 +836,107 @@
               <div class="card-label" data-i18n="gold21">الذهب عيار 21</div>
               <div class="big-price" id="mGold21">3,750</div>
             </div>
-            <div style="text-align:end;">
-              <div style="font-size:11px;color:var(--gold);" id="mLastUpdated"></div>
-              <span class="trend-up" id="mGold21Trend">+0.4%</span>
+            <div style="text-align:end;display:flex;align-items:center;gap:8px;">
+              <div>
+                <div style="font-size:11px;color:var(--gold);" id="mLastUpdated"></div>
+                <span class="trend-up" id="mGold21Trend">+0.4%</span>
+              </div>
+              <button class="icon-btn" style="width:28px;height:28px;flex-shrink:0;" title="🔔" onclick="openPriceAlertModal('gold21','الذهب عيار 21','21K Gold', state.prices.gold21)">🔔</button>
             </div>
           </div>
+          <svg viewBox="0 0 140 32" style="width:100%;height:26px;margin-top:8px;visibility:hidden;">
+            <path id="mSpark_gold21_line" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round"/>
+          </svg>
         </div>
         <div class="grid-2">
           <div class="glass">
-            <div class="card-label" data-i18n="gold24">عيار 24</div>
+            <div class="list-row" style="margin:0;">
+              <div class="card-label" data-i18n="gold24">عيار 24</div>
+              <button class="icon-btn" style="width:24px;height:24px;" onclick="openPriceAlertModal('gold24','عيار 24','24K Gold', state.prices.gold24)">🔔</button>
+            </div>
             <div class="med-price" id="mGold24">4,285</div>
+            <svg viewBox="0 0 140 32" style="width:100%;height:20px;margin-top:4px;visibility:hidden;">
+              <path id="mSpark_gold24_line" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round"/>
+            </svg>
           </div>
           <div class="glass">
-            <div class="card-label" data-i18n="gold18">عيار 18</div>
+            <div class="list-row" style="margin:0;">
+              <div class="card-label" data-i18n="gold18">عيار 18</div>
+              <button class="icon-btn" style="width:24px;height:24px;" onclick="openPriceAlertModal('gold18','عيار 18','18K Gold', state.prices.gold18)">🔔</button>
+            </div>
             <div class="med-price" id="mGold18">3,214</div>
+            <svg viewBox="0 0 140 32" style="width:100%;height:20px;margin-top:4px;visibility:hidden;">
+              <path id="mSpark_gold18_line" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round"/>
+            </svg>
           </div>
           <div class="glass">
-            <div class="card-label" data-i18n="goldPound">جنيه ذهب</div>
+            <div class="list-row" style="margin:0;">
+              <div class="card-label" data-i18n="goldPound">جنيه ذهب</div>
+              <button class="icon-btn" style="width:24px;height:24px;" onclick="openPriceAlertModal('goldPound','جنيه ذهب','Gold Pound', state.prices.goldPound)">🔔</button>
+            </div>
             <div class="med-price" id="mGoldPound">30,000</div>
+            <svg viewBox="0 0 140 32" style="width:100%;height:20px;margin-top:4px;visibility:hidden;">
+              <path id="mSpark_goldPound_line" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round"/>
+            </svg>
           </div>
           <div class="glass">
             <div class="card-label" data-i18n="goldOunce">أونصة عالمية</div>
             <div class="med-price">$2,645</div>
           </div>
         </div>
-        <div class="glass mt-14 list-row">
-          <div>
-            <div style="font-weight:700;" data-i18n="silver999">الفضة عيار 999</div>
-            <div class="muted" style="font-size:12px;" data-i18n="perGram">سعر الجرام</div>
+        <div class="glass mt-14">
+          <div class="list-row" style="margin:0;">
+            <div>
+              <div style="font-weight:700;" data-i18n="silver999">الفضة عيار 999</div>
+              <div class="muted" style="font-size:12px;" data-i18n="perGram">سعر الجرام</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <strong style="font-size:22px;color:var(--gold);" id="mSilver">52</strong>
+              <button class="icon-btn" style="width:28px;height:28px;" onclick="openPriceAlertModal('silver999','الفضة عيار 999','999 Fine Silver', state.prices.silver999)">🔔</button>
+            </div>
           </div>
-          <strong style="font-size:22px;color:var(--gold);" id="mSilver">52</strong>
+          <svg viewBox="0 0 140 32" style="width:100%;height:22px;margin-top:6px;visibility:hidden;">
+            <path id="mSpark_silver999_line" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round"/>
+          </svg>
         </div>
       </div>
 
       <div id="m-fx" style="display:none;">
-        <div class="glass list-row">
-          <span data-i18n="usdFull">الدولار الأمريكي (USD)</span>
-          <strong style="color:var(--gold);" id="mUsd">49.20</strong>
+        <div class="glass">
+          <div class="list-row">
+            <span data-i18n="usdFull">الدولار الأمريكي (USD)</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <strong style="color:var(--gold);" id="mUsd">49.20</strong>
+              <button class="icon-btn" style="width:28px;height:28px;" onclick="openPriceAlertModal('usd','الدولار الأمريكي','US Dollar', state.prices.usd)">🔔</button>
+            </div>
+          </div>
+          <svg viewBox="0 0 140 32" style="width:100%;height:22px;visibility:hidden;">
+            <path id="mSpark_usd_line" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round"/>
+          </svg>
         </div>
-        <div class="glass list-row">
-          <span data-i18n="eurFull">اليورو الأوروبي (EUR)</span>
-          <strong style="color:var(--gold);" id="mEur">52.10</strong>
+        <div class="glass mt-14">
+          <div class="list-row">
+            <span data-i18n="eurFull">اليورو الأوروبي (EUR)</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <strong style="color:var(--gold);" id="mEur">52.10</strong>
+              <button class="icon-btn" style="width:28px;height:28px;" onclick="openPriceAlertModal('eur','اليورو الأوروبي','Euro', state.prices.eur)">🔔</button>
+            </div>
+          </div>
+          <svg viewBox="0 0 140 32" style="width:100%;height:22px;visibility:hidden;">
+            <path id="mSpark_eur_line" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round"/>
+          </svg>
         </div>
-        <div class="glass list-row">
-          <span data-i18n="sarFull">الريال السعودي (SAR)</span>
-          <strong style="color:var(--gold);" id="mSar">13.10</strong>
+        <div class="glass mt-14">
+          <div class="list-row">
+            <span data-i18n="sarFull">الريال السعودي (SAR)</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <strong style="color:var(--gold);" id="mSar">13.10</strong>
+              <button class="icon-btn" style="width:28px;height:28px;" onclick="openPriceAlertModal('sar','الريال السعودي','Saudi Riyal', state.prices.sar)">🔔</button>
+            </div>
+          </div>
+          <svg viewBox="0 0 140 32" style="width:100%;height:22px;visibility:hidden;">
+            <path id="mSpark_sar_line" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round"/>
+          </svg>
         </div>
       </div>
 
@@ -1279,6 +1335,22 @@
     </div>
   </div>
 
+  <!-- Price Alert Modal -->
+  <div class="modal-backdrop" id="priceAlertModal" onclick="if(event.target===this) closePriceAlertModal()">
+    <div class="modal-sheet">
+      <div class="list-row">
+        <h3 style="margin:0;color:var(--gold);" id="priceAlertModalTitle">تنبيه سعر</h3>
+        <button class="icon-btn" onclick="closePriceAlertModal()">✕</button>
+      </div>
+      <p class="muted" style="font-size:12px;margin:6px 0 10px;" id="priceAlertCurrentPrice"></p>
+      <div class="card-label" id="priceAlertTargetLbl">السعر المستهدف</div>
+      <input type="number" step="0.01" inputmode="decimal" class="input-field" style="width:100%;margin-top:6px;" id="priceAlertTargetInput" />
+      <button class="gold-btn mt-14" style="width:100%;justify-content:center;" onclick="submitPriceAlert()" id="priceAlertSubmitBtn">فعّل التنبيه</button>
+      <div class="muted" id="priceAlertStatus" style="font-size:12px;margin-top:8px;text-align:center;min-height:16px;"></div>
+      <div id="priceAlertExistingList" style="margin-top:10px;"></div>
+    </div>
+  </div>
+
   <!-- Story Modal -->
   <div class="modal-backdrop" id="storyModal" onclick="if(event.target===this) closeStoryModal()">
     <div class="modal-sheet">
@@ -1471,6 +1543,7 @@
       pollCounts: { yes: 68, no: 32 },
       lastUpdatedAt: null,
       sparkPoints: null,
+      marketSparklines: {},
       isIosSafari: /iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase()) && !/crios|fxios/.test(navigator.userAgent.toLowerCase()),
       trends: { gold21Pct: '+0.4%', usdAmt: '+0.05' },
       altcoinChange: {},
@@ -2212,13 +2285,9 @@
       return (state.lang === 'ar' ? 'تحديث منذ ' + fmtNum(hrs) + (hrs === 1 ? ' ساعة' : ' ساعات') : 'Updated ' + hrs + 'h ago');
     }
 
-    function drawSparkline() {
-      const pts = state.sparkPoints;
-      const fillEl = document.getElementById('sparkFill');
-      const lineEl = document.getElementById('sparkLine');
-      const dotEl = document.getElementById('sparkDot');
-      if (!pts || pts.length < 2) return; // keep the bundled sample curve
-      const w = 160, h = 48, pad = 4;
+    function drawSparklineInto(pts, lineEl, fillEl, dotEl, w, h) {
+      if (!pts || pts.length < 2 || !lineEl) return false;
+      const pad = Math.min(4, h / 6);
       const min = Math.min(...pts), max = Math.max(...pts);
       const span = max - min || 1;
       const coords = pts.map((v, i) => {
@@ -2227,11 +2296,42 @@
         return [x, y];
       });
       const line = 'M' + coords.map((c) => c.join(' ')).join(' L');
-      const fill = line + ` L${coords[coords.length - 1][0]} ${h} L${coords[0][0]} ${h} Z`;
       lineEl.setAttribute('d', line);
-      fillEl.setAttribute('d', fill);
-      dotEl.setAttribute('cx', coords[coords.length - 1][0]);
-      dotEl.setAttribute('cy', coords[coords.length - 1][1]);
+      if (fillEl) {
+        const fill = line + ` L${coords[coords.length - 1][0]} ${h} L${coords[0][0]} ${h} Z`;
+        fillEl.setAttribute('d', fill);
+      }
+      if (dotEl) {
+        dotEl.setAttribute('cx', coords[coords.length - 1][0]);
+        dotEl.setAttribute('cy', coords[coords.length - 1][1]);
+      }
+      return true;
+    }
+
+    function drawSparkline() {
+      drawSparklineInto(
+        state.sparkPoints,
+        document.getElementById('sparkLine'),
+        document.getElementById('sparkFill'),
+        document.getElementById('sparkDot'),
+        160, 48
+      );
+    }
+
+    // Small per-item sparklines shown on the Markets tab (reuses the same
+    // rolling price history the server keeps for each item).
+    const MARKET_SPARK_ITEMS = ['gold21', 'gold24', 'gold18', 'goldPound', 'silver999', 'usd', 'eur', 'sar'];
+
+    function renderMarketSparklines() {
+      MARKET_SPARK_ITEMS.forEach((key) => {
+        const pts = state.marketSparklines && state.marketSparklines[key];
+        const lineEl = document.getElementById('mSpark_' + key + '_line');
+        const fillEl = document.getElementById('mSpark_' + key + '_fill');
+        if (!lineEl) return;
+        const ok = drawSparklineInto(pts, lineEl, fillEl, null, 140, 32);
+        const svg = lineEl.closest('svg');
+        if (svg) svg.style.visibility = ok ? 'visible' : 'hidden';
+      });
     }
 
     async function fetchLiveData() {
@@ -2291,6 +2391,12 @@
           if (byKey.gold21 && Array.isArray(byKey.gold21.sparkline_points) && byKey.gold21.sparkline_points.length > 1) {
             state.sparkPoints = byKey.gold21.sparkline_points.map(Number);
           }
+          MARKET_SPARK_ITEMS.forEach((k) => {
+            const row = byKey[k];
+            if (row && Array.isArray(row.sparkline_points)) {
+              state.marketSparklines[k] = row.sparkline_points.map(Number);
+            }
+          });
           if (byKey.gold21 && byKey.gold21.change_percent != null) {
             const cp = Number(byKey.gold21.change_percent);
             state.trends.gold21Pct = (cp >= 0 ? '+' : '') + cp.toFixed(1) + '%';
@@ -3098,6 +3204,7 @@
 
       // Sparkline — drawn from real sparkline_points when available
       drawSparkline();
+      renderMarketSparklines();
 
       // Daily Content
       document.getElementById('homeTip').textContent = t.tipText;
@@ -4293,6 +4400,124 @@
       });
       localStorage.setItem('elyoum_vapid_key', VAPID_PUBLIC_KEY);
       await refreshNotifyBtn();
+    }
+
+    // ---- Custom per-item target-price alerts ----
+    // Stored in Supabase (price_alerts table) keyed by the device's push
+    // endpoint, and mirrored into localStorage just so this device can list
+    // and cancel its own alerts (there's no separate user login to read
+    // them back by).
+    let priceAlertCtx = null;
+
+    function getStoredPriceAlerts() {
+      try { return JSON.parse(localStorage.getItem('elyoum_price_alerts') || '[]'); } catch { return []; }
+    }
+    function setStoredPriceAlerts(list) {
+      localStorage.setItem('elyoum_price_alerts', JSON.stringify(list));
+    }
+
+    function openPriceAlertModal(itemKey, labelAr, labelEn, currentPrice) {
+      priceAlertCtx = { itemKey, labelAr, labelEn, currentPrice: Number(currentPrice) || 0 };
+      const isAr = state.lang !== 'en';
+      document.getElementById('priceAlertModalTitle').textContent = (isAr ? 'تنبيه سعر — ' : 'Price Alert — ') + (isAr ? labelAr : labelEn);
+      document.getElementById('priceAlertCurrentPrice').textContent = (isAr ? 'السعر الحالي: ' : 'Current price: ') + fmtNum(priceAlertCtx.currentPrice);
+      document.getElementById('priceAlertTargetLbl').textContent = isAr ? 'السعر المستهدف' : 'Target price';
+      document.getElementById('priceAlertSubmitBtn').textContent = isAr ? 'فعّل التنبيه' : 'Enable alert';
+      document.getElementById('priceAlertTargetInput').value = '';
+      document.getElementById('priceAlertStatus').textContent = '';
+      renderExistingPriceAlerts();
+      document.getElementById('priceAlertModal').classList.add('open');
+    }
+    function closePriceAlertModal() {
+      document.getElementById('priceAlertModal').classList.remove('open');
+    }
+
+    function renderExistingPriceAlerts() {
+      const isAr = state.lang !== 'en';
+      const wrap = document.getElementById('priceAlertExistingList');
+      if (!priceAlertCtx) { wrap.innerHTML = ''; return; }
+      const mine = getStoredPriceAlerts().filter((a) => a.itemKey === priceAlertCtx.itemKey);
+      if (!mine.length) { wrap.innerHTML = ''; return; }
+      wrap.innerHTML = '<div class="muted" style="font-size:12px;margin-bottom:6px;">' +
+        (isAr ? 'تنبيهاتك الحالية على هذا السعر:' : 'Your active alerts for this price:') + '</div>' +
+        mine.map((a) => (
+          '<div class="list-row" style="margin:0 0 6px;">' +
+            '<span style="font-size:13px;">' + (a.direction === 'above' ? '📈 ≥ ' : '📉 ≤ ') + escCustomTabHtml(String(fmtNum(a.targetPrice))) + '</span>' +
+            '<button class="icon-btn" style="width:28px;height:28px;" onclick="cancelPriceAlert(\'' + a.id + '\')">✕</button>' +
+          '</div>'
+        )).join('');
+    }
+
+    async function cancelPriceAlert(id) {
+      if (sb) { try { await sb.from('price_alerts').delete().eq('id', id); } catch {} }
+      setStoredPriceAlerts(getStoredPriceAlerts().filter((a) => a.id !== id));
+      renderExistingPriceAlerts();
+    }
+
+    async function submitPriceAlert() {
+      const isAr = state.lang !== 'en';
+      const statusEl = document.getElementById('priceAlertStatus');
+      const target = Number(document.getElementById('priceAlertTargetInput').value);
+      if (!priceAlertCtx || !target || target <= 0) {
+        statusEl.textContent = isAr ? 'اكتب سعر صحيح' : 'Enter a valid price';
+        return;
+      }
+      if (!sb) return;
+
+      if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+        statusEl.textContent = isAr ? 'المتصفح ده مايدعمش الإشعارات' : 'This browser does not support notifications';
+        return;
+      }
+
+      statusEl.textContent = isAr ? 'جارٍ التفعيل...' : 'Enabling...';
+
+      let sub = await getExistingPushSubscription();
+      if (!sub) {
+        const permission = await Notification.requestPermission();
+        if (permission !== 'granted') {
+          statusEl.textContent = isAr ? 'محتاجين إذن الإشعارات الأول' : 'Notification permission is required first';
+          return;
+        }
+        const reg = await navigator.serviceWorker.ready;
+        sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
+        });
+        const json = sub.toJSON();
+        await sb.from('push_subscriptions').insert({
+          endpoint: json.endpoint, p256dh: json.keys.p256dh, auth: json.keys.auth, lang: state.lang,
+        });
+        localStorage.setItem('elyoum_vapid_key', VAPID_PUBLIC_KEY);
+        await refreshNotifyBtn();
+      }
+
+      const json = sub.toJSON();
+      const direction = target >= priceAlertCtx.currentPrice ? 'above' : 'below';
+      const id = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
+
+      try {
+        await sb.from('price_alerts').insert({
+          id,
+          endpoint: json.endpoint,
+          item_key: priceAlertCtx.itemKey,
+          item_label_ar: priceAlertCtx.labelAr,
+          item_label_en: priceAlertCtx.labelEn,
+          target_price: target,
+          direction,
+          lang: state.lang,
+        });
+      } catch (e) {
+        statusEl.textContent = isAr ? 'حصل خطأ، حاول تاني' : 'Something went wrong, try again';
+        return;
+      }
+
+      const list = getStoredPriceAlerts();
+      list.push({ id, itemKey: priceAlertCtx.itemKey, targetPrice: target, direction, createdAt: Date.now() });
+      setStoredPriceAlerts(list);
+
+      document.getElementById('priceAlertTargetInput').value = '';
+      statusEl.textContent = isAr ? '✓ هيوصلك إشعار لما السعر يوصل للرقم ده' : '✓ You will get notified when the price hits that';
+      renderExistingPriceAlerts();
     }
 
     refreshNotifyBtn();
