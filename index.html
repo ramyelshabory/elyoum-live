@@ -1180,8 +1180,8 @@
           <div class="qt-label" data-i18n="navMarkets">الأسعار</div>
         </div>
         <div class="quick-tile" onclick="navigateToResult('prayer')">
-          <div class="qt-icon">🕌</div>
-          <div class="qt-label" data-i18n="navPrayer">الصلاة</div>
+          <div class="qt-icon">🕋</div>
+          <div class="qt-label" data-i18n="qiblaTile">القبلة</div>
         </div>
         <div class="quick-tile" onclick="openNumbersModal()">
           <div class="qt-icon">📞</div>
@@ -1504,11 +1504,11 @@
         <div style="color:var(--gold);font-weight:700;font-size:13px;margin-bottom:8px;">🕋 <span data-i18n="qiblaTitle">اتجاه القبلة</span></div>
         <p class="muted" style="font-size:12px;margin:0 0 12px;" data-i18n="qiblaDesc">احسب اتجاه القبلة من موقعك الحالي بدقة، بالاعتماد على إحداثيات الكعبة المشرفة.</p>
 
-        <div id="qiblaIdle" style="text-align:center;">
+        <div id="qiblaIdle" style="text-align:center;display:none;">
           <button class="gold-btn" style="width:100%;justify-content:center;" onclick="requestQibla()" data-i18n="qiblaBtn">📍 احسب اتجاه القبلة من موقعي</button>
         </div>
 
-        <div id="qiblaResult" style="display:none;text-align:center;">
+        <div id="qiblaResult" style="text-align:center;">
           <div class="qibla-compass">
             <div class="qibla-dial">
               <span class="qibla-n">N</span>
@@ -1518,6 +1518,7 @@
           <div style="font-size:16px;font-weight:700;color:var(--gold);margin-top:10px;" id="qiblaBearingText">—</div>
           <div class="muted" style="font-size:11.5px;margin-top:2px;" id="qiblaDistanceText">—</div>
           <div class="muted" id="qiblaHintText" style="font-size:11px;margin-top:10px;line-height:1.7;"></div>
+          <button class="ghost-btn" id="qiblaRefineBtn" style="width:100%;justify-content:center;margin-top:10px;" onclick="requestQibla()" data-i18n="qiblaRefineBtn">📍 دقّق الاتجاه من موقعي وشغّل البوصلة الحية</button>
         </div>
 
         <div id="qiblaError" class="muted" style="display:none;font-size:12px;text-align:center;margin-top:6px;"></div>
@@ -2775,6 +2776,48 @@
       if (arrow) arrow.style.transform = `translate(-50%, -50%) rotate(${deg}deg)`;
     }
 
+    // Shown as soon as the Qibla page opens: the bearing for Cairo, then refined
+    // silently from the device's location if permission was already granted, and
+    // the live compass is attached right away where no permission prompt is needed.
+    function showQiblaDefault() {
+      const t = i18n[state.lang];
+      if (state.qiblaBearing == null) {
+        state.qiblaBearing = qiblaBearing(30.0444, 31.2357);
+        state.qiblaFromCairo = true;
+      }
+      document.getElementById('qiblaBearingText').textContent = t.qiblaBearingTpl.replace('{deg}', fmtNum(Math.round(state.qiblaBearing)));
+      if (state.qiblaFromCairo) {
+        document.getElementById('qiblaDistanceText').textContent = t.qiblaDistanceTpl.replace('{dist}', fmtNum(Math.round(qiblaDistanceKm(30.0444, 31.2357)))) + (state.lang === 'ar' ? ' • من القاهرة' : ' • from Cairo');
+      }
+      document.getElementById('qiblaHintText').textContent = state.qiblaCompassLive ? t.qiblaLiveHint : t.qiblaStaticHint;
+      if (!state.qiblaCompassLive) setQiblaArrowRotation(state.qiblaBearing);
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission !== 'function') enableLiveQiblaCompass();
+      if (state.qiblaFromCairo && navigator.permissions && navigator.geolocation) {
+        navigator.permissions.query({ name: 'geolocation' }).then((st) => {
+          if (st.state === 'granted') locateQibla(true);
+        }).catch(() => {});
+      }
+    }
+    function locateQibla(silent) {
+      const t = i18n[state.lang];
+      navigator.geolocation.getCurrentPosition((pos) => {
+        const { latitude, longitude } = pos.coords;
+        state.qiblaBearing = qiblaBearing(latitude, longitude);
+        state.qiblaFromCairo = false;
+        document.getElementById('qiblaBearingText').textContent = t.qiblaBearingTpl.replace('{deg}', fmtNum(Math.round(state.qiblaBearing)));
+        document.getElementById('qiblaDistanceText').textContent = t.qiblaDistanceTpl.replace('{dist}', fmtNum(Math.round(qiblaDistanceKm(latitude, longitude))));
+        document.getElementById('qiblaHintText').textContent = state.qiblaCompassLive ? t.qiblaLiveHint : t.qiblaStaticHint;
+        if (!state.qiblaCompassLive) setQiblaArrowRotation(state.qiblaBearing);
+        const b = document.getElementById('qiblaRefineBtn');
+        if (b && state.qiblaCompassLive) b.style.display = 'none';
+      }, () => {
+        if (silent) return;
+        const errEl = document.getElementById('qiblaError');
+        errEl.textContent = t.qiblaPermissionDenied;
+        errEl.style.display = 'block';
+      }, { enableHighAccuracy: true, timeout: 10000 });
+    }
+
     function requestQibla() {
       const t = i18n[state.lang];
       const errEl = document.getElementById('qiblaError');
@@ -2796,6 +2839,7 @@
         const bearing = qiblaBearing(latitude, longitude);
         const dist = qiblaDistanceKm(latitude, longitude);
         state.qiblaBearing = bearing;
+        state.qiblaFromCairo = false;
 
         document.getElementById('qiblaIdle').style.display = 'none';
         document.getElementById('qiblaResult').style.display = 'block';
@@ -3800,7 +3844,7 @@
         remindCardSub: 'مهامك وتذكيراتك وملاحظاتك',
         ideaLogCardTitle: 'سجل أفكارك', prayerTimesCardTitle: 'مواقيت الصلاة',
         btcLabelShort: 'بيتكوين', egx30Label: 'مؤشر EGX30',
-        homeCardsHint: 'اضغط مطولًا على أي كارت لتغييره', personTypeLbl: 'الوصف', nearbyTitleShort: 'حولك الآن', libTabTop200: 'موسوعة الشخصيات التاريخية', libTop200Desc: 'قاعدة بيانات موحّدة لأشهر الشخصيات في التاريخ: أشهر ٢٠٠ شخصية + إضافات جديدة، مصنّفة في ١٣ مسار. لكل شخصية بطاقة هوية، ونبذة، وإنجازات، وأثر تاريخي، ودرس مستفاد، ومقولة.', pdbEraLbl: 'العصر', pdbRegionLbl: 'المنطقة', pdbSortLbl: 'الترتيب', pdbClear: 'مسح الفلاتر ✕', personLessonLbl: 'الدرس المستفاد', personBioLbl: 'نبذة ومسيرة الحياة', personAchLbl: 'أبرز الإنجازات والإسهامات', personLegacyLbl: 'الأثر التاريخي والإرث الإنساني', libCatLabel: 'التصنيف', libCatAll: 'عرض الكل', libTabScience: 'اكتشافات وعلماء العصر الحديث', libScienceDesc: 'أهم الاكتشافات والاختراعات من سنة ١٨٥٠ لحد النهارده، وسير علماء العصر الحديث (الحاصلين على نوبل وجائزة تورنج وميدالية فيلدز، وعلماء عرب). المحتوى من ويكيبيديا وويكي داتا وبيتحدّث كل ١٢ ساعة من غير تكرار.', sciAll: 'الكل', sciDiscoveries: 'اكتشافات واختراعات', sciScientists: 'علماء عالميين', sciArab: 'علماء عرب', libHeroSub: 'قصص نجاح وتجارب وشخصيات ملهمة، كلها في مكان واحد', libStoriesWord: 'قصة', libFeaturedLabel: 'قصة اليوم المختارة', libSearchPh: 'دوّر على قصة أو شخصية…', libNoResults: 'مفيش قصص بالكلمة دي في القسم ده', inspireCardTitle: 'إلهام اليوم', storyKicker: 'قصة نجاح', storyRenewNote: 'تتجدد كل ١٢ ساعة', moreStoriesBtn: 'مكتبة القصص', libTabSuccess: 'قصص نجاح متجددة', libSuccessDesc: 'قصص نجاح حقيقية من مصادر مفتوحة (ويكيبيديا عربي وإنجليزي عن طريق ويكي داتا). بتتضاف قصص جديدة كل ١٢ ساعة ومفيش قصة بتتكرر.', weatherMore: 'الساعات الجاية', tickerLabel: 'آخر الأحداث', homeOrderLabel: 'ترتيب أقسام اليوم', homeOrderHint: 'اسحب القسم من ⠿ لفوق أو لتحت، أو استخدم الأسهم.', homeOrderReset: 'رجّع الترتيب الافتراضي', homeCardPickTitle: 'اختار اللي يظهر في الكارت', homeCardPickSub: 'الاختيار بيتحفظ على جهازك. لو اخترت حاجة موجودة في كارت تاني، الكارتين هيبدّلوا مكانهم.', homeCardReset: 'رجّع الكروت الافتراضية',
+        homeCardsHint: 'اضغط مطولًا على أي كارت لتغييره', qiblaTile: 'القبلة', qiblaRefineBtn: '📍 دقّق الاتجاه من موقعي وشغّل البوصلة الحية', personTypeLbl: 'الوصف', nearbyTitleShort: 'حولك الآن', libTabTop200: 'موسوعة الشخصيات التاريخية', libTop200Desc: 'قاعدة بيانات موحّدة لأشهر الشخصيات في التاريخ: أشهر ٢٠٠ شخصية + إضافات جديدة، مصنّفة في ١٣ مسار. لكل شخصية بطاقة هوية، ونبذة، وإنجازات، وأثر تاريخي، ودرس مستفاد، ومقولة.', pdbEraLbl: 'العصر', pdbRegionLbl: 'المنطقة', pdbSortLbl: 'الترتيب', pdbClear: 'مسح الفلاتر ✕', personLessonLbl: 'الدرس المستفاد', personBioLbl: 'نبذة ومسيرة الحياة', personAchLbl: 'أبرز الإنجازات والإسهامات', personLegacyLbl: 'الأثر التاريخي والإرث الإنساني', libCatLabel: 'التصنيف', libCatAll: 'عرض الكل', libTabScience: 'اكتشافات وعلماء العصر الحديث', libScienceDesc: 'أهم الاكتشافات والاختراعات من سنة ١٨٥٠ لحد النهارده، وسير علماء العصر الحديث (الحاصلين على نوبل وجائزة تورنج وميدالية فيلدز، وعلماء عرب). المحتوى من ويكيبيديا وويكي داتا وبيتحدّث كل ١٢ ساعة من غير تكرار.', sciAll: 'الكل', sciDiscoveries: 'اكتشافات واختراعات', sciScientists: 'علماء عالميين', sciArab: 'علماء عرب', libHeroSub: 'قصص نجاح وتجارب وشخصيات ملهمة، كلها في مكان واحد', libStoriesWord: 'قصة', libFeaturedLabel: 'قصة اليوم المختارة', libSearchPh: 'دوّر على قصة أو شخصية…', libNoResults: 'مفيش قصص بالكلمة دي في القسم ده', inspireCardTitle: 'إلهام اليوم', storyKicker: 'قصة نجاح', storyRenewNote: 'تتجدد كل ١٢ ساعة', moreStoriesBtn: 'مكتبة القصص', libTabSuccess: 'قصص نجاح متجددة', libSuccessDesc: 'قصص نجاح حقيقية من مصادر مفتوحة (ويكيبيديا عربي وإنجليزي عن طريق ويكي داتا). بتتضاف قصص جديدة كل ١٢ ساعة ومفيش قصة بتتكرر.', weatherMore: 'الساعات الجاية', tickerLabel: 'آخر الأحداث', homeOrderLabel: 'ترتيب أقسام اليوم', homeOrderHint: 'اسحب القسم من ⠿ لفوق أو لتحت، أو استخدم الأسهم.', homeOrderReset: 'رجّع الترتيب الافتراضي', homeCardPickTitle: 'اختار اللي يظهر في الكارت', homeCardPickSub: 'الاختيار بيتحفظ على جهازك. لو اخترت حاجة موجودة في كارت تاني، الكارتين هيبدّلوا مكانهم.', homeCardReset: 'رجّع الكروت الافتراضية',
         importantNumbersTitle: 'أرقام تهمك',
         moreNews: 'الأخبار', moreSports: 'الرياضة', moreServices: 'الخدمات', moreOpportunities: 'الفرص',
         newsEgypt: 'أخبار مصر', newsWorld: 'أخبار العالم', sportsNewsTitle: 'آخر أخبار الرياضة • الأهلي والزمالك أولاً', leagueTable: 'ترتيب الدوري المصري الممتاز',
@@ -4091,7 +4135,7 @@
         remindCardSub: 'Your tasks, reminders and notes',
         ideaLogCardTitle: 'Your Idea Log', prayerTimesCardTitle: 'Prayer Times',
         btcLabelShort: 'Bitcoin', egx30Label: 'EGX30 Index',
-        homeCardsHint: 'Press and hold any card to change it', personTypeLbl: 'Type', nearbyTitleShort: 'Around you now', libTabTop200: 'Historical figures database', libTop200Desc: 'A unified database of history’s most notable people — the famous 200 plus new additions, in 13 tracks — each with an ID card, biography, achievements, legacy, lesson and a quote (Arabic text).', pdbEraLbl: 'Period', pdbRegionLbl: 'Region', pdbSortLbl: 'Sort', pdbClear: 'Clear filters ✕', personLessonLbl: 'Lesson learned', personBioLbl: 'Biography', personAchLbl: 'Key achievements', personLegacyLbl: 'Historical legacy', libCatLabel: 'Category', libCatAll: 'Show all', libTabScience: 'Modern discoveries & scientists', libScienceDesc: 'Major discoveries and inventions since 1850, plus modern scientists (Nobel, Turing and Fields laureates, and Arab scientists). From Wikipedia and Wikidata, refreshed every 12 hours with no repeats.', sciAll: 'All', sciDiscoveries: 'Discoveries & inventions', sciScientists: 'Global scientists', sciArab: 'Arab scientists', libHeroSub: 'Success stories, experiences and inspiring people in one place', libStoriesWord: 'stories', libFeaturedLabel: "Today's featured story", libSearchPh: 'Search a story or a person…', libNoResults: 'No stories match that word in this section', inspireCardTitle: 'Daily Inspiration', storyKicker: 'Success story', storyRenewNote: 'New every 12 hours', moreStoriesBtn: 'Story library', libTabSuccess: 'Fresh success stories', libSuccessDesc: 'Real success stories from open sources (Arabic and English Wikipedia via Wikidata). New stories are added every 12 hours, never repeated.', weatherMore: 'Next hours', tickerLabel: 'Latest', homeOrderLabel: 'Order of Today sections', homeOrderHint: 'Drag a section by ⠿ up or down, or use the arrows.', homeOrderReset: 'Restore default order', homeCardPickTitle: 'Choose what this card shows', homeCardPickSub: 'Saved on this device. Picking an item already on another card swaps the two.', homeCardReset: 'Restore default cards',
+        homeCardsHint: 'Press and hold any card to change it', qiblaTile: 'Qibla', qiblaRefineBtn: '📍 Refine from my location & start the live compass', personTypeLbl: 'Type', nearbyTitleShort: 'Around you now', libTabTop200: 'Historical figures database', libTop200Desc: 'A unified database of history’s most notable people — the famous 200 plus new additions, in 13 tracks — each with an ID card, biography, achievements, legacy, lesson and a quote (Arabic text).', pdbEraLbl: 'Period', pdbRegionLbl: 'Region', pdbSortLbl: 'Sort', pdbClear: 'Clear filters ✕', personLessonLbl: 'Lesson learned', personBioLbl: 'Biography', personAchLbl: 'Key achievements', personLegacyLbl: 'Historical legacy', libCatLabel: 'Category', libCatAll: 'Show all', libTabScience: 'Modern discoveries & scientists', libScienceDesc: 'Major discoveries and inventions since 1850, plus modern scientists (Nobel, Turing and Fields laureates, and Arab scientists). From Wikipedia and Wikidata, refreshed every 12 hours with no repeats.', sciAll: 'All', sciDiscoveries: 'Discoveries & inventions', sciScientists: 'Global scientists', sciArab: 'Arab scientists', libHeroSub: 'Success stories, experiences and inspiring people in one place', libStoriesWord: 'stories', libFeaturedLabel: "Today's featured story", libSearchPh: 'Search a story or a person…', libNoResults: 'No stories match that word in this section', inspireCardTitle: 'Daily Inspiration', storyKicker: 'Success story', storyRenewNote: 'New every 12 hours', moreStoriesBtn: 'Story library', libTabSuccess: 'Fresh success stories', libSuccessDesc: 'Real success stories from open sources (Arabic and English Wikipedia via Wikidata). New stories are added every 12 hours, never repeated.', weatherMore: 'Next hours', tickerLabel: 'Latest', homeOrderLabel: 'Order of Today sections', homeOrderHint: 'Drag a section by ⠿ up or down, or use the arrows.', homeOrderReset: 'Restore default order', homeCardPickTitle: 'Choose what this card shows', homeCardPickSub: 'Saved on this device. Picking an item already on another card swaps the two.', homeCardReset: 'Restore default cards',
         importantNumbersTitle: 'Important Numbers',
         moreNews: 'News', moreSports: 'Sports', moreServices: 'Services', moreOpportunities: 'Opportunities',
         newsEgypt: 'Egypt News', newsWorld: 'World News', sportsNewsTitle: 'Latest Sports News • Al Ahly & Zamalek first', leagueTable: 'Egyptian Premier League Table',
@@ -4894,6 +4938,7 @@
     function switchTab(id, btn, skipHistoryPush) {
       document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
       document.getElementById('tab-' + id).classList.add('active');
+      if (id === 'prayer') { try { showQiblaDefault(); } catch (e) { console.warn(e); } }
       document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       window.scrollTo({ top: 0, behavior: 'smooth' });
