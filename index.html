@@ -767,6 +767,7 @@
     #secHero { padding: 16px 16px 14px; }
     #secHero .hero-row { align-items: stretch; gap: 14px; }
     #secHero .date-main { font-size: 16px; font-weight: 700; margin-bottom: 1px; }
+    #secHero .greg-year { font-size: 11px; font-weight: 600; color: var(--muted); margin-inline-start: 2px; }
     #secHero .date-hijri { font-size: 11.5px; margin-bottom: 8px; }
     #secHero .hero-clock { font-size: 24px; font-weight: 700; color: var(--gold); line-height: 1.15; margin-bottom: 8px; }
     #secHero .weather-box {
@@ -3810,9 +3811,14 @@
 
       // Live Dates
       const now = new Date();
-      document.getElementById('gregDate').textContent = new Intl.DateTimeFormat(isAr ? 'ar-EG' : 'en-US', {
+      const gregEl = document.getElementById('gregDate');
+      gregEl.textContent = new Intl.DateTimeFormat(isAr ? 'ar-EG' : 'en-US', {
         weekday: 'long', day: 'numeric', month: 'long'
-      }).format(now);
+      }).format(now) + ' ';
+      const gregYear = document.createElement('span');
+      gregYear.className = 'greg-year';
+      gregYear.textContent = new Intl.DateTimeFormat(isAr ? 'ar-EG' : 'en-US', { year: 'numeric', useGrouping: false }).format(now).replace(/\u066c|,/g, '');
+      gregEl.appendChild(gregYear);
       try {
         document.getElementById('hijriDate').textContent = new Intl.DateTimeFormat(isAr ? 'ar-SA-u-ca-islamic' : 'en-US-u-ca-islamic', {
           day: 'numeric', month: 'long', year: 'numeric'
