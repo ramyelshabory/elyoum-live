@@ -196,12 +196,17 @@
 
     /* Bento Grid */
     .bento {
-      display: grid;
-      grid-template-columns: 1.15fr 1fr;
+      display: flex;
+      flex-direction: column;
       gap: 12px;
       margin-top: 14px;
     }
     .bento-col { display: flex; flex-direction: column; gap: 12px; }
+    .bento-top-row { display: flex; align-items: stretch; }
+    .bento-top-row > .glass { flex: 1; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .bento-top-row > .glass .card-label { justify-content: center; }
+    .bento-top-divider { width: 1px; align-self: stretch; background: var(--white-3); margin: 4px 14px; }
+    .bento-grid-4 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .card-label { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
     .big-price { font-size: 22px; font-weight: 700; }
     .med-price { font-size: 18px; font-weight: 700; }
@@ -790,39 +795,38 @@
       </div>
 
       <div class="bento" id="secBento">
-        <div class="glass" style="display:flex;flex-direction:column;justify-content:space-between;">
-          <div>
-            <div class="card-label">🪙 <span data-i18n="gold21">الذهب عيار 21</span></div>
-            <div class="big-price" id="homeGold21">3,750</div>
-            <span class="trend-up" id="homeGold21Trend">+0.4%</span>
-          </div>
-          <svg class="sparkline" viewBox="0 0 160 48" fill="none">
-            <defs>
-              <linearGradient id="gFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#C9A227" stop-opacity="0.35"/>
-                <stop offset="100%" stop-color="#C9A227" stop-opacity="0"/>
-              </linearGradient>
-            </defs>
-            <path id="sparkFill" d="M2 40 C30 28, 55 34, 80 22 C105 10, 130 18, 156 6 L156 48 L2 48 Z" fill="url(#gFill)"/>
-            <path id="sparkLine" d="M2 40 C30 28, 55 34, 80 22 C105 10, 130 18, 156 6" stroke="#C9A227" stroke-width="2.5" stroke-linecap="round"/>
-            <circle id="sparkDot" cx="156" cy="6" r="4" fill="#C9A227"/>
-          </svg>
-        </div>
-
-        <div class="bento-col">
-          <div class="glass" style="padding:10px 14px;">
-            <div class="card-label" style="margin-bottom:3px;">💵 <span data-i18n="usd">الدولار</span></div>
-            <div class="med-price" id="homeUsd">49.20</div>
-            <span class="trend-up" id="homeUsdTrend">+0.05</span>
-          </div>
+        <div class="bento-top-row">
           <div class="glass" style="padding:10px 14px;cursor:pointer;" onclick="navigateToResult('prayer')">
             <div class="card-label" style="margin-bottom:3px;">🕌 <span data-i18n="prayerTimesCardTitle">مواقيت الصلاة</span></div>
             <div style="font-weight:700;color:var(--gold);font-size:14px;" id="homeBentoPrayerName">—</div>
             <span class="trend-up" id="homeBentoPrayerCountdown">—</span>
           </div>
-          <div class="glass" style="cursor:pointer;" onclick="navigateToResult('remind','voice')">
+          <div class="bento-top-divider"></div>
+          <div class="glass" style="padding:10px 14px;cursor:pointer;" onclick="navigateToResult('remind','voice')">
             <div class="card-label">🔔 <span data-i18n="ideaLogCardTitle">سجل أفكارك</span></div>
             <div class="muted" style="font-size:10.5px;margin-top:2px;" data-i18n="remindCardSub">مهامك وتذكيراتك وملاحظاتك</div>
+          </div>
+        </div>
+
+        <div class="bento-grid-4">
+          <div class="glass" style="padding:10px 14px;">
+            <div class="card-label" style="margin-bottom:3px;">🪙 <span data-i18n="gold21">الذهب عيار 21</span></div>
+            <div class="med-price" id="homeGold21">3,750</div>
+            <span class="trend-up" id="homeGold21Trend">+0.4%</span>
+          </div>
+          <div class="glass" style="padding:10px 14px;">
+            <div class="card-label" style="margin-bottom:3px;">💵 <span data-i18n="usd">الدولار</span></div>
+            <div class="med-price" id="homeUsd">49.20</div>
+            <span class="trend-up" id="homeUsdTrend">+0.05</span>
+          </div>
+          <div class="glass" style="padding:10px 14px;cursor:pointer;" onclick="navigateToResult('markets','crypto')">
+            <div class="card-label" style="margin-bottom:3px;">₿ <span data-i18n="btcLabelShort">بيتكوين</span></div>
+            <div class="med-price" id="homeBtc">—</div>
+          </div>
+          <div class="glass" style="padding:10px 14px;cursor:pointer;" onclick="navigateToResult('markets','indices')">
+            <div class="card-label" style="margin-bottom:3px;">🇪🇬 <span data-i18n="egx30Label">مؤشر EGX30</span></div>
+            <div class="med-price" id="homeEgx30">—</div>
+            <span class="trend-up" id="homeEgx30Trend">+0.3%</span>
           </div>
         </div>
       </div>
@@ -3268,6 +3272,7 @@
         noteTitleRequired: 'اكتب عنوان للملاحظة الأول',
         remindCardSub: 'مهامك وتذكيراتك وملاحظاتك',
         ideaLogCardTitle: 'سجل أفكارك', prayerTimesCardTitle: 'مواقيت الصلاة',
+        btcLabelShort: 'بيتكوين', egx30Label: 'مؤشر EGX30',
         importantNumbersTitle: 'أرقام تهمك',
         moreNews: 'الأخبار', moreSports: 'الرياضة', moreServices: 'الخدمات', moreOpportunities: 'الفرص',
         newsEgypt: 'أخبار مصر', newsWorld: 'أخبار العالم', sportsNewsTitle: 'آخر أخبار الرياضة • الأهلي والزمالك أولاً', leagueTable: 'ترتيب الدوري المصري الممتاز',
@@ -3557,6 +3562,7 @@
         noteTitleRequired: 'Please give the note a title first',
         remindCardSub: 'Your tasks, reminders and notes',
         ideaLogCardTitle: 'Your Idea Log', prayerTimesCardTitle: 'Prayer Times',
+        btcLabelShort: 'Bitcoin', egx30Label: 'EGX30 Index',
         importantNumbersTitle: 'Important Numbers',
         moreNews: 'News', moreSports: 'Sports', moreServices: 'Services', moreOpportunities: 'Opportunities',
         newsEgypt: 'Egypt News', newsWorld: 'World News', sportsNewsTitle: 'Latest Sports News • Al Ahly & Zamalek first', leagueTable: 'Egyptian Premier League Table',
@@ -3690,6 +3696,17 @@
       document.getElementById('mSilver').textContent = `${fmtNum(p.silver999)} ${u}`;
       document.getElementById('mBtcEgp').textContent = p.btcEgp ? `${fmtNum(p.btcEgp)} ${u}` : '—';
       document.getElementById('mBtcUsd').textContent = p.btcUsd ? `$${fmtNum(p.btcUsd)}` : '—';
+      document.getElementById('homeBtc').textContent = p.btcUsd ? `$${fmtNum(p.btcUsd)}` : '—';
+
+      // EGX30 index (home quick card)
+      const egx30 = (state.indices || []).find(s => s.key === 'egx30');
+      if (egx30) {
+        document.getElementById('homeEgx30').textContent = fmtNum(egx30.value);
+        const egx30Pct = egx30.changePercent || 0;
+        const egx30PctEl = document.getElementById('homeEgx30Trend');
+        egx30PctEl.className = egx30Pct >= 0 ? 'trend-up' : 'trend-down';
+        egx30PctEl.textContent = (egx30Pct >= 0 ? '+' : '') + fmtNum(egx30Pct.toFixed(2)) + '%';
+      }
 
       // Top 9 altcoins (after Bitcoin)
       const altWrap = document.getElementById('altcoinList');
