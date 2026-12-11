@@ -1253,39 +1253,6 @@
       </div>
 
 
-      <div class="glass mt-14 insp-card" id="secTip">
-        <div class="card-head">
-          <div class="ch-title">
-            <span class="ic">✨</span>
-            <div class="ch-name" data-i18n="inspireCardTitle">إلهام اليوم</div>
-          </div>
-          <button class="icon-btn" style="width:32px;height:32px;" onclick="shareTip()" aria-label="Share">↗</button>
-        </div>
-
-        <div class="insp-tip">
-          <span class="insp-tip-ic">💡</span>
-          <p id="homeTip"></p>
-        </div>
-
-        <div class="insp-story">
-          <div class="insp-story-top">
-            <span class="kicker">🏆 <span data-i18n="storyKicker">قصة نجاح</span></span>
-            <span class="pill-badge" data-i18n="storyRenewNote">تتجدد كل ١٢ ساعة</span>
-          </div>
-          <div class="story-title" id="storyTitle"></div>
-          <div class="insp-desc" id="storyDesc"></div>
-          <p class="insp-summary" id="storySummary"></p>
-          <div class="insp-actions">
-            <button class="gold-btn" onclick="openFeaturedStory()"><span data-i18n="readStory">اقرأ القصة</span> ←</button>
-            <button class="ghost-btn" onclick="openStoriesLibrary()">📚 <span data-i18n="moreStoriesBtn">مكتبة القصص</span></button>
-          </div>
-        </div>
-
-        <figure class="insp-quote" id="quoteBlock">
-          <blockquote id="quoteText" dir="auto"></blockquote>
-          <figcaption id="quoteAuthor" dir="auto"></figcaption>
-        </figure>
-      </div>
       </div>
 
       <div class="glass mt-14" id="secNearby">
@@ -2104,7 +2071,6 @@
       { key: 'heroCard',        tab: 'home',    elIds: ['secHero'],       ar: 'بطاقة التاريخ والطقس',       en: 'Date & weather card' },
       { key: 'homeTicker',      tab: 'home',    elIds: ['secTicker'],     ar: 'شريط آخر الأحداث',           en: 'Latest events ticker' },
       { key: 'bentoCard',       tab: 'home',    elIds: ['secBento'],      ar: 'أسعار سريعة واختصار ملاحظة صوتية',      en: 'Quick prices & voice note shortcut' },
-      { key: 'tipCard',         tab: 'home',    elIds: ['secTip'],        ar: 'نصيحة وقصة اليوم واقتباس ملهم', en: 'Daily tip, story & inspiring quote' },
       { key: 'inspireOnThisDay',tab: 'home',    elIds: ['secOnThisDay'],  ar: 'حدث في مثل هذا اليوم',       en: 'On this day' },
       { key: 'inspireRiddle',   tab: 'home',    elIds: ['secRiddle'],     ar: 'فزورة اليوم',                en: 'Daily riddle' },
       { key: 'inspirePoll',     tab: 'home',    elIds: ['secPoll'],       ar: 'استطلاع اليوم',              en: 'Daily poll' },
@@ -4331,7 +4297,7 @@
       renderMarketSparklines();
 
       // Daily Content
-      document.getElementById('homeTip').textContent = t.tipText;
+      { const ht = document.getElementById('homeTip'); if (ht) ht.textContent = t.tipText; }
       renderInspireCard();
       document.getElementById('modalStoryTitle').textContent = t.storyTitle;
       document.getElementById('modalStoryBody').textContent = t.storyBody;
@@ -5386,6 +5352,7 @@
       return q && q.quote_text ? { text: q.quote_text, author: q.author } : null;
     }
     function renderInspireCard() {
+      if (!document.getElementById('secTip')) return;
       const t = i18n[state.lang];
       const f = featuredStory();
       const clip = (txt, n) => { txt = String(txt || '').trim(); return txt.length > n ? txt.slice(0, n).replace(/\s+\S*$/, '') + '…' : txt; };
@@ -5958,8 +5925,7 @@
       { id: 'secQuick', ar: 'معلوماتك اليومية (الاختصارات)', en: 'Daily shortcuts' },
       { id: 'secFunGrid', ar: 'حدث في مثل هذا اليوم + الفزورة', en: 'On this day + riddle' },
       { id: 'secPoll', ar: 'استطلاع اليوم', en: 'Daily poll' },
-      { id: 'secHoroscopes', ar: 'الأبراج اليومية', en: 'Daily horoscopes' },
-      { id: 'secTip', ar: 'إلهام اليوم (نصيحة وقصة واقتباس)', en: 'Daily inspiration (tip, story, quote)' }
+      { id: 'secHoroscopes', ar: 'الأبراج اليومية', en: 'Daily horoscopes' }
     ];
     function getHomeOrder() {
       const ids = HOME_ORDER_ITEMS.map((x) => x.id);
