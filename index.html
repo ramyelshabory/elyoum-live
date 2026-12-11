@@ -873,6 +873,31 @@
     .lib-filter::-webkit-scrollbar { display: none; }
     .lib-filter button { flex: 0 0 auto; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--gold-border); background: transparent; color: var(--muted); font-family: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; }
     .lib-filter button.active { background: var(--gold-soft); color: var(--gold); border-color: var(--gold); }
+    .pdb-scope { display: flex; gap: 6px; margin: 0 0 10px; overflow-x: auto; scrollbar-width: none; }
+    .pdb-scope::-webkit-scrollbar { display: none; }
+    .pdb-scope button { flex: 1 0 auto; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--gold-border); background: rgba(var(--glass-rgb), 0.5); color: var(--text); font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .pdb-scope button .num { font-size: 10.5px; color: var(--muted); }
+    .pdb-scope button.active { background: var(--gold); border-color: var(--gold); color: var(--bg); }
+    .pdb-scope button.active .num { color: inherit; opacity: 0.8; }
+    .pdb-tracks { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; margin-bottom: 10px; }
+    .pdb-tracks::-webkit-scrollbar { display: none; }
+    .pdb-tracks button { flex: 0 0 auto; width: 92px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border-radius: 14px; border: 1px solid var(--gold-border); background: rgba(var(--glass-rgb), 0.5); color: var(--text); font-family: inherit; cursor: pointer; }
+    .pdb-tracks .pt-ic { font-size: 18px; }
+    .pdb-tracks .pt-lb { font-size: 10px; font-weight: 700; line-height: 1.3; text-align: center; min-height: 26px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .pdb-tracks .pt-n { font-size: 10px; color: var(--gold); font-weight: 800; }
+    .pdb-tracks button.active { background: var(--gold-soft); border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
+    .pdb-tracks button.empty { opacity: 0.4; }
+    .pdb-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .pdb-f { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .pdb-f span { font-size: 10.5px; font-weight: 700; color: var(--muted); padding-inline-start: 4px; }
+    .pdb-f select { width: 100%; height: 40px; padding: 0 10px; border-radius: 12px; border: 1px solid var(--gold-border); background: rgba(var(--glass-rgb), 0.7); color: var(--text); font-family: inherit; font-size: 12.5px; font-weight: 700; }
+    .pdb-bar { display: flex; align-items: center; justify-content: space-between; margin: 2px 2px 10px; font-size: 12px; font-weight: 800; color: var(--gold); }
+    .pdb-bar button { border: none; background: none; color: var(--red); font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+    #secStoryLibrary.mode-all #lib-top200 .pdb-scope, #secStoryLibrary.mode-all #lib-top200 .pdb-tracks, #secStoryLibrary.mode-all #lib-top200 .pdb-filters, #secStoryLibrary.mode-all #lib-top200 .pdb-bar { display: none; }
+    .person-facts .pf.wide { grid-column: 1 / -1; }
+    .person-lesson { padding: 12px 14px; border-radius: 16px; border: 1px dashed var(--gold); }
+    .person-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .person-tags button { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--gold-border); background: transparent; color: var(--gold); font-family: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; }
     .role-pill { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 800; padding: 2px 9px; border-radius: 999px; color: var(--gold); background: var(--gold-soft); border: 1px solid var(--gold-border); line-height: 1.6; }
     .t200-role-bar { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; }
     .t200-role-bar label { font-size: 12px; font-weight: 700; color: var(--muted); flex-shrink: 0; }
@@ -1692,7 +1717,7 @@
           <div class="lib-select-wrap">
             <select id="libCatSelect" class="lib-select" onchange="switchLibraryTab(this.value)">
             <option value="all">📚 عرض الكل</option>
-            <option value="top200">🏛️ أشهر ٢٠٠ شخصية في التاريخ</option>
+            <option value="top200">🏛️ موسوعة الشخصيات التاريخية</option>
             <option value="success">🚀 قصص نجاح متجددة</option>
             <option value="science">🔬 اكتشافات وعلماء العصر الحديث</option>
             <option value="experiences">💼 تجارب ملهمة</option>
@@ -1705,16 +1730,17 @@
         </div>
 
         <div id="lib-top200" class="lib-panel">
-          <div class="lib-panel-head"><span>🏛️</span><span data-i18n="libTabTop200">أشهر ٢٠٠ شخصية في التاريخ</span><span class="lph-n num" id="libHeadCount-top200"></span></div>
-          <p class="lib-panel-desc" data-i18n="libTop200Desc">موسوعة مصنّفة لأكثر ٢٠٠ شخصية تأثيرًا في تاريخ البشرية، من مصر القديمة لحد العصر الحديث، في ٨ أقسام. لكل شخصية بطاقة هوية، ونبذة، وأبرز الإنجازات، والأثر التاريخي، ومقولة مأثورة.</p>
-          <div class="lib-filter" id="t200Filter"></div>
-          <div class="t200-role-bar">
-            <label for="t200RoleSelect" data-i18n="personTypeLbl">الوصف</label>
-            <div class="lib-select-wrap">
-              <select id="t200RoleSelect" class="lib-select t200-role-select" onchange="setTop200Role(this.value)"></select>
-              <span class="lib-select-caret" aria-hidden="true">▾</span>
-            </div>
+          <div class="lib-panel-head"><span>🏛️</span><span data-i18n="libTabTop200">موسوعة الشخصيات التاريخية</span><span class="lph-n num" id="libHeadCount-top200"></span></div>
+          <p class="lib-panel-desc" data-i18n="libTop200Desc">قاعدة بيانات موحّدة لأشهر الشخصيات في التاريخ: أشهر ٢٠٠ شخصية + إضافات جديدة، مصنّفة في ١٣ مسار. لكل شخصية بطاقة هوية، ونبذة، وإنجازات، وأثر تاريخي، ودرس مستفاد، ومقولة.</p>
+          <div class="pdb-scope" id="pdbScope"></div>
+          <div class="pdb-tracks" id="t200Filter"></div>
+          <div class="pdb-filters">
+            <label class="pdb-f"><span data-i18n="personTypeLbl">الوصف</span><select id="t200RoleSelect" onchange="setPdb('role', this.value)"></select></label>
+            <label class="pdb-f"><span data-i18n="pdbEraLbl">العصر</span><select id="pdbEraSelect" onchange="setPdb('era', this.value)"></select></label>
+            <label class="pdb-f"><span data-i18n="pdbRegionLbl">المنطقة</span><select id="pdbRegionSelect" onchange="setPdb('region', this.value)"></select></label>
+            <label class="pdb-f"><span data-i18n="pdbSortLbl">الترتيب</span><select id="pdbSortSelect" onchange="setPdb('sort', this.value)"></select></label>
           </div>
+          <div class="pdb-bar"><span class="num" id="pdbCount"></span><button id="pdbClear" onclick="clearPdb()" data-i18n="pdbClear">مسح الفلاتر ✕</button></div>
           <div id="top200List" class="lib-list"></div>
           <button class="ghost-btn t200-more" id="t200More" style="display:none;" onclick="switchLibraryTab('top200')"></button>
         </div>
@@ -1932,10 +1958,15 @@
         <div class="ps-head">🌍 <span data-i18n="personLegacyLbl">الأثر التاريخي والإرث الإنساني</span></div>
         <p class="ps-text" id="personLegacy"></p>
       </div>
+      <div class="person-sec person-lesson" id="personLessonWrap">
+        <div class="ps-head">💡 <span data-i18n="personLessonLbl">الدرس المستفاد</span></div>
+        <p class="ps-text" id="personLesson"></p>
+      </div>
       <figure class="person-quote" id="personQuoteWrap">
         <blockquote id="personQuote"></blockquote>
         <figcaption id="personQuoteBy"></figcaption>
       </figure>
+      <div class="person-tags" id="personTags"></div>
     </div>
   </div>
 
@@ -3776,7 +3807,7 @@
         remindCardSub: 'مهامك وتذكيراتك وملاحظاتك',
         ideaLogCardTitle: 'سجل أفكارك', prayerTimesCardTitle: 'مواقيت الصلاة',
         btcLabelShort: 'بيتكوين', egx30Label: 'مؤشر EGX30',
-        homeCardsHint: 'اضغط مطولًا على أي كارت لتغييره', personTypeLbl: 'الوصف', nearbyTitleShort: 'حولك الآن', libTabTop200: 'أشهر ٢٠٠ شخصية في التاريخ', libTop200Desc: 'موسوعة مصنّفة لأكثر ٢٠٠ شخصية تأثيرًا في تاريخ البشرية، من مصر القديمة لحد العصر الحديث، في ٨ أقسام. لكل شخصية بطاقة هوية، ونبذة، وأبرز الإنجازات، والأثر التاريخي، ومقولة مأثورة.', personBioLbl: 'نبذة ومسيرة الحياة', personAchLbl: 'أبرز الإنجازات والإسهامات', personLegacyLbl: 'الأثر التاريخي والإرث الإنساني', libCatLabel: 'التصنيف', libCatAll: 'عرض الكل', libTabScience: 'اكتشافات وعلماء العصر الحديث', libScienceDesc: 'أهم الاكتشافات والاختراعات من سنة ١٨٥٠ لحد النهارده، وسير علماء العصر الحديث (الحاصلين على نوبل وجائزة تورنج وميدالية فيلدز، وعلماء عرب). المحتوى من ويكيبيديا وويكي داتا وبيتحدّث كل ١٢ ساعة من غير تكرار.', sciAll: 'الكل', sciDiscoveries: 'اكتشافات واختراعات', sciScientists: 'علماء عالميين', sciArab: 'علماء عرب', libHeroSub: 'قصص نجاح وتجارب وشخصيات ملهمة، كلها في مكان واحد', libStoriesWord: 'قصة', libFeaturedLabel: 'قصة اليوم المختارة', libSearchPh: 'دوّر على قصة أو شخصية…', libNoResults: 'مفيش قصص بالكلمة دي في القسم ده', inspireCardTitle: 'إلهام اليوم', storyKicker: 'قصة نجاح', storyRenewNote: 'تتجدد كل ١٢ ساعة', moreStoriesBtn: 'مكتبة القصص', libTabSuccess: 'قصص نجاح متجددة', libSuccessDesc: 'قصص نجاح حقيقية من مصادر مفتوحة (ويكيبيديا عربي وإنجليزي عن طريق ويكي داتا). بتتضاف قصص جديدة كل ١٢ ساعة ومفيش قصة بتتكرر.', weatherMore: 'الساعات الجاية', tickerLabel: 'آخر الأحداث', homeOrderLabel: 'ترتيب أقسام اليوم', homeOrderHint: 'اسحب القسم من ⠿ لفوق أو لتحت، أو استخدم الأسهم.', homeOrderReset: 'رجّع الترتيب الافتراضي', homeCardPickTitle: 'اختار اللي يظهر في الكارت', homeCardPickSub: 'الاختيار بيتحفظ على جهازك. لو اخترت حاجة موجودة في كارت تاني، الكارتين هيبدّلوا مكانهم.', homeCardReset: 'رجّع الكروت الافتراضية',
+        homeCardsHint: 'اضغط مطولًا على أي كارت لتغييره', personTypeLbl: 'الوصف', nearbyTitleShort: 'حولك الآن', libTabTop200: 'موسوعة الشخصيات التاريخية', libTop200Desc: 'قاعدة بيانات موحّدة لأشهر الشخصيات في التاريخ: أشهر ٢٠٠ شخصية + إضافات جديدة، مصنّفة في ١٣ مسار. لكل شخصية بطاقة هوية، ونبذة، وإنجازات، وأثر تاريخي، ودرس مستفاد، ومقولة.', pdbEraLbl: 'العصر', pdbRegionLbl: 'المنطقة', pdbSortLbl: 'الترتيب', pdbClear: 'مسح الفلاتر ✕', personLessonLbl: 'الدرس المستفاد', personBioLbl: 'نبذة ومسيرة الحياة', personAchLbl: 'أبرز الإنجازات والإسهامات', personLegacyLbl: 'الأثر التاريخي والإرث الإنساني', libCatLabel: 'التصنيف', libCatAll: 'عرض الكل', libTabScience: 'اكتشافات وعلماء العصر الحديث', libScienceDesc: 'أهم الاكتشافات والاختراعات من سنة ١٨٥٠ لحد النهارده، وسير علماء العصر الحديث (الحاصلين على نوبل وجائزة تورنج وميدالية فيلدز، وعلماء عرب). المحتوى من ويكيبيديا وويكي داتا وبيتحدّث كل ١٢ ساعة من غير تكرار.', sciAll: 'الكل', sciDiscoveries: 'اكتشافات واختراعات', sciScientists: 'علماء عالميين', sciArab: 'علماء عرب', libHeroSub: 'قصص نجاح وتجارب وشخصيات ملهمة، كلها في مكان واحد', libStoriesWord: 'قصة', libFeaturedLabel: 'قصة اليوم المختارة', libSearchPh: 'دوّر على قصة أو شخصية…', libNoResults: 'مفيش قصص بالكلمة دي في القسم ده', inspireCardTitle: 'إلهام اليوم', storyKicker: 'قصة نجاح', storyRenewNote: 'تتجدد كل ١٢ ساعة', moreStoriesBtn: 'مكتبة القصص', libTabSuccess: 'قصص نجاح متجددة', libSuccessDesc: 'قصص نجاح حقيقية من مصادر مفتوحة (ويكيبيديا عربي وإنجليزي عن طريق ويكي داتا). بتتضاف قصص جديدة كل ١٢ ساعة ومفيش قصة بتتكرر.', weatherMore: 'الساعات الجاية', tickerLabel: 'آخر الأحداث', homeOrderLabel: 'ترتيب أقسام اليوم', homeOrderHint: 'اسحب القسم من ⠿ لفوق أو لتحت، أو استخدم الأسهم.', homeOrderReset: 'رجّع الترتيب الافتراضي', homeCardPickTitle: 'اختار اللي يظهر في الكارت', homeCardPickSub: 'الاختيار بيتحفظ على جهازك. لو اخترت حاجة موجودة في كارت تاني، الكارتين هيبدّلوا مكانهم.', homeCardReset: 'رجّع الكروت الافتراضية',
         importantNumbersTitle: 'أرقام تهمك',
         moreNews: 'الأخبار', moreSports: 'الرياضة', moreServices: 'الخدمات', moreOpportunities: 'الفرص',
         newsEgypt: 'أخبار مصر', newsWorld: 'أخبار العالم', sportsNewsTitle: 'آخر أخبار الرياضة • الأهلي والزمالك أولاً', leagueTable: 'ترتيب الدوري المصري الممتاز',
@@ -4067,7 +4098,7 @@
         remindCardSub: 'Your tasks, reminders and notes',
         ideaLogCardTitle: 'Your Idea Log', prayerTimesCardTitle: 'Prayer Times',
         btcLabelShort: 'Bitcoin', egx30Label: 'EGX30 Index',
-        homeCardsHint: 'Press and hold any card to change it', personTypeLbl: 'Type', nearbyTitleShort: 'Around you now', libTabTop200: '200 most influential figures', libTop200Desc: 'A categorised encyclopedia of the 200 most influential people in human history, from ancient Egypt to today, in 8 sections — each with an ID card, biography, key achievements, legacy and a famous quote (Arabic text).', personBioLbl: 'Biography', personAchLbl: 'Key achievements', personLegacyLbl: 'Historical legacy', libCatLabel: 'Category', libCatAll: 'Show all', libTabScience: 'Modern discoveries & scientists', libScienceDesc: 'Major discoveries and inventions since 1850, plus modern scientists (Nobel, Turing and Fields laureates, and Arab scientists). From Wikipedia and Wikidata, refreshed every 12 hours with no repeats.', sciAll: 'All', sciDiscoveries: 'Discoveries & inventions', sciScientists: 'Global scientists', sciArab: 'Arab scientists', libHeroSub: 'Success stories, experiences and inspiring people in one place', libStoriesWord: 'stories', libFeaturedLabel: "Today's featured story", libSearchPh: 'Search a story or a person…', libNoResults: 'No stories match that word in this section', inspireCardTitle: 'Daily Inspiration', storyKicker: 'Success story', storyRenewNote: 'New every 12 hours', moreStoriesBtn: 'Story library', libTabSuccess: 'Fresh success stories', libSuccessDesc: 'Real success stories from open sources (Arabic and English Wikipedia via Wikidata). New stories are added every 12 hours, never repeated.', weatherMore: 'Next hours', tickerLabel: 'Latest', homeOrderLabel: 'Order of Today sections', homeOrderHint: 'Drag a section by ⠿ up or down, or use the arrows.', homeOrderReset: 'Restore default order', homeCardPickTitle: 'Choose what this card shows', homeCardPickSub: 'Saved on this device. Picking an item already on another card swaps the two.', homeCardReset: 'Restore default cards',
+        homeCardsHint: 'Press and hold any card to change it', personTypeLbl: 'Type', nearbyTitleShort: 'Around you now', libTabTop200: 'Historical figures database', libTop200Desc: 'A unified database of history’s most notable people — the famous 200 plus new additions, in 13 tracks — each with an ID card, biography, achievements, legacy, lesson and a quote (Arabic text).', pdbEraLbl: 'Period', pdbRegionLbl: 'Region', pdbSortLbl: 'Sort', pdbClear: 'Clear filters ✕', personLessonLbl: 'Lesson learned', personBioLbl: 'Biography', personAchLbl: 'Key achievements', personLegacyLbl: 'Historical legacy', libCatLabel: 'Category', libCatAll: 'Show all', libTabScience: 'Modern discoveries & scientists', libScienceDesc: 'Major discoveries and inventions since 1850, plus modern scientists (Nobel, Turing and Fields laureates, and Arab scientists). From Wikipedia and Wikidata, refreshed every 12 hours with no repeats.', sciAll: 'All', sciDiscoveries: 'Discoveries & inventions', sciScientists: 'Global scientists', sciArab: 'Arab scientists', libHeroSub: 'Success stories, experiences and inspiring people in one place', libStoriesWord: 'stories', libFeaturedLabel: "Today's featured story", libSearchPh: 'Search a story or a person…', libNoResults: 'No stories match that word in this section', inspireCardTitle: 'Daily Inspiration', storyKicker: 'Success story', storyRenewNote: 'New every 12 hours', moreStoriesBtn: 'Story library', libTabSuccess: 'Fresh success stories', libSuccessDesc: 'Real success stories from open sources (Arabic and English Wikipedia via Wikidata). New stories are added every 12 hours, never repeated.', weatherMore: 'Next hours', tickerLabel: 'Latest', homeOrderLabel: 'Order of Today sections', homeOrderHint: 'Drag a section by ⠿ up or down, or use the arrows.', homeOrderReset: 'Restore default order', homeCardPickTitle: 'Choose what this card shows', homeCardPickSub: 'Saved on this device. Picking an item already on another card swaps the two.', homeCardReset: 'Restore default cards',
         importantNumbersTitle: 'Important Numbers',
         moreNews: 'News', moreSports: 'Sports', moreServices: 'Services', moreOpportunities: 'Opportunities',
         newsEgypt: 'Egypt News', newsWorld: 'World News', sportsNewsTitle: 'Latest Sports News • Al Ahly & Zamalek first', leagueTable: 'Egyptian Premier League Table',
@@ -5432,6 +5463,8 @@
       physician:     { icon: '🩺', ar: 'طبيب', arF: 'طبيبة', en: 'Physician' },
       explorer:      { icon: '🧭', ar: 'رحّالة / مستكشف', arF: 'رحّالة / مستكشفة', en: 'Explorer' },
       athlete:       { icon: '🏅', ar: 'رياضي', arF: 'رياضية', en: 'Athlete' },
+      aviator:       { icon: '✈️', ar: 'طيّار', arF: 'طيّارة', en: 'Aviator' },
+      media:         { icon: '📺', ar: 'إعلامي', arF: 'إعلامية', en: 'Media figure' },
       discovery:     { icon: '💡', ar: 'اكتشاف / اختراع', arF: 'اكتشاف / اختراع', en: 'Discovery / invention' }
     };
     function roleLabel(role, fem) {
@@ -5455,113 +5488,198 @@
       return s.category === 'science' ? 'scientist' : 'entrepreneur';
     }
 
-    // ===== Library: "Top 200 figures in history" (from the uploaded encyclopedia) =====
-    const T200_CATS = [
-      { id: 1, icon: '👑', ar: 'القادة والملوك وصنّاع التاريخ', en: 'Leaders, kings & history makers' },
-      { id: 2, icon: '🔭', ar: 'العلماء والفيزيائيون والرياضيون', en: 'Scientists, physicists & mathematicians' },
-      { id: 3, icon: '⚙️', ar: 'المخترعون والمهندسون ورواد التقنية والفضاء', en: 'Inventors, engineers, tech & space pioneers' },
-      { id: 4, icon: '🧠', ar: 'الفلاسفة والمفكرون وعلماء الاجتماع', en: 'Philosophers, thinkers & sociologists' },
-      { id: 5, icon: '✒️', ar: 'الأدباء والشعراء والمؤرخون', en: 'Writers, poets & historians' },
-      { id: 6, icon: '🎨', ar: 'الفنانون والموسيقيون والمعماريون', en: 'Artists, musicians & architects' },
-      { id: 7, icon: '🕊️', ar: 'الرموز الدينية والمصلحون ودعاة السلام والحقوق', en: 'Religious figures, reformers & peace advocates' },
-      { id: 8, icon: '🧭', ar: 'الأطباء والمستكشفون ورواد الاقتصاد والرياضة', en: 'Physicians, explorers, economists & athletes' }
+    // ===== Library: unified historical-figures database (260 = top 200 + new additions) =====
+    const PDB_TRACKS = [
+      { id: 1, icon: '💼', ar: 'روّاد الأعمال ومؤسسو الشركات', en: 'Entrepreneurs & founders' },
+      { id: 2, icon: '🏺', ar: 'أعلام مصر القديمة والحضارات القديمة', en: 'Ancient Egypt & ancient civilisations' },
+      { id: 3, icon: '🔦', ar: 'الروّاد المنسيّون وأصحاب الإنجازات الخفية', en: 'Unsung pioneers' },
+      { id: 4, icon: '📈', ar: 'روّاد الاقتصاد والمال والصناعة', en: 'Economy, finance & industry' },
+      { id: 5, icon: '🕌', ar: 'أعلام التاريخ الإسلامي والأندلسي والعثماني', en: 'Islamic, Andalusian & Ottoman history' },
+      { id: 6, icon: '👩', ar: 'الرائدات عبر التاريخ', en: 'Pioneering women' },
+      { id: 7, icon: '👑', ar: 'القادة والملوك وصنّاع التاريخ', en: 'Leaders, kings & history makers' },
+      { id: 8, icon: '🔬', ar: 'العلماء والفيزيائيون والرياضيون والأطباء', en: 'Scientists, mathematicians & physicians' },
+      { id: 9, icon: '🚀', ar: 'المخترعون وروّاد التقنية والفضاء والمستكشفون', en: 'Inventors, tech, space & explorers' },
+      { id: 10, icon: '🧠', ar: 'الفلاسفة والمفكرون وعلماء الاجتماع', en: 'Philosophers & thinkers' },
+      { id: 11, icon: '🎨', ar: 'الأدباء والشعراء والفنانون والمعماريون', en: 'Writers, poets, artists & architects' },
+      { id: 12, icon: '🕊️', ar: 'الرموز الدينية والمصلحون ودعاة السلام', en: 'Religious figures, reformers & peace' },
+      { id: 13, icon: '🏅', ar: 'أساطير الرياضة العالمية', en: 'Sports legends' }
     ];
+    const PDB_ERAS = [
+      { v: 'العصر القديم (ما قبل الميلاد)', en: 'Ancient (BC)' },
+      { v: 'العصر الإسلامي الذهبي والوسيط', en: 'Islamic golden age & medieval' },
+      { v: 'عصر النهضة وبداية الحديث', en: 'Renaissance & early modern' },
+      { v: 'العصر الصناعي (القرن 19)', en: 'Industrial age (19th c.)' },
+      { v: 'العصر الحديث (القرن 20)', en: 'Modern (20th c.)' },
+      { v: 'العصر المعاصر (القرن 21)', en: 'Contemporary (21st c.)' }
+    ];
+    const PDB_REGIONS = [
+      { v: 'مصر', en: 'Egypt', icon: '🇪🇬' }, { v: 'العالم العربي والإسلامي', en: 'Arab & Islamic world', icon: '🌙' },
+      { v: 'أوروبا', en: 'Europe', icon: '🏰' }, { v: 'أمريكا الشمالية', en: 'North America', icon: '🗽' },
+      { v: 'أمريكا اللاتينية', en: 'Latin America', icon: '🌎' }, { v: 'آسيا', en: 'Asia', icon: '🏯' }, { v: 'إفريقيا', en: 'Africa', icon: '🌍' }
+    ];
+    const pdb = { scope: 'all', track: 0, role: '', era: '', region: '', sort: 'track' };
+    const trackOf = (id) => PDB_TRACKS.find((t) => t.id === id) || PDB_TRACKS[0];
     let t200Loading = false;
     async function loadTop200() {
       if (state.top200 || t200Loading) return;
       t200Loading = true;
       try {
-        const res = await fetch('/data/top200.json?v=2');
-        if (!res.ok) throw new Error('top200 ' + res.status);
+        const res = await fetch('/data/people.json?v=1');
+        if (!res.ok) throw new Error('people ' + res.status);
         state.top200 = await res.json();
         renderTop200();
         renderLibraryChrome();
       } catch (e) {
-        console.warn('top200 load failed', e);
+        console.warn('people db load failed', e);
       } finally { t200Loading = false; }
     }
-    function setTop200Role(r) { state.t200Role = r || ''; renderTop200(); filterLibrary(); }
-    function setTop200Cat(c, btn) {
-      state.t200Cat = c;
-      document.querySelectorAll('#t200Filter button').forEach((b) => b.classList.toggle('active', b === btn));
-      renderTop200();
-      filterLibrary();
-    }
+    function setPdb(k, v) { pdb[k] = (k === 'track') ? Number(v) || 0 : (v || ''); if (k === 'scope' || k === 'track') {} renderTop200(); filterLibrary(); }
+    function clearPdb() { Object.assign(pdb, { scope: 'all', track: 0, role: '', era: '', region: '' }); renderTop200(); filterLibrary(); }
+    // kept for older callers
+    function setTop200Role(r) { setPdb('role', r); }
+    function setTop200Cat(c) { setPdb('track', c); }
+
     function renderTop200() {
       const wrap = document.getElementById('top200List');
       if (!wrap) return;
       const isAr = state.lang === 'ar';
+      const D = (t) => (isAr ? arabicDigits(String(t)) : String(t));
       const data = state.top200;
       if (!data) {
-        wrap.innerHTML = `<p class="muted" style="font-size:12px;margin:6px 0;">${isAr ? 'جاري تحميل الموسوعة…' : 'Loading the encyclopedia…'}</p>`;
+        wrap.innerHTML = `<p class="muted" style="font-size:12px;margin:6px 0;">${isAr ? 'جاري تحميل قاعدة البيانات…' : 'Loading the database…'}</p>`;
         loadTop200();
         return;
       }
-      // category chips with counts
-      const fWrap = document.getElementById('t200Filter');
-      const cur = state.t200Cat || 0;
-      fWrap.innerHTML = [`<button class="${cur === 0 ? 'active' : ''}" onclick="setTop200Cat(0, this)">${isAr ? 'الكل' : 'All'} <span class="num">${fmtNum(data.length)}</span></button>`]
-        .concat(T200_CATS.map((c) => `<button class="${cur === c.id ? 'active' : ''}" onclick="setTop200Cat(${c.id}, this)">${c.icon} ${escapeHtml(isAr ? c.ar : c.en)}</button>`)).join('');
-      const role = state.t200Role || '';
-      const inCat = data.filter((x) => !cur || x.cat === cur);
-      const rSel = document.getElementById('t200RoleSelect');
-      if (rSel) {
-        const counts = {};
-        inCat.forEach((x) => { counts[x.role] = (counts[x.role] || 0) + 1; });
-        const opts = Object.keys(PERSON_ROLES).filter((k) => counts[k]);
-        if (role && !counts[role]) state.t200Role = '';
-        rSel.innerHTML = `<option value="">${isAr ? 'كل الأوصاف' : 'All types'} (${fmtNum(inCat.length)})</option>` +
-          opts.map((k) => `<option value="${k}">${roleLabel(k)} (${fmtNum(counts[k])})</option>`).join('');
-        rSel.value = state.t200Role || '';
-      }
-      const list = inCat.filter((x) => !state.t200Role || x.role === state.t200Role);
+      // scope: all / the famous 200 / new additions
+      const scoped = data.filter((x) => pdb.scope === 'all' || (pdb.scope === 'top' ? !!x.rank : !!x.new));
+      document.getElementById('pdbScope').innerHTML = [
+        ['all', isAr ? 'كل الشخصيات' : 'All figures', data.length],
+        ['top', isAr ? '⭐ الـ٢٠٠ الأشهر' : '⭐ Famous 200', data.filter((x) => x.rank).length],
+        ['new', isAr ? '✨ إضافات جديدة' : '✨ New additions', data.filter((x) => x.new).length]
+      ].map(([k, l, n]) => `<button class="${pdb.scope === k ? 'active' : ''}" onclick="setPdb('scope','${k}')">${l} <span class="num">${D(n)}</span></button>`).join('');
+
+      // apply every filter except one → used for live counts in that filter
+      const pass = (x, skip) =>
+        (skip === 'track' || !pdb.track || x.track === pdb.track || x.track2 === pdb.track) &&
+        (skip === 'role' || !pdb.role || x.role === pdb.role) &&
+        (skip === 'era' || !pdb.era || x.eraGroup === pdb.era) &&
+        (skip === 'region' || !pdb.region || x.region === pdb.region);
+
+      // track chips (primary or secondary track counts)
+      const forTracks = scoped.filter((x) => pass(x, 'track'));
+      document.getElementById('t200Filter').innerHTML =
+        `<button class="${!pdb.track ? 'active' : ''}" onclick="setPdb('track',0)"><span class="pt-ic">📚</span><span class="pt-lb">${isAr ? 'كل المسارات' : 'All tracks'}</span><span class="pt-n num">${D(forTracks.length)}</span></button>` +
+        PDB_TRACKS.map((t) => {
+          const n = forTracks.filter((x) => x.track === t.id || x.track2 === t.id).length;
+          return `<button class="${pdb.track === t.id ? 'active' : ''}${n ? '' : ' empty'}" onclick="setPdb('track',${t.id})"><span class="pt-ic">${t.icon}</span><span class="pt-lb">${escapeHtml(isAr ? t.ar : t.en)}</span><span class="pt-n num">${D(n)}</span></button>`;
+        }).join('');
+
+      const fillSelect = (id, key, allLabel, options) => {
+        const pool = scoped.filter((x) => pass(x, key));
+        const el = document.getElementById(id);
+        el.innerHTML = `<option value="">${allLabel} (${D(pool.length)})</option>` + options
+          .map((o) => ({ ...o, n: pool.filter((x) => (key === 'role' ? x.role : key === 'era' ? x.eraGroup : x.region) === o.v).length }))
+          .filter((o) => o.n || pdb[key] === o.v)
+          .map((o) => `<option value="${escapeHtml(o.v)}">${escapeHtml(o.label)} (${D(o.n)})</option>`).join('');
+        el.value = pdb[key];
+      };
+      fillSelect('t200RoleSelect', 'role', isAr ? 'كل الأوصاف' : 'All types', Object.keys(PERSON_ROLES).filter((k) => k !== 'discovery').map((k) => ({ v: k, label: roleLabel(k) })));
+      fillSelect('pdbEraSelect', 'era', isAr ? 'كل العصور' : 'All eras', PDB_ERAS.map((e) => ({ v: e.v, label: isAr ? arabicDigits(e.v) : e.en })));
+      fillSelect('pdbRegionSelect', 'region', isAr ? 'كل المناطق' : 'All regions', PDB_REGIONS.map((r) => ({ v: r.v, label: r.icon + ' ' + (isAr ? r.v : r.en) })));
+      const sortSel = document.getElementById('pdbSortSelect');
+      sortSel.innerHTML = [
+        ['track', isAr ? 'حسب التصنيف' : 'By track'], ['rank', isAr ? 'الأشهر أولًا' : 'Most famous first'],
+        ['old', isAr ? 'الأقدم أولًا' : 'Oldest first'], ['newest', isAr ? 'الأحدث أولًا' : 'Newest first'], ['name', isAr ? 'أبجديًا' : 'A–Z']
+      ].map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
+      sortSel.value = pdb.sort;
+
+      let list = scoped.filter((x) => pass(x));
+      const collator = new Intl.Collator(isAr ? 'ar' : 'en');
+      if (pdb.sort === 'rank') list = list.slice().sort((a, b) => (a.rank || 999) - (b.rank || 999));
+      else if (pdb.sort === 'old') list = list.slice().sort((a, b) => a.y - b.y);
+      else if (pdb.sort === 'newest') list = list.slice().sort((a, b) => b.y - a.y);
+      else if (pdb.sort === 'name') list = list.slice().sort((a, b) => collator.compare(isAr ? a.name : (a.en || a.name), isAr ? b.name : (b.en || b.name)));
+
+      const anyFilter = pdb.scope !== 'all' || pdb.track || pdb.role || pdb.era || pdb.region;
+      document.getElementById('pdbCount').textContent = isAr ? `${D(list.length)} شخصية` : `${list.length} figures`;
+      document.getElementById('pdbClear').style.visibility = anyFilter ? 'visible' : 'hidden';
+
       const preview = (state.libCat || 'all') === 'all' && !state.libSearching;
       const shown = preview ? list.slice(0, 8) : list;
-      const catOf = (id) => T200_CATS.find((c) => c.id === id) || T200_CATS[0];
       wrap.innerHTML = shown.map((x) => {
-        const c = catOf(x.cat);
-        const rank = isAr ? arabicDigits(x.n) : String(x.n);
+        const t = trackOf(x.track);
         const rl = roleLabel(x.role, x.f);
-        return `<button class="lib-card t200-card" onclick="openTop200(${x.n})" data-q="${escapeHtml([x.name, x.en, x.title, x.origin, x.era, c.ar, c.en, rl, (PERSON_ROLES[x.role] || {}).ar, (PERSON_ROLES[x.role] || {}).arF].join(' ').toLowerCase())}">
-            <span class="lib-av t200-rank num">${rank}</span>
+        const roleDef = PERSON_ROLES[x.role] || {};
+        const q = [x.name, x.en, x.title, x.origin, x.era, x.eraGroup, x.region, t.ar, t.en, trackOf(x.track2).ar, rl, roleDef.ar, roleDef.arF, (x.tags || []).join(' ')].join(' ').toLowerCase();
+        const av = x.rank ? `<span class="lib-av t200-rank num">${D(x.rank)}</span>` : `<span class="lib-av">${escapeHtml(String(x.name).trim().charAt(0))}</span>`;
+        return `<button class="lib-card t200-card" onclick="openPerson('${x.id}')" data-q="${escapeHtml(q)}">
+            ${av}
             <span class="lib-body">
-              <span class="lib-title">${escapeHtml(isAr ? x.name : (x.en || x.name))}</span>
+              <span class="lib-title">${escapeHtml(isAr ? x.name : (x.en || x.name))}${x.new ? `<span class="lib-new">${isAr ? 'جديد' : 'New'}</span>` : ''}</span>
               <span class="role-pill">${escapeHtml(rl)}</span>
               <span class="lib-tag">${escapeHtml(x.title)}</span>
-              <span class="lib-teaser">${escapeHtml(isAr ? arabicDigits(x.era) : x.era)} • ${escapeHtml(isAr ? arabicDigits(x.origin) : x.origin)}</span>
-              <span class="lib-meta"><span>${c.icon} ${escapeHtml(isAr ? c.ar : c.en)}</span></span>
+              <span class="lib-teaser">${escapeHtml(isAr ? arabicDigits(x.era) : x.era)} • ${escapeHtml(x.origin)}</span>
+              <span class="lib-meta"><span>${t.icon} ${escapeHtml(isAr ? t.ar : t.en)}</span></span>
             </span>
             <span class="lib-arrow">${isAr ? '‹' : '›'}</span>
           </button>`;
-      }).join('');
+      }).join('') || `<p class="lib-empty">${isAr ? 'مفيش شخصيات بالفلاتر دي — جرّب تشيل فلتر' : 'No figures match these filters'}</p>`;
       const more = document.getElementById('t200More');
       if (more) {
         more.style.display = preview && list.length > shown.length ? '' : 'none';
-        more.textContent = isAr ? `عرض كل الشخصيات (${fmtNum(list.length)}) ←` : `Show all ${list.length} figures →`;
+        more.textContent = isAr ? `افتح قاعدة البيانات كاملة (${D(list.length)} شخصية) ←` : `Open the full database (${list.length}) →`;
       }
     }
-    function openTop200(n) {
-      const x = (state.top200 || []).find((p) => p.n === n);
+    const AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+    const EN_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    function fmtDayMonth(dm) {
+      const isAr = state.lang === 'ar';
+      if (!dm) return '';
+      if (dm === 'alive') return isAr ? 'على قيد الحياة' : 'Living';
+      const [d, m] = dm.split('-').map(Number);
+      return isAr ? `${arabicDigits(d)} ${AR_MONTHS[m - 1]}` : `${EN_MONTHS[m - 1]} ${d}`;
+    }
+    function openTop200(n) { const x = (state.top200 || []).find((p) => p.rank === n); if (x) openPerson(x.id); }
+    function searchLibraryFor(term) {
+      closePersonModal();
+      const inp = document.getElementById('libSearchInput');
+      if (inp) { inp.value = term; filterLibrary(); inp.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    }
+    function openPerson(id) {
+      const x = (state.top200 || []).find((p) => p.id === id);
       if (!x) return;
       const isAr = state.lang === 'ar';
-      const c = T200_CATS.find((k) => k.id === x.cat) || T200_CATS[0];
       const D = (t) => (isAr ? arabicDigits(t || '') : (t || ''));
-      document.getElementById('personRank').textContent = (isAr ? 'شخصية رقم ' : 'Figure #') + (isAr ? arabicDigits(String(x.n).padStart(3, '0')) : String(x.n).padStart(3, '0')) + ' / ' + (isAr ? '٢٠٠' : '200');
+      const t = trackOf(x.track);
+      const t2 = x.track2 && x.track2 !== x.track ? trackOf(x.track2) : null;
+      document.getElementById('personRank').textContent = x.rank
+        ? (isAr ? `⭐ رقم ${arabicDigits(x.rank)} في قائمة الـ٢٠٠ الأشهر` : `⭐ #${x.rank} of the famous 200`)
+        : (isAr ? '✨ إضافة جديدة للموسوعة' : '✨ New addition');
       document.getElementById('personName').textContent = x.name;
       document.getElementById('personEn').textContent = x.en || '';
       document.getElementById('personTitle').textContent = x.title || '';
-      document.getElementById('personFacts').innerHTML = [
+      const reg = PDB_REGIONS.find((r) => r.v === x.region);
+      const facts = [
         [isAr ? 'الوصف' : 'Type', roleLabel(x.role, x.f)],
         [isAr ? 'الحقبة' : 'Era', D(x.era)],
-        [isAr ? 'الموطن / الحضارة' : 'Origin', D(x.origin)],
-        [isAr ? 'المجال' : 'Field', c.icon + ' ' + (isAr ? c.ar : c.en)]
-      ].map(([k, v]) => `<div class="pf"><span>${escapeHtml(k)}</span><b>${escapeHtml(v || '—')}</b></div>`).join('');
+        [isAr ? 'العصر' : 'Period', isAr ? D(x.eraGroup) : ((PDB_ERAS.find((e) => e.v === x.eraGroup) || {}).en || '')],
+        [isAr ? 'المنطقة' : 'Region', (reg ? reg.icon + ' ' : '') + (isAr ? x.region : (reg ? reg.en : x.region))],
+        [isAr ? 'الموطن / الحضارة' : 'Origin', D(x.origin)]
+      ];
+      if (x.bd) facts.push([isAr ? 'الميلاد' : 'Born', fmtDayMonth(x.bd)]);
+      if (x.dd) facts.push([isAr ? 'الوفاة' : 'Died', fmtDayMonth(x.dd)]);
+      facts.push([isAr ? 'التصنيف' : 'Track', t.icon + ' ' + (isAr ? t.ar : t.en) + (t2 ? ' • ' + t2.icon + ' ' + (isAr ? t2.ar : t2.en) : '')]);
+      document.getElementById('personFacts').innerHTML = facts
+        .map(([k, v], i) => `<div class="pf${i === facts.length - 1 ? ' wide' : ''}"><span>${escapeHtml(k)}</span><b>${escapeHtml(v || '—')}</b></div>`).join('');
       document.getElementById('personBio').textContent = D(x.bio);
       document.getElementById('personAch').innerHTML = (x.ach || []).map((a, i) => `<li><span class="num">${isAr ? arabicDigits(i + 1) : i + 1}</span><p>${escapeHtml(D(a))}</p></li>`).join('');
       document.getElementById('personLegacy').textContent = D(x.legacy);
+      document.getElementById('personLesson').textContent = D(x.lesson);
+      document.getElementById('personLessonWrap').style.display = x.lesson ? '' : 'none';
       document.getElementById('personQuote').textContent = D(x.quote);
       document.getElementById('personQuoteBy').textContent = '— ' + x.name;
       document.getElementById('personQuoteWrap').style.display = x.quote ? '' : 'none';
+      document.getElementById('personTags').innerHTML = (x.tags || []).map((tg) => `<button onclick="searchLibraryFor('${escapeHtml(tg).replace(/'/g, '&#39;')}')"># ${escapeHtml(tg)}</button>`).join('');
       const sheet = document.querySelector('#personModal .modal-sheet');
       if (sheet) sheet.scrollTop = 0;
       openModal('personModal');
