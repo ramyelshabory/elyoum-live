@@ -1012,6 +1012,7 @@
     .insp-card .insp-quote { margin: 18px 0 0; padding: 14px 16px 12px; border-top: 1px solid var(--white-3); position: relative; }
     .insp-card .insp-quote::before { content: '“'; position: absolute; top: 2px; inset-inline-start: 8px; font-size: 44px; line-height: 1; color: var(--gold-1); opacity: 0.35; font-family: Georgia, serif; }
     .insp-card .insp-quote blockquote { margin: 0; padding-inline-start: 22px; font-size: 15px; font-weight: 600; line-height: 1.75; color: var(--text); font-style: italic; }
+    html[dir="rtl"] .insp-card .insp-quote blockquote { font-style: normal; }
     .insp-card .insp-quote figcaption { margin-top: 6px; padding-inline-start: 22px; font-size: 12px; font-weight: 700; color: var(--gold); }
     /* #3 greeting */
     #secHero .hero-greet { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 2px; }
@@ -5358,11 +5359,31 @@
           open: () => openSuccessStory(s.id)
         };
       }
+      // Until the open feed has stories: a success story from the figures database
+      // (entrepreneurs, unsung pioneers, economy, pioneering women), rotating every 12h.
+      const people = (state.top200 || []).filter((p) => [1, 3, 4, 6].includes(p.track));
+      if (people.length) {
+        const p = people[Math.floor(Date.now() / (12 * 3600 * 1000)) % people.length];
+        return { title: isAr ? p.name : (p.en || p.name), desc: (isAr ? p.title : (p.title)) || '', summary: isAr ? arabicDigits(p.bio) : p.bio, open: () => openPerson(p.id) };
+      }
       const lib = i18n[state.lang].inspireLibrary || [];
       if (!lib.length) return null;
       const idx = Math.floor(Date.now() / (12 * 3600 * 1000)) % lib.length;
       const x = lib[idx];
-      return { title: x.title, desc: x.source || '', summary: x.teaser || '', open: () => openLibraryStoryModal('inspireLibrary', idx) };
+      return { title: x.title, desc: '', summary: x.teaser || '', open: () => openLibraryStoryModal('inspireLibrary', idx) };
+    }
+    // Arabic quote of the day from the figures database (sentence + name only),
+    // rotating every 6 hours; English UI keeps the English quote feed.
+    function quoteOfTheDay() {
+      if (state.lang === 'ar') {
+        const pool = (state.top200 || []).filter((p) => p.quote);
+        if (pool.length) {
+          const p = pool[(Math.floor(Date.now() / (6 * 3600 * 1000)) * 7) % pool.length];
+          return { text: arabicDigits(p.quote), author: p.name };
+        }
+      }
+      const q = (state.inspireQuotes || [])[0];
+      return q && q.quote_text ? { text: q.quote_text, author: q.author } : null;
     }
     function renderInspireCard() {
       const t = i18n[state.lang];
@@ -5374,10 +5395,11 @@
       descEl.style.display = f && f.desc ? '' : 'none';
       document.getElementById('storySummary').textContent = f ? clip(f.summary, 220) : '';
       // Quote: just the sentence and the name, no heading
-      const q = (state.inspireQuotes || [])[0];
+      if (!state.top200) loadTop200();
+      const q = quoteOfTheDay();
       const qBlock = document.getElementById('quoteBlock');
-      if (q && q.quote_text) {
-        document.getElementById('quoteText').textContent = q.quote_text;
+      if (q && q.text) {
+        document.getElementById('quoteText').textContent = q.text;
         document.getElementById('quoteAuthor').textContent = q.author ? '— ' + q.author : '';
         qBlock.style.display = '';
       } else {
@@ -5567,6 +5589,7 @@
         state.top200 = await res.json();
         renderTop200();
         renderLibraryChrome();
+        renderInspireCard();
       } catch (e) {
         console.warn('people db load failed', e);
       } finally { t200Loading = false; }
