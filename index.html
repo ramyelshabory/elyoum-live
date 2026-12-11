@@ -293,6 +293,9 @@
     .news-card[data-cat="world"] { --nc-accent: var(--blue); --nc-accent-soft: rgba(30, 102, 166, 0.14); --nc-accent-border: rgba(30, 102, 166, 0.30); }
     .news-card[data-cat="sports"] { --nc-accent: var(--green); --nc-accent-soft: rgba(14, 143, 94, 0.14); --nc-accent-border: rgba(14, 143, 94, 0.30); }
 
+    .trend-row { cursor: pointer; transition: background 0.12s ease; }
+    .trend-row:active { background: rgba(var(--glass-rgb), 0.5); }
+
     /* Compact Today-screen hero + bento cards, so the daily info fits on
        one screen without scrolling. Scoped to these two cards only. */
     #secHero { padding: 13px; }
@@ -2450,7 +2453,7 @@
           sb.from('daily_polls').select('*').eq('publish_date', todayKey).maybeSingle(),
           sb.from('market_indices').select('*'),
           sb.from('news_items').select('*').order('category').order('rank'),
-          sb.from('trending_today').select('*').order('rank'),
+          sb.from('trending_today').select('*').order('rank').limit(10),
           sb.from('league_standings').select('*').eq('league_key', 'egypt_premier').order('rank'),
           sb.from('sports_fixtures').select('*').order('kind').order('team_key').order('rank_in_group'),
           sb.from('inspire_quotes').select('*').order('created_at', { ascending: false }).limit(12),
@@ -2858,7 +2861,7 @@
         moreNews: 'الأخبار', moreSports: 'الرياضة', moreServices: 'الخدمات', moreOpportunities: 'الفرص',
         newsEgypt: 'أخبار مصر', newsWorld: 'أخبار العالم', sportsNewsTitle: 'آخر أخبار الرياضة • الأهلي والزمالك أولاً', leagueTable: 'ترتيب الدوري المصري الممتاز',
         upcomingFixtures: 'المباريات القادمة', lastResults: 'آخر النتائج',
-        trendingTitle: 'الأكثر بحثاً في مصر اليوم', trendingNote: 'عن طريق Google Trends (مصدر مفتوح ومجاني)',
+        trendingTitle: 'ترند اليوم', trendingNote: 'عن طريق Google Trends (مصدر مفتوح ومجاني) • اضغط على أي ترند للبحث عنه',
         servicesTitle: 'أهم الخدمات الحكومية الإلكترونية', opportunitiesTitle: 'وظائف واستثمار',
         noDataYet: 'البيانات قيد التحديث...', vsLabel: 'ضد',
         tblTeam: 'الفريق', tblP: 'لعب', tblW: 'ف', tblD: 'ت', tblL: 'خ', tblPts: 'نقاط',
@@ -3147,7 +3150,7 @@
         moreNews: 'News', moreSports: 'Sports', moreServices: 'Services', moreOpportunities: 'Opportunities',
         newsEgypt: 'Egypt News', newsWorld: 'World News', sportsNewsTitle: 'Latest Sports News • Al Ahly & Zamalek first', leagueTable: 'Egyptian Premier League Table',
         upcomingFixtures: 'Upcoming Fixtures', lastResults: 'Latest Results',
-        trendingTitle: "Egypt's Top Searches Today", trendingNote: 'Via Google Trends (free, open source)',
+        trendingTitle: "Today's Trend", trendingNote: 'Via Google Trends (free, open source) • Tap any trend to search it',
         servicesTitle: 'Key Government E-Services', opportunitiesTitle: 'Jobs & Investment',
         noDataYet: 'Updating…', vsLabel: 'vs',
         tblTeam: 'Team', tblP: 'P', tblW: 'W', tblD: 'D', tblL: 'L', tblPts: 'Pts',
@@ -3609,13 +3612,18 @@
         } else {
           state.trending.forEach((tr, i) => {
             const row = document.createElement('div');
-            row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:8px 0;' + (i > 0 ? 'border-top:1px solid var(--white-3);' : '');
+            row.className = 'trend-row';
+            row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 8px;' + (i > 0 ? 'border-top:1px solid var(--white-3);' : '');
             row.innerHTML = `
-              <div style="display:flex;align-items:center;gap:8px;">
-                <span style="color:var(--gold);font-weight:700;font-size:13px;">${fmtNum(i + 1)}</span>
-                <span style="font-size:13px;font-weight:600;">${tr.title}</span>
+              <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                <span style="color:var(--gold);font-weight:700;font-size:13px;flex-shrink:0;">${fmtNum(i + 1)}</span>
+                <span style="font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(tr.title)}</span>
               </div>
-              ${tr.approxTraffic ? `<span class="pill-badge" style="font-size:10px;">${tr.approxTraffic}</span>` : ''}`;
+              <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                ${tr.approxTraffic ? `<span class="pill-badge" style="font-size:10px;">${escapeHtml(tr.approxTraffic)}</span>` : ''}
+                <span style="color:var(--gold);font-size:14px;">🔍</span>
+              </div>`;
+            row.onclick = () => window.open(`https://www.google.com/search?q=${encodeURIComponent(tr.title)}`, '_blank', 'noopener');
             trendWrap.appendChild(row);
           });
         }
