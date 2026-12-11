@@ -2217,7 +2217,22 @@
       96: { icon: '⛈️', ar: 'عاصفة رعدية وبرد', en: 'Thunderstorm, hail' },
       99: { icon: '⛈️', ar: 'عاصفة رعدية شديدة', en: 'Severe thunderstorm' }
     };
+    // Live HH:MM:SS countdown to the next prayer on the Home card, ticking
+    // every second; when it hits zero it re-runs renderPrayerTimes() so the
+    // card rolls over to the following prayer.
+    function tickPrayerCountdown() {
+      const el = document.getElementById('homeBentoPrayerCountdown');
+      if (!el || !state.nextPrayerAt) return;
+      const left = state.nextPrayerAt - Date.now();
+      if (left <= 0) { state.nextPrayerAt = 0; renderPrayerTimes(); return; }
+      const total = Math.floor(left / 1000);
+      const pad = (n) => String(n).padStart(2, '0');
+      const txt = `${pad(Math.floor(total / 3600))}:${pad(Math.floor((total % 3600) / 60))}:${pad(total % 60)}`;
+      el.textContent = '⏳ ' + (state.lang === 'ar' ? arabicDigits(txt) : txt);
+    }
+
     function updateClock() {
+      tickPrayerCountdown();
       const el = document.getElementById('liveClock');
       if (!el) return;
       const now = new Date();
@@ -2302,6 +2317,7 @@
 
       let diffMs = next.time.getTime() - now.getTime();
       if (nextIsTomorrow) diffMs += 24 * 60 * 60 * 1000;
+      state.nextPrayerAt = now.getTime() + diffMs;
       const diffMin = Math.max(0, Math.round(diffMs / 60000));
       const hh = Math.floor(diffMin / 60);
       const mm = diffMin % 60;
@@ -2312,7 +2328,7 @@
       if (nameEl) nameEl.textContent = next.label + (nextIsTomorrow ? (isAr ? ' (غدًا)' : ' (tomorrow)') : '');
       if (countEl) countEl.textContent = countdownText;
       if (homeNameEl) homeNameEl.textContent = next.label + (nextIsTomorrow ? (isAr ? ' (غدًا)' : ' (tomorrow)') : '');
-      if (homeCountEl) homeCountEl.textContent = countdownText;
+      tickPrayerCountdown();
 
       listEl.innerHTML = entries.map((e) => {
         const isNext = e.key === next.key && !nextIsTomorrow;
