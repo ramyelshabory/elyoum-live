@@ -793,6 +793,10 @@
           <div class="qt-icon">📞</div>
           <div class="qt-label" data-i18n="importantNumbersTitle">أرقام تهمك</div>
         </div>
+        <div class="quick-tile" onclick="navigateToNearbyFood()">
+          <div class="qt-icon">🍽️</div>
+          <div class="qt-label" data-i18n="navNearbyFood">مطاعم وكافيهات</div>
+        </div>
       </div>
 
       <div class="glass mt-14 list-row" id="secPrayerMini" style="cursor:pointer;" onclick="navigateToResult('prayer')">
@@ -2725,7 +2729,7 @@
         onThisDay: 'حدث في مثل هذا اليوم', riddleTitle: 'فزورة اليوم',
         pollTitle: 'استطلاع اليوم', yes: 'نعم', no: 'لا',
         moonTitle: 'طور القمر اليوم', moonFull: 'هلال متناقص • الإضاءة 24%', moonFact: 'يقترب القمر من نهاية الدورة القمرية وبداية شهر هجري جديد.',
-        horoscopesTitle: 'الأبراج اليومية', zodiacCalcBtn: 'احسب برجي', zodiacCalcEmpty: 'اختر تاريخ ميلادك الأول عشان أحسبلك برجك.', nearbyTitle: 'حولك الآن • خرائط جوجل', nearbyDesc: 'اضغط على أي خدمة لفتح أقرب مكان لك مباشرة عبر خرائط جوجل:',
+        horoscopesTitle: 'الأبراج اليومية', zodiacCalcBtn: 'احسب برجي', zodiacCalcEmpty: 'اختر تاريخ ميلادك الأول عشان أحسبلك برجك.', nearbyTitle: 'حولك الآن • خرائط جوجل', nearbyDesc: 'اضغط على أي خدمة لفتح أقرب مكان لك مباشرة عبر خرائط جوجل:', navNearbyFood: 'مطاعم وكافيهات',
         navHome: 'اليوم', navMarkets: 'الأسعار', navInspire: 'عالم الإلهام', navPrayer: 'الصلاة', navMore: 'الأخبار', navWeather: 'الطقس', shareBtn: 'مشاركة',
         launcherTitle: 'معلوماتك اليومية', launcherSubtitle: 'كل المعلومات المهمة في مكان واحد', askTitle: 'اسألني',
         nextPrayerLabel: 'الصلاة القادمة', prayerTimesTitle: 'مواقيت الصلاة اليوم • القاهرة',
@@ -2797,7 +2801,9 @@
           { label: '🏧 ATM', q: 'ماكينة ATM قريبة' },
           { label: '⛽ بنزينة', q: 'محطة بنزين قريبة' },
           { label: '🕌 مسجد', q: 'مسجد قريب' },
-          { label: '🏥 مستشفى', q: 'مستشفى قريب' }
+          { label: '🏥 مستشفى', q: 'مستشفى قريب' },
+          { label: '🍽️ مطعم', q: 'مطعم قريب' },
+          { label: '☕ كافيه', q: 'كافيه قريب' }
         ],
         services: [
           { label: '🇪🇬 بوابة مصر الرقمية (ضرائب، تأمينات، توثيق)', url: 'https://digital.gov.eg' },
@@ -3012,7 +3018,7 @@
         onThisDay: 'On This Day', riddleTitle: 'Daily Riddle',
         pollTitle: 'Daily Poll', yes: 'Yes', no: 'No',
         moonTitle: "Today's Moon Phase", moonFull: 'Waning Crescent • 24% Lit', moonFact: 'The Moon is nearing the end of its lunar cycle ahead of a new Hijri month.',
-        horoscopesTitle: 'Daily Horoscopes', zodiacCalcBtn: 'Find My Sign', zodiacCalcEmpty: 'Pick your birth date first so I can work out your sign.', nearbyTitle: 'Nearby • Google Maps', nearbyDesc: 'Tap any service to open the nearest location directly in Google Maps:',
+        horoscopesTitle: 'Daily Horoscopes', zodiacCalcBtn: 'Find My Sign', zodiacCalcEmpty: 'Pick your birth date first so I can work out your sign.', nearbyTitle: 'Nearby • Google Maps', nearbyDesc: 'Tap any service to open the nearest location directly in Google Maps:', navNearbyFood: 'Restaurants & Cafes',
         navHome: 'Today', navMarkets: 'Markets', navInspire: 'Inspiration', navPrayer: 'Prayer', navMore: 'News', navWeather: 'Weather', shareBtn: 'Share',
         launcherTitle: 'Your Daily Info', launcherSubtitle: 'Everything important, in one place', askTitle: 'Ask me',
         nextPrayerLabel: 'Next Prayer', prayerTimesTitle: "Today's Prayer Times • Cairo",
@@ -3084,7 +3090,9 @@
           { label: '🏧 ATM', q: 'ATM near me' },
           { label: '⛽ Gas Station', q: 'gas station near me' },
           { label: '🕌 Mosque', q: 'mosque near me' },
-          { label: '🏥 Hospital', q: 'hospital near me' }
+          { label: '🏥 Hospital', q: 'hospital near me' },
+          { label: '🍽️ Restaurant', q: 'restaurant near me' },
+          { label: '☕ Cafe', q: 'cafe near me' }
         ],
         services: [
           { label: '🇪🇬 Digital Egypt Portal (tax, insurance, notary)', url: 'https://digital.gov.eg' },
@@ -4272,6 +4280,14 @@
           if (subtab === 'voice') openReminderForm();
         }
       }
+    }
+
+    function navigateToNearbyFood() {
+      navigateToResult('services');
+      setTimeout(() => {
+        const el = document.getElementById('secNearby');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 150);
     }
 
     function shareTip() {
