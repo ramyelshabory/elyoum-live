@@ -3834,13 +3834,28 @@
       } catch {}
     }
 
-    function switchTab(id, btn) {
+    function switchTab(id, btn, skipHistoryPush) {
       document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
       document.getElementById('tab-' + id).classList.add('active');
       document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       logPageView(id, false);
+      // Mobile/TWA back-button support: every real tab switch is pushed onto
+      // browser history, so pressing back steps through the tabs the visitor
+      // actually used, in order — except on Home, which has no pushed entry
+      // below it, so back there falls through to the normal exit-app behavior.
+      if (!skipHistoryPush) {
+        const cur = history.state;
+        if (!cur || cur.tab !== id) history.pushState({ tab: id }, '');
+      }
+    }
+
+    // Switches tabs without touching history — used when replaying a
+    // popstate (back/forward button) so we don't re-push what we just popped.
+    function switchTabById(id) {
+      const btn = document.querySelector(`.dock-btn[data-tab="${id}"]`);
+      if (btn) switchTab(id, btn, true);
     }
 
     // --- Custom tabs: admin/staff-created tabs that appear live for every visitor ---
@@ -4308,6 +4323,15 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
     }
+    // Back-button support (see switchTab): Home starts as a replaced base
+    // history entry (not pushed), so pressing back while on Home has no
+    // app-level entry to pop and falls through to exiting the app/TWA.
+    if (!history.state || !history.state.tab) {
+      history.replaceState({ tab: 'home' }, '');
+    }
+    window.addEventListener('popstate', (e) => {
+      if (e.state && e.state.tab) switchTabById(e.state.tab);
+    });
     applyTheme();
     (function restoreZodiacCalc() {
       const savedBirthdate = localStorage.getItem('elyoum_birthdate');
