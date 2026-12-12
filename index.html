@@ -866,7 +866,11 @@
     .lib-panel-head .lph-n { font-size: 10.5px; padding: 1px 8px; border-radius: 999px; background: var(--gold-soft); color: var(--gold); }
     .lib-panel-head .lph-n:empty { display: none; }
     #secStoryLibrary.mode-all .lib-panel-head { display: flex; }
-    #secStoryLibrary.mode-all .lib-panel-desc, #secStoryLibrary.mode-all .lib-filter { display: none; }
+    #secStoryLibrary.mode-all .lib-panel-desc { display: none; }
+    .lib-group-bar { display: flex; gap: 8px; margin: 0 0 10px; }
+    .lib-group-bar button { flex: 1; height: 46px; border-radius: 14px; border: 1px solid var(--gold-border); background: rgba(var(--glass-rgb), 0.6); color: var(--text); font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
+    .lib-group-bar button.active { background: var(--gold); border-color: var(--gold); color: var(--bg); box-shadow: 0 4px 12px rgba(138,106,20,0.18); }
+    .lib-secbar { margin-bottom: 12px; }
     #secStoryLibrary.mode-all .lib-panel + .lib-panel { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--white-3); }
     .lib-panel-hidden { display: none !important; }
     .lib-filter { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 0 10px; }
@@ -894,7 +898,6 @@
     .pdb-f select { width: 100%; height: 40px; padding: 0 10px; border-radius: 12px; border: 1px solid var(--gold-border); background: rgba(var(--glass-rgb), 0.7); color: var(--text); font-family: inherit; font-size: 12.5px; font-weight: 700; }
     .pdb-bar { display: flex; align-items: center; justify-content: space-between; margin: 2px 2px 10px; font-size: 12px; font-weight: 800; color: var(--gold); }
     .pdb-bar button { border: none; background: none; color: var(--red); font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
-    #secStoryLibrary.mode-all #lib-top200 .pdb-scope, #secStoryLibrary.mode-all #lib-top200 .pdb-tracks, #secStoryLibrary.mode-all #lib-top200 .pdb-filters, #secStoryLibrary.mode-all #lib-top200 .pdb-bar { display: none; }
     .person-facts .pf.wide { grid-column: 1 / -1; }
     .person-lesson { padding: 12px 14px; border-radius: 16px; border: 1px dashed var(--gold); }
     .person-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
@@ -1781,23 +1784,9 @@
           <input type="search" id="libSearchInput" data-i18n-placeholder="libSearchPh" placeholder="دوّر على قصة أو شخصية…" oninput="filterLibrary()" autocomplete="off">
         </div>
 
-        <!-- Categories -->
-        <div class="lib-cat-bar">
-          <label class="lib-cat-lbl" for="libCatSelect" data-i18n="libCatLabel">التصنيف</label>
-          <div class="lib-select-wrap">
-            <select id="libCatSelect" class="lib-select" onchange="switchLibraryTab(this.value)">
-            <option value="all">📚 عرض الكل</option>
-            <option value="top200">🏛️ موسوعة الشخصيات التاريخية</option>
-            <option value="success">🚀 قصص نجاح متجددة</option>
-            <option value="science">🔬 اكتشافات وعلماء العصر الحديث</option>
-            <option value="experiences">💼 تجارب ملهمة</option>
-            <option value="personalities">👤 شخصيات ملهمة</option>
-            <option value="real">🌱 قصص واقعية</option>
-            <option value="stories">🏆 قصص ملهمة</option>
-            </select>
-            <span class="lib-select-caret" aria-hidden="true">▾</span>
-          </div>
-        </div>
+        <!-- Two groups: people / stories (filters always visible) -->
+        <div class="lib-group-bar" id="libGroupBar"></div>
+        <div class="lib-filter lib-secbar" id="libSecBar"></div>
 
         <div id="lib-top200" class="lib-panel">
           <div class="lib-panel-head"><span>🏛️</span><span data-i18n="libTabTop200">موسوعة الشخصيات التاريخية</span><span class="lph-n num" id="libHeadCount-top200"></span></div>
@@ -3964,7 +3953,7 @@
         remindCardSub: 'مهامك وتذكيراتك وملاحظاتك',
         ideaLogCardTitle: 'سجل أفكارك', prayerTimesCardTitle: 'مواقيت الصلاة',
         btcLabelShort: 'بيتكوين', egx30Label: 'مؤشر EGX30',
-        homeCardsHint: 'اضغط مطولًا على أي كارت لتغييره', stocksTile: 'البورصة', stocksHeading: 'البورصة المصرية', stocksSubtitle: 'تابع المؤشر الرئيسي وأسهمك المفضلة. اختار لحد ١٠ أسهم من كل الأسهم المقيّدة.', myStocksTitle: 'أسهمي', addStockBtn: '＋ أضف سهم', resetWatchBtn: 'رجّع القائمة الافتراضية', stocksDelayNote: 'الأسعار متأخرة ٢٠ دقيقة عن التداول المباشر أثناء الجلسة، وبتتحدّث كل ٢٠ دقيقة من الساعة ١٠:٠٠ لحد ٣:٠٠ العصر بتوقيت القاهرة، ومفيش تحديث خارج الوقت ده.', stocksSourceNote: 'قائمة الشركات المقيّدة من مصدر مفتوح، والأسعار من Yahoo Finance. القائمة بتتحفظ على جهازك.', stockPickTitle: 'اختار الأسهم', stockSearchPh: 'دوّر بالاسم أو الرمز (مثلاً COMI أو التجاري)', fxMoreTitle: 'عملات أخرى معتمدة في البنك المركزي المصري', fxConvTitle: 'محوّل العملات', podTitle: 'شخصية اليوم', podSub: 'من مكتبة اليوم • بتتغير كل يوم', podLoading: 'جاري التحميل…', podMore: 'اعرض كل التفاصيل ▾', podLess: 'اخفي التفاصيل ▴', podProfile: '📖 افتح الملف الكامل', podAch: 'أبرز الإنجازات والإسهامات', podLegacy: 'الأثر التاريخي والإرث الإنساني', podLesson: 'الدرس المستفاد', podBioLbl: 'نبذة ومسيرة الحياة', fxConvAmount: 'المبلغ', fxConvFrom: 'من', fxConvTo: 'إلى', fxConvVsEgp: 'العملات مقابل الجنيه المصري', fxSourceNote: 'الأسعار بالجنيه المصري، محدّثة كل ساعة من مصادر مفتوحة (متوسط سعر السوق، وليست أسعار شراء وبيع البنوك)', qiblaTile: 'القبلة', qiblaRefineBtn: '📍 دقّق الاتجاه من موقعي وشغّل البوصلة الحية', personTypeLbl: 'الوصف', nearbyTitleShort: 'حولك الآن', libTabTop200: 'موسوعة الشخصيات التاريخية', libTop200Desc: 'قاعدة بيانات موحّدة لأشهر الشخصيات في التاريخ: أشهر ٢٠٠ شخصية + إضافات جديدة، مصنّفة في ١٣ مسار. لكل شخصية بطاقة هوية، ونبذة، وإنجازات، وأثر تاريخي، ودرس مستفاد، ومقولة.', pdbEraLbl: 'العصر', pdbRegionLbl: 'المنطقة', pdbSortLbl: 'الترتيب', pdbClear: 'مسح الفلاتر ✕', personLessonLbl: 'الدرس المستفاد', personBioLbl: 'نبذة ومسيرة الحياة', personAchLbl: 'أبرز الإنجازات والإسهامات', personLegacyLbl: 'الأثر التاريخي والإرث الإنساني', libCatLabel: 'التصنيف', libCatAll: 'عرض الكل', libTabScience: 'اكتشافات وعلماء العصر الحديث', libScienceDesc: 'أهم الاكتشافات والاختراعات من سنة ١٨٥٠ لحد النهارده، وسير علماء العصر الحديث (الحاصلين على نوبل وجائزة تورنج وميدالية فيلدز، وعلماء عرب). المحتوى من ويكيبيديا وويكي داتا وبيتحدّث كل ١٢ ساعة من غير تكرار.', sciAll: 'الكل', sciDiscoveries: 'اكتشافات واختراعات', sciScientists: 'علماء عالميين', sciArab: 'علماء عرب', libHeroSub: 'قصص نجاح وتجارب وشخصيات ملهمة، كلها في مكان واحد', libStoriesWord: 'قصة', libFeaturedLabel: 'قصة اليوم المختارة', libSearchPh: 'دوّر على قصة أو شخصية…', libNoResults: 'مفيش قصص بالكلمة دي في القسم ده', inspireCardTitle: 'إلهام اليوم', storyKicker: 'قصة نجاح', storyRenewNote: 'تتجدد كل ١٢ ساعة', moreStoriesBtn: 'مكتبة القصص', libTabSuccess: 'قصص نجاح متجددة', libSuccessDesc: 'قصص نجاح حقيقية من مصادر مفتوحة (ويكيبيديا عربي وإنجليزي عن طريق ويكي داتا). بتتضاف قصص جديدة كل ١٢ ساعة ومفيش قصة بتتكرر.', weatherMore: 'الساعات الجاية', tickerLabel: 'آخر الأحداث', homeOrderLabel: 'ترتيب أقسام اليوم', homeOrderHint: 'اسحب القسم من ⠿ لفوق أو لتحت، أو استخدم الأسهم.', homeOrderReset: 'رجّع الترتيب الافتراضي', homeCardPickTitle: 'اختار اللي يظهر في الكارت', homeCardPickSub: 'الاختيار بيتحفظ على جهازك. لو اخترت حاجة موجودة في كارت تاني، الكارتين هيبدّلوا مكانهم.', homeCardReset: 'رجّع الكروت الافتراضية',
+        homeCardsHint: 'اضغط مطولًا على أي كارت لتغييره', libGroupPeople: 'شخصيات', libGroupStories: 'قصص', stocksTile: 'البورصة', stocksHeading: 'البورصة المصرية', stocksSubtitle: 'تابع المؤشر الرئيسي وأسهمك المفضلة. اختار لحد ١٠ أسهم من كل الأسهم المقيّدة.', myStocksTitle: 'أسهمي', addStockBtn: '＋ أضف سهم', resetWatchBtn: 'رجّع القائمة الافتراضية', stocksDelayNote: 'الأسعار متأخرة ٢٠ دقيقة عن التداول المباشر أثناء الجلسة، وبتتحدّث كل ٢٠ دقيقة من الساعة ١٠:٠٠ لحد ٣:٠٠ العصر بتوقيت القاهرة، ومفيش تحديث خارج الوقت ده.', stocksSourceNote: 'قائمة الشركات المقيّدة من مصدر مفتوح، والأسعار من Yahoo Finance. القائمة بتتحفظ على جهازك.', stockPickTitle: 'اختار الأسهم', stockSearchPh: 'دوّر بالاسم أو الرمز (مثلاً COMI أو التجاري)', fxMoreTitle: 'عملات أخرى معتمدة في البنك المركزي المصري', fxConvTitle: 'محوّل العملات', podTitle: 'شخصية اليوم', podSub: 'من مكتبة اليوم • بتتغير كل يوم', podLoading: 'جاري التحميل…', podMore: 'اعرض كل التفاصيل ▾', podLess: 'اخفي التفاصيل ▴', podProfile: '📖 افتح الملف الكامل', podAch: 'أبرز الإنجازات والإسهامات', podLegacy: 'الأثر التاريخي والإرث الإنساني', podLesson: 'الدرس المستفاد', podBioLbl: 'نبذة ومسيرة الحياة', fxConvAmount: 'المبلغ', fxConvFrom: 'من', fxConvTo: 'إلى', fxConvVsEgp: 'العملات مقابل الجنيه المصري', fxSourceNote: 'الأسعار بالجنيه المصري، محدّثة كل ساعة من مصادر مفتوحة (متوسط سعر السوق، وليست أسعار شراء وبيع البنوك)', qiblaTile: 'القبلة', qiblaRefineBtn: '📍 دقّق الاتجاه من موقعي وشغّل البوصلة الحية', personTypeLbl: 'الوصف', nearbyTitleShort: 'حولك الآن', libTabTop200: 'موسوعة الشخصيات التاريخية', libTop200Desc: 'قاعدة بيانات موحّدة لأشهر الشخصيات في التاريخ: أشهر ٢٠٠ شخصية + إضافات جديدة، مصنّفة في ١٣ مسار. لكل شخصية بطاقة هوية، ونبذة، وإنجازات، وأثر تاريخي، ودرس مستفاد، ومقولة.', pdbEraLbl: 'العصر', pdbRegionLbl: 'المنطقة', pdbSortLbl: 'الترتيب', pdbClear: 'مسح الفلاتر ✕', personLessonLbl: 'الدرس المستفاد', personBioLbl: 'نبذة ومسيرة الحياة', personAchLbl: 'أبرز الإنجازات والإسهامات', personLegacyLbl: 'الأثر التاريخي والإرث الإنساني', libCatLabel: 'التصنيف', libCatAll: 'عرض الكل', libTabScience: 'اكتشافات وعلماء العصر الحديث', libScienceDesc: 'أهم الاكتشافات والاختراعات من سنة ١٨٥٠ لحد النهارده، وسير علماء العصر الحديث (الحاصلين على نوبل وجائزة تورنج وميدالية فيلدز، وعلماء عرب). المحتوى من ويكيبيديا وويكي داتا وبيتحدّث كل ١٢ ساعة من غير تكرار.', sciAll: 'الكل', sciDiscoveries: 'اكتشافات واختراعات', sciScientists: 'علماء عالميين', sciArab: 'علماء عرب', libHeroSub: 'قصص نجاح وتجارب وشخصيات ملهمة، كلها في مكان واحد', libStoriesWord: 'قصة', libFeaturedLabel: 'قصة اليوم المختارة', libSearchPh: 'دوّر على قصة أو شخصية…', libNoResults: 'مفيش قصص بالكلمة دي في القسم ده', inspireCardTitle: 'إلهام اليوم', storyKicker: 'قصة نجاح', storyRenewNote: 'تتجدد كل ١٢ ساعة', moreStoriesBtn: 'مكتبة القصص', libTabSuccess: 'قصص نجاح متجددة', libSuccessDesc: 'قصص نجاح حقيقية من مصادر مفتوحة (ويكيبيديا عربي وإنجليزي عن طريق ويكي داتا). بتتضاف قصص جديدة كل ١٢ ساعة ومفيش قصة بتتكرر.', weatherMore: 'الساعات الجاية', tickerLabel: 'آخر الأحداث', homeOrderLabel: 'ترتيب أقسام اليوم', homeOrderHint: 'اسحب القسم من ⠿ لفوق أو لتحت، أو استخدم الأسهم.', homeOrderReset: 'رجّع الترتيب الافتراضي', homeCardPickTitle: 'اختار اللي يظهر في الكارت', homeCardPickSub: 'الاختيار بيتحفظ على جهازك. لو اخترت حاجة موجودة في كارت تاني، الكارتين هيبدّلوا مكانهم.', homeCardReset: 'رجّع الكروت الافتراضية',
         importantNumbersTitle: 'أرقام تهمك',
         moreNews: 'الأخبار', moreSports: 'الرياضة', moreServices: 'الخدمات', moreOpportunities: 'الفرص',
         newsEgypt: 'أخبار مصر', newsWorld: 'أخبار العالم', sportsNewsTitle: 'آخر أخبار الرياضة • الأهلي والزمالك أولاً', leagueTable: 'ترتيب الدوري المصري الممتاز',
@@ -4255,7 +4244,7 @@
         remindCardSub: 'Your tasks, reminders and notes',
         ideaLogCardTitle: 'Your Idea Log', prayerTimesCardTitle: 'Prayer Times',
         btcLabelShort: 'Bitcoin', egx30Label: 'EGX30 Index',
-        homeCardsHint: 'Press and hold any card to change it', stocksTile: 'Stocks', stocksHeading: 'Egyptian Exchange', stocksSubtitle: 'Follow the main index and your favourite stocks. Pick up to 10 from every listed company.', myStocksTitle: 'My stocks', addStockBtn: '＋ Add a stock', resetWatchBtn: 'Restore default list', stocksDelayNote: 'Prices are delayed 20 minutes from live trading during the session, and refresh every 20 minutes from 10:00 to 15:00 Cairo time only, with no updates outside those hours.', stocksSourceNote: 'Listed companies come from an open source; prices from Yahoo Finance. Your list is saved on this device.', stockPickTitle: 'Choose stocks', stockSearchPh: 'Search by name or ticker (e.g. COMI)', fxMoreTitle: 'More currencies published by the Central Bank of Egypt', fxConvTitle: 'Currency converter', podTitle: 'Person of the day', podSub: 'From Today’s Library • new every day', podLoading: 'Loading…', podMore: 'Show all details ▾', podLess: 'Hide details ▴', podProfile: '📖 Open full profile', podAch: 'Key achievements', podLegacy: 'Historical legacy', podLesson: 'Lesson learned', podBioLbl: 'Biography', fxConvAmount: 'Amount', fxConvFrom: 'From', fxConvTo: 'To', fxConvVsEgp: 'Currencies vs the Egyptian pound', fxSourceNote: 'Prices in EGP, refreshed hourly from open sources (mid-market rates, not bank buy/sell rates)', qiblaTile: 'Qibla', qiblaRefineBtn: '📍 Refine from my location & start the live compass', personTypeLbl: 'Type', nearbyTitleShort: 'Around you now', libTabTop200: 'Historical figures database', libTop200Desc: 'A unified database of history’s most notable people — the famous 200 plus new additions, in 13 tracks — each with an ID card, biography, achievements, legacy, lesson and a quote (Arabic text).', pdbEraLbl: 'Period', pdbRegionLbl: 'Region', pdbSortLbl: 'Sort', pdbClear: 'Clear filters ✕', personLessonLbl: 'Lesson learned', personBioLbl: 'Biography', personAchLbl: 'Key achievements', personLegacyLbl: 'Historical legacy', libCatLabel: 'Category', libCatAll: 'Show all', libTabScience: 'Modern discoveries & scientists', libScienceDesc: 'Major discoveries and inventions since 1850, plus modern scientists (Nobel, Turing and Fields laureates, and Arab scientists). From Wikipedia and Wikidata, refreshed every 12 hours with no repeats.', sciAll: 'All', sciDiscoveries: 'Discoveries & inventions', sciScientists: 'Global scientists', sciArab: 'Arab scientists', libHeroSub: 'Success stories, experiences and inspiring people in one place', libStoriesWord: 'stories', libFeaturedLabel: "Today's featured story", libSearchPh: 'Search a story or a person…', libNoResults: 'No stories match that word in this section', inspireCardTitle: 'Daily Inspiration', storyKicker: 'Success story', storyRenewNote: 'New every 12 hours', moreStoriesBtn: 'Story library', libTabSuccess: 'Fresh success stories', libSuccessDesc: 'Real success stories from open sources (Arabic and English Wikipedia via Wikidata). New stories are added every 12 hours, never repeated.', weatherMore: 'Next hours', tickerLabel: 'Latest', homeOrderLabel: 'Order of Today sections', homeOrderHint: 'Drag a section by ⠿ up or down, or use the arrows.', homeOrderReset: 'Restore default order', homeCardPickTitle: 'Choose what this card shows', homeCardPickSub: 'Saved on this device. Picking an item already on another card swaps the two.', homeCardReset: 'Restore default cards',
+        homeCardsHint: 'Press and hold any card to change it', libGroupPeople: 'People', libGroupStories: 'Stories', stocksTile: 'Stocks', stocksHeading: 'Egyptian Exchange', stocksSubtitle: 'Follow the main index and your favourite stocks. Pick up to 10 from every listed company.', myStocksTitle: 'My stocks', addStockBtn: '＋ Add a stock', resetWatchBtn: 'Restore default list', stocksDelayNote: 'Prices are delayed 20 minutes from live trading during the session, and refresh every 20 minutes from 10:00 to 15:00 Cairo time only, with no updates outside those hours.', stocksSourceNote: 'Listed companies come from an open source; prices from Yahoo Finance. Your list is saved on this device.', stockPickTitle: 'Choose stocks', stockSearchPh: 'Search by name or ticker (e.g. COMI)', fxMoreTitle: 'More currencies published by the Central Bank of Egypt', fxConvTitle: 'Currency converter', podTitle: 'Person of the day', podSub: 'From Today’s Library • new every day', podLoading: 'Loading…', podMore: 'Show all details ▾', podLess: 'Hide details ▴', podProfile: '📖 Open full profile', podAch: 'Key achievements', podLegacy: 'Historical legacy', podLesson: 'Lesson learned', podBioLbl: 'Biography', fxConvAmount: 'Amount', fxConvFrom: 'From', fxConvTo: 'To', fxConvVsEgp: 'Currencies vs the Egyptian pound', fxSourceNote: 'Prices in EGP, refreshed hourly from open sources (mid-market rates, not bank buy/sell rates)', qiblaTile: 'Qibla', qiblaRefineBtn: '📍 Refine from my location & start the live compass', personTypeLbl: 'Type', nearbyTitleShort: 'Around you now', libTabTop200: 'Historical figures database', libTop200Desc: 'A unified database of history’s most notable people — the famous 200 plus new additions, in 13 tracks — each with an ID card, biography, achievements, legacy, lesson and a quote (Arabic text).', pdbEraLbl: 'Period', pdbRegionLbl: 'Region', pdbSortLbl: 'Sort', pdbClear: 'Clear filters ✕', personLessonLbl: 'Lesson learned', personBioLbl: 'Biography', personAchLbl: 'Key achievements', personLegacyLbl: 'Historical legacy', libCatLabel: 'Category', libCatAll: 'Show all', libTabScience: 'Modern discoveries & scientists', libScienceDesc: 'Major discoveries and inventions since 1850, plus modern scientists (Nobel, Turing and Fields laureates, and Arab scientists). From Wikipedia and Wikidata, refreshed every 12 hours with no repeats.', sciAll: 'All', sciDiscoveries: 'Discoveries & inventions', sciScientists: 'Global scientists', sciArab: 'Arab scientists', libHeroSub: 'Success stories, experiences and inspiring people in one place', libStoriesWord: 'stories', libFeaturedLabel: "Today's featured story", libSearchPh: 'Search a story or a person…', libNoResults: 'No stories match that word in this section', inspireCardTitle: 'Daily Inspiration', storyKicker: 'Success story', storyRenewNote: 'New every 12 hours', moreStoriesBtn: 'Story library', libTabSuccess: 'Fresh success stories', libSuccessDesc: 'Real success stories from open sources (Arabic and English Wikipedia via Wikidata). New stories are added every 12 hours, never repeated.', weatherMore: 'Next hours', tickerLabel: 'Latest', homeOrderLabel: 'Order of Today sections', homeOrderHint: 'Drag a section by ⠿ up or down, or use the arrows.', homeOrderReset: 'Restore default order', homeCardPickTitle: 'Choose what this card shows', homeCardPickSub: 'Saved on this device. Picking an item already on another card swaps the two.', homeCardReset: 'Restore default cards',
         importantNumbersTitle: 'Important Numbers',
         moreNews: 'News', moreSports: 'Sports', moreServices: 'Services', moreOpportunities: 'Opportunities',
         newsEgypt: 'Egypt News', newsWorld: 'World News', sportsNewsTitle: 'Latest Sports News • Al Ahly & Zamalek first', leagueTable: 'Egyptian Premier League Table',
@@ -5178,17 +5167,25 @@
     }
 
     const LIB_CATS = ['top200', 'success', 'science', 'experiences', 'personalities', 'real', 'stories'];
-    function switchLibraryTab(id) {
-      if (id !== 'all' && !LIB_CATS.includes(id)) id = 'all';
-      state.libCat = id;
+    const LIB_GROUPS = { grpPeople: ['top200', 'success', 'science', 'personalities'], grpStories: ['experiences', 'real', 'stories'] };
+    const libGroupOf = (k) => (LIB_GROUPS.grpStories.includes(k) ? 'grpStories' : 'grpPeople');
+    function applyLibraryView() {
+      const g = state.libGroup || 'grpPeople';
+      const cat = state.libCat || 'all';
       LIB_CATS.forEach((k) => {
-        document.getElementById('lib-' + k).style.display = (id === 'all' || k === id) ? 'block' : 'none';
+        const el = document.getElementById('lib-' + k);
+        if (el) el.style.display = (LIB_GROUPS[g].includes(k) && (cat === 'all' || cat === k)) ? 'block' : 'none';
       });
-      document.getElementById('secStoryLibrary').classList.toggle('mode-all', id === 'all');
-      const sel = document.getElementById('libCatSelect');
-      if (sel && sel.value !== id) sel.value = id;
+      const root = document.getElementById('secStoryLibrary');
+      if (root) root.classList.toggle('mode-all', cat === 'all');
+    }
+    function switchLibraryTab(id) {
+      if (id === 'grpPeople' || id === 'grpStories') { state.libGroup = id; state.libCat = 'all'; }
+      else if (LIB_CATS.includes(id)) { state.libGroup = libGroupOf(id); state.libCat = id; }
+      else { state.libCat = 'all'; }
+      applyLibraryView();
       renderTop200();
-      filterLibrary();
+      renderLibraryChrome();
     }
 
     function switchRemindTab(id, btn) {
@@ -6043,7 +6040,7 @@
       document.getElementById('pdbCount').textContent = isAr ? `${D(list.length)} شخصية` : `${list.length} figures`;
       document.getElementById('pdbClear').style.visibility = anyFilter ? 'visible' : 'hidden';
 
-      const preview = (state.libCat || 'all') === 'all' && !state.libSearching;
+      const preview = (state.libCat || 'all') === 'all' && !state.libSearching && !(pdb.scope !== 'all' || pdb.track || pdb.role || pdb.era || pdb.region);
       const shown = preview ? list.slice(0, 8) : list;
       wrap.innerHTML = shown.map((x) => {
         const t = trackOf(x.track);
@@ -6215,19 +6212,17 @@
         stories: (t.inspireLibrary || []).length
       };
       const total = Object.values(counts).reduce((a, b) => a + b, 0);
-      // dropdown labels carry the counts: "🚀 قصص نجاح متجددة (12)"
-      const sel = document.getElementById('libCatSelect');
-      if (sel) {
-        const icons = { all: '📚', top200: '🏛️', success: '🚀', science: '🔬', experiences: '💼', personalities: '👤', real: '🌱', stories: '🏆' };
-        const keys = { top200: 'libTabTop200', success: 'libTabSuccess', science: 'libTabScience', experiences: 'libTabExperiences', personalities: 'libTabPersonalities', real: 'libTabReal', stories: 'libTabStories' };
-        [...sel.options].forEach((o) => {
-          const k = o.value;
-          const name = k === 'all' ? t.libCatAll : t[keys[k]];
-          const n = k === 'all' ? total : counts[k];
-          o.textContent = `${icons[k]} ${name}${n ? ' (' + fmtNum(n) + ')' : ''}`;
-        });
-        sel.value = state.libCat || 'all';
-      }
+      applyLibraryView();
+      const g = state.libGroup || 'grpPeople';
+      const icons = { top200: '🏛️', success: '🚀', science: '🔬', experiences: '💼', personalities: '👤', real: '🌱', stories: '🏆' };
+      const keys = { top200: 'libTabTop200', success: 'libTabSuccess', science: 'libTabScience', experiences: 'libTabExperiences', personalities: 'libTabPersonalities', real: 'libTabReal', stories: 'libTabStories' };
+      const sumOf = (ids) => ids.reduce((a, k) => a + (counts[k] || 0), 0);
+      const gb = document.getElementById('libGroupBar');
+      if (gb) gb.innerHTML = [['grpPeople', '👤', t.libGroupPeople], ['grpStories', '📖', t.libGroupStories]]
+        .map(([id, ic, nm]) => `<button class="${g === id ? 'active' : ''}" onclick="switchLibraryTab('${id}')">${ic} ${nm} (${fmtNum(sumOf(LIB_GROUPS[id]))})</button>`).join('');
+      const sb2 = document.getElementById('libSecBar');
+      if (sb2) sb2.innerHTML = `<button class="${(state.libCat || 'all') === 'all' ? 'active' : ''}" onclick="switchLibraryTab('${g}')">${t.libCatAll}</button>` +
+        LIB_GROUPS[g].map((k) => `<button class="${state.libCat === k ? 'active' : ''}" onclick="switchLibraryTab('${k}')">${icons[k]} ${t[keys[k]]}${counts[k] ? ' (' + fmtNum(counts[k]) + ')' : ''}</button>`).join('');
       Object.entries(counts).forEach(([k, n]) => {
         const el = document.getElementById('libHeadCount-' + k);
         if (el) el.textContent = n ? fmtNum(n) : '';
@@ -6252,7 +6247,7 @@
       if (!!q !== !!state.libSearching) { state.libSearching = !!q; renderTop200(); }
       const panels = [...document.querySelectorAll('#secStoryLibrary .lib-panel')].filter((p) => p.style.display !== 'none');
       let shown = 0;
-      const topicOn = (state.libCat || 'all') !== 'all';
+      const topicOn = true;
       document.querySelectorAll('#secStoryLibrary .lib-card').forEach((c) => {
         const pn = c.closest('.lib-panel');
         const tp = topicOn && pn ? (state.libTopic[pn.id.replace('lib-', '')] || '') : '';
