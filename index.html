@@ -2597,7 +2597,7 @@
       egxStocks: [],
       prices: Object.assign({
         gold24: 4285, gold21: 3750, gold18: 3214, goldPound: 30000, silver999: 52,
-        usd: 49.20, eur: 52.10, sar: 13.10, gbp: 0, aed: 0, kwd: 0, chf: 0, jpy: 0, cny: 0, qar: 0, btcUsd: 0, btcEgp: 0,
+        usd: 49.20, eur: 52.10, sar: 13.10, gbp: 0, aed: 0, kwd: 0, chf: 0, jpy: 0, cny: 0, qar: 0, bhd: 0, omr: 0, btcUsd: 0, btcEgp: 0,
         ethUsd: 0, ethEgp: 0, bnbUsd: 0, bnbEgp: 0, xrpUsd: 0, xrpEgp: 0,
         solUsd: 0, solEgp: 0, dogeUsd: 0, dogeEgp: 0, adaUsd: 0, adaEgp: 0,
         trxUsd: 0, trxEgp: 0, tonUsd: 0, tonEgp: 0, avaxUsd: 0, avaxEgp: 0
@@ -3437,13 +3437,15 @@
     // rolling price history the server keeps for each item).
     // Extra currencies published by the Central Bank of Egypt (key, flag, ar, en)
     const FX_MORE = [
-      ['gbp', '🇬🇧', 'الجنيه الإسترليني', 'British Pound (GBP)'],
       ['aed', '🇦🇪', 'الدرهم الإماراتي', 'UAE Dirham (AED)'],
       ['kwd', '🇰🇼', 'الدينار الكويتي', 'Kuwaiti Dinar (KWD)'],
+      ['qar', '🇶🇦', 'الريال القطري', 'Qatari Riyal (QAR)'],
+      ['bhd', '🇧🇭', 'الدينار البحريني', 'Bahraini Dinar (BHD)'],
+      ['omr', '🇴🇲', 'الريال العماني', 'Omani Rial (OMR)'],
+      ['gbp', '🇬🇧', 'الجنيه الإسترليني', 'British Pound (GBP)'],
       ['chf', '🇨🇭', 'الفرنك السويسري', 'Swiss Franc (CHF)'],
       ['jpy', '🇯🇵', 'الين الياباني (١٠٠ ين)', 'Japanese Yen (100 JPY)'],
-      ['cny', '🇨🇳', 'اليوان الصيني', 'Chinese Yuan (CNY)'],
-      ['qar', '🇶🇦', 'الريال القطري', 'Qatari Riyal (QAR)']
+      ['cny', '🇨🇳', 'اليوان الصيني', 'Chinese Yuan (CNY)']
     ];
     const MARKET_SPARK_ITEMS = ['gold21', 'gold24', 'gold18', 'goldPound', 'silver999', 'usd', 'eur', 'sar'];
 
