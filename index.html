@@ -1077,6 +1077,25 @@
     }
     .quick-tile .qt-label { font-size: 11px; }
 
+
+    /* Stocks page */
+    .egx30-card { cursor: pointer; padding: 18px; }
+    .egx30-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .egx30-val { font-size: 30px; font-weight: 800; color: var(--gold); line-height: 1.2; margin-top: 2px; }
+    .egx30-chg { font-size: 15px; font-weight: 800; padding: 6px 12px; border-radius: 12px; background: var(--gold-soft); white-space: nowrap; }
+    .egx30-sub { font-size: 11.5px; margin-top: 8px; }
+    .wl-row { display: flex; align-items: center; gap: 8px; padding: 10px 0; cursor: pointer; }
+    .wl-row + .wl-row { border-top: 1px solid var(--white-3); }
+    .wl-name { flex: 1 1 auto; min-width: 0; }
+    .wl-name b { display: block; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .wl-name small { color: var(--muted); font-size: 10.5px; }
+    .wl-x { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--gold-border); background: transparent; color: var(--muted); font-size: 13px; line-height: 1; cursor: pointer; }
+    .wl-empty { text-align: center; padding: 18px 6px; font-size: 12.5px; color: var(--muted); }
+    .pick-row .wl-add { flex: 0 0 auto; min-width: 30px; height: 28px; border-radius: 14px; border: 1px solid var(--gold); background: var(--gold-soft); color: var(--gold); font-weight: 800; font-size: 14px; cursor: pointer; padding: 0 8px; }
+    .pick-row .wl-add.on { background: var(--gold); color: var(--white-1); }
+    .quick-scroll .quick-tile:last-child:nth-child(3n+1) { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 12px; }
+    .quick-scroll .quick-tile:last-child:nth-child(3n+1) .qt-icon { margin: 0; }
+
     /* Content cards */
     #tab-home .grid-2 { gap: 12px; margin-top: 14px; }
     #tab-home .grid-2 > .glass { padding: 14px; }
@@ -1178,7 +1197,11 @@
       <div class="quick-scroll" id="quickShortcuts">
         <div class="quick-tile" onclick="navigateToResult('markets')">
           <div class="qt-icon">💰</div>
-          <div class="qt-label" data-i18n="navMarkets">الأسعار</div>
+          <div class="qt-label" data-i18n="navMarkets">المعادن والعملات</div>
+        </div>
+        <div class="quick-tile" onclick="navigateToResult('stocks')">
+          <div class="qt-icon">📊</div>
+          <div class="qt-label" data-i18n="stocksTile">البورصة</div>
         </div>
         <div class="quick-tile" onclick="navigateToResult('prayer')">
           <div class="qt-icon">🕋</div>
@@ -1193,7 +1216,7 @@
           <div class="qt-label" data-i18n="moreServices">الخدمات</div>
         </div>
         <div class="quick-tile" onclick="navigateToResult('fasa7ny')">
-          <div class="qt-icon">🗺️</div>
+          <div class="qt-icon"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" style="display:block"><circle cx="25" cy="7.5" r="3.2" fill="var(--gold)" opacity=".9"/><path d="M1.5 26 L13 7 L24.5 26Z" fill="var(--gold)"/><path d="M13 7 L24.5 26 H13Z" fill="#000" opacity=".16"/><path d="M16 26 L23 15 L30.5 26Z" fill="var(--gold)" opacity=".72"/><rect x="0.5" y="26" width="31" height="1.8" rx=".9" fill="var(--gold)"/></svg></div>
           <div class="qt-label" data-i18n="fasa7nyTitle">فسحني</div>
         </div>
         <div class="quick-tile" onclick="navigateToResult('library')">
@@ -1280,7 +1303,6 @@
         <button class="sub-tab active" data-subtab="metals" onclick="switchMarketTab('metals', this)" data-i18n="mMetals">المعادن</button>
         <button class="sub-tab" data-subtab="fx" onclick="switchMarketTab('fx', this)" data-i18n="mFx">العملات</button>
         <button class="sub-tab" data-subtab="calc" onclick="switchMarketTab('calc', this)" data-i18n="mCalc">الحاسبة</button>
-        <button class="sub-tab" data-subtab="indices" onclick="switchMarketTab('indices', this)" data-i18n="mIndices">المؤشرات</button>
         <button class="sub-tab" data-subtab="crypto" onclick="switchMarketTab('crypto', this)" data-i18n="mCrypto">العملات الرقمية</button>
       </div>
 
@@ -1393,6 +1415,9 @@
             <path id="mSpark_sar_line" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round"/>
           </svg>
         </div>
+        <div style="font-weight:700;color:var(--gold);font-size:13px;margin:18px 0 8px;" data-i18n="fxMoreTitle">عملات أخرى معتمدة في البنك المركزي المصري</div>
+        <div class="glass" id="fxMoreList" style="padding:6px 14px;"></div>
+        <div class="muted" style="font-size:11px;margin-top:10px;text-align:center;" data-i18n="fxSourceNote">الأسعار بالجنيه المصري، محدّثة كل ساعة من مصادر مفتوحة (متوسط سعر السوق، وليست أسعار شراء وبيع البنوك)</div>
       </div>
 
       <div id="m-calc" style="display:none;">
@@ -1421,18 +1446,6 @@
         </div>
       </div>
 
-      <div id="m-indices" style="display:none;">
-        <div style="color:var(--gold);font-weight:700;font-size:13px;margin-bottom:8px;">🇪🇬 <span data-i18n="indicesTitle">مؤشر EGX30 وأبرز أسهم البورصة المصرية</span></div>
-        <div class="glass">
-          <div class="stock-row stock-header" id="indicesHeader"></div>
-          <div id="indicesList"></div>
-        </div>
-        <div class="muted" style="font-size:11px;margin-top:10px;text-align:center;" data-i18n="indicesSourceNote">البيانات محدّثة تلقائيًا كل ساعة من Yahoo Finance (مصدر مفتوح ومجاني)</div>
-        <a class="gold-btn mt-14" style="width:100%;justify-content:center;text-decoration:none;" href="https://finance.yahoo.com/quote/%5ECASE30" target="_blank" rel="noopener">
-          <span data-i18n="indicesSourceBtn">تابع مؤشر البورصة المصرية مباشرة</span> ↗
-        </a>
-      </div>
-
       <div id="m-crypto" style="display:none;">
         <div class="glass list-row" style="margin:0;">
           <div>
@@ -1448,6 +1461,37 @@
         <div class="glass" id="altcoinList" style="padding:14px;"></div>
         <div class="muted" style="font-size:11px;margin-top:10px;text-align:center;" data-i18n="cryptoSourceNote">البيانات محدّثة تلقائيًا كل ساعة من CoinGecko (مصدر مفتوح ومجاني)</div>
       </div>
+    </main>
+
+    <!-- TAB: EGYPTIAN STOCK EXCHANGE -->
+    <main id="tab-stocks" class="section">
+      <div class="glass">
+        <div style="color:var(--gold);font-weight:700;font-size:15px;margin-bottom:2px;">🇪🇬 <span data-i18n="stocksHeading">البورصة المصرية</span></div>
+        <div class="muted" style="font-size:12px;" data-i18n="stocksSubtitle">تابع المؤشر الرئيسي وأسهمك المفضلة. اختار لحد ١٠ أسهم من كل الأسهم المقيّدة.</div>
+      </div>
+
+      <div class="glass mt-14 egx30-card" id="egx30Card" onclick="openStockModal('egx30')">
+        <div class="egx30-top">
+          <div>
+            <div class="card-label" data-i18n="egx30Label">مؤشر EGX30</div>
+            <div class="egx30-val" id="egx30Val">—</div>
+          </div>
+          <div class="egx30-chg" id="egx30Chg">—</div>
+        </div>
+        <div class="egx30-sub muted" id="egx30Sub"></div>
+      </div>
+
+      <div class="glass mt-14">
+        <div class="list-row" style="margin:0 0 6px;">
+          <div style="font-weight:700;color:var(--gold);" data-i18n="myStocksTitle">أسهمي</div>
+          <span class="pill-badge" id="watchCount">—</span>
+        </div>
+        <div class="stock-row stock-header" id="watchHeader"></div>
+        <div id="watchList"></div>
+        <button class="gold-btn mt-14" style="width:100%;justify-content:center;" onclick="openStockPicker()" id="addStockBtn" data-i18n="addStockBtn">＋ أضف سهم</button>
+        <button class="ghost-btn mt-14" style="width:100%;justify-content:center;" onclick="resetWatch()" data-i18n="resetWatchBtn">رجّع القائمة الافتراضية</button>
+      </div>
+      <div class="muted" style="font-size:11px;margin-top:10px;text-align:center;" data-i18n="stocksSourceNote">قائمة الشركات المقيّدة من مصدر مفتوح، والأسعار من Yahoo Finance وبتتحدّث كل ساعة (ممكن تتأخر عن البورصة). القائمة بتتحفظ على جهازك.</div>
     </main>
 
     <!-- TAB 3: INSPIRATION -->
@@ -1628,7 +1672,7 @@
     <!-- TAB: FASA7NY (tourism & outings guide — replaces the old Ask-Me chat) -->
     <main id="tab-fasa7ny" class="section">
       <div class="glass">
-        <div style="color:var(--gold);font-weight:700;font-size:15px;margin-bottom:4px;">🗺️ <span data-i18n="fasa7nyHeading">فسحني — دليلك لكل أماكن مصر</span></div>
+        <div style="color:var(--gold);font-weight:700;font-size:15px;margin-bottom:4px;display:flex;align-items:center;gap:8px;"><span style="display:inline-flex"><svg viewBox="0 0 32 32" width="20" height="20" aria-hidden="true" style="display:block"><circle cx="25" cy="7.5" r="3.2" fill="var(--gold)" opacity=".9"/><path d="M1.5 26 L13 7 L24.5 26Z" fill="var(--gold)"/><path d="M13 7 L24.5 26 H13Z" fill="#000" opacity=".16"/><path d="M16 26 L23 15 L30.5 26Z" fill="var(--gold)" opacity=".72"/><rect x="0.5" y="26" width="31" height="1.8" rx=".9" fill="var(--gold)"/></svg></span><span data-i18n="fasa7nyHeading">فسحني — دليلك لكل أماكن مصر</span></div>
         <div class="muted" style="font-size:12px;margin-bottom:10px;" data-i18n="fasa7nySubtitle">اكتشف أماكن تستاهل تزورها في كل محافظات مصر، بتفاصيل الزيارة ولوكيشن جاهز على خرائط جوجل</div>
         <div style="display:flex;gap:8px;">
           <div class="pill-badge" style="flex:1;justify-content:center;font-size:12px;" id="fasa7nyStatSites">—</div>
@@ -1763,7 +1807,11 @@
       </button>
       <button class="dock-btn" data-tab="markets" onclick="switchTab('markets', this)">
         <span class="dock-icon">📈</span>
-        <span data-i18n="navMarkets">الأسعار</span>
+        <span data-i18n="navMarkets">المعادن والعملات</span>
+      </button>
+      <button class="dock-btn" data-tab="stocks" id="stocksDockBtn" style="display:none;" onclick="switchTab('stocks', this)">
+        <span class="dock-icon">📊</span>
+        <span data-i18n="stocksTile">البورصة</span>
       </button>
       <button class="dock-btn" data-tab="services" onclick="switchTab('services', this)">
         <span class="dock-icon">🏛️</span>
@@ -1782,7 +1830,7 @@
         <span data-i18n="navRemind">ذكرني</span>
       </button>
       <button class="dock-btn" data-tab="fasa7ny" onclick="switchTab('fasa7ny', this)">
-        <span class="dock-icon">🗺️</span>
+        <span class="dock-icon"><svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true" style="display:block"><circle cx="25" cy="7.5" r="3.2" fill="var(--gold)" opacity=".9"/><path d="M1.5 26 L13 7 L24.5 26Z" fill="var(--gold)"/><path d="M13 7 L24.5 26 H13Z" fill="#000" opacity=".16"/><path d="M16 26 L23 15 L30.5 26Z" fill="var(--gold)" opacity=".72"/><rect x="0.5" y="26" width="31" height="1.8" rx=".9" fill="var(--gold)"/></svg></span>
         <span data-i18n="fasa7nyTitle">فسحني</span>
       </button>
       <button class="dock-btn" data-tab="library" onclick="switchTab('library', this)">
@@ -1877,6 +1925,20 @@
         <div class="settings-group-label" data-i18n="storyArchiveLabel">اقتباسات سابقة</div>
         <div id="storyArchiveList"></div>
       </div>
+    </div>
+  </div>
+
+  <!-- EGX stock picker -->
+  <div class="modal-backdrop" id="stockPickModal" onclick="if(event.target===this) closeModal('stockPickModal')">
+    <div class="modal-sheet">
+      <div class="list-row">
+        <h3 style="margin:0;color:var(--gold);" data-i18n="stockPickTitle">اختار الأسهم</h3>
+        <button class="icon-btn" onclick="closeModal('stockPickModal')">✕</button>
+      </div>
+      <div class="muted" style="font-size:12px;margin:6px 0 8px;" id="stockPickCount"></div>
+      <input type="text" id="stockPickSearch" class="input-field" style="width:100%;" oninput="renderStockPicker()" data-i18n-placeholder="stockSearchPh" />
+      <div id="stockPickMsg" class="muted" style="font-size:12px;min-height:18px;margin-top:6px;color:var(--gold);"></div>
+      <div id="stockPickList" style="margin-top:4px;"></div>
     </div>
   </div>
 
@@ -2080,7 +2142,6 @@
       { key: 'marketsMetals',   tab: 'markets', subtab: 'metals',         ar: 'أسعار الذهب والفضة',         en: 'Gold & silver prices' },
       { key: 'marketsFx',       tab: 'markets', subtab: 'fx',             ar: 'أسعار العملات',              en: 'FX rates' },
       { key: 'marketsCalc',     tab: 'markets', subtab: 'calc',           ar: 'حاسبة الذهب',                en: 'Gold calculator' },
-      { key: 'marketsIndices',  tab: 'markets', subtab: 'indices',        ar: 'مؤشرات البورصة',             en: 'Stock indices' },
       { key: 'moreTrendingCard',tab: 'more',    elIds: ['secTrending'],   ar: 'الأكثر بحثاً',               en: 'Trending searches' }
     ];
     const defaultVisibility = {};
@@ -2526,9 +2587,10 @@
       priceChange: (JSON.parse(localStorage.getItem('elyoum_home_market') || 'null') || {}).change || {},
       homeSparks: (JSON.parse(localStorage.getItem('elyoum_home_market') || 'null') || {}).sparks || {},
       customTabs: [],
+      egxStocks: [],
       prices: Object.assign({
         gold24: 4285, gold21: 3750, gold18: 3214, goldPound: 30000, silver999: 52,
-        usd: 49.20, eur: 52.10, sar: 13.10, btcUsd: 0, btcEgp: 0,
+        usd: 49.20, eur: 52.10, sar: 13.10, gbp: 0, aed: 0, kwd: 0, chf: 0, jpy: 0, cny: 0, qar: 0, btcUsd: 0, btcEgp: 0,
         ethUsd: 0, ethEgp: 0, bnbUsd: 0, bnbEgp: 0, xrpUsd: 0, xrpEgp: 0,
         solUsd: 0, solEgp: 0, dogeUsd: 0, dogeEgp: 0, adaUsd: 0, adaEgp: 0,
         trxUsd: 0, trxEgp: 0, tonUsd: 0, tonEgp: 0, avaxUsd: 0, avaxEgp: 0
@@ -3366,6 +3428,16 @@
 
     // Small per-item sparklines shown on the Markets tab (reuses the same
     // rolling price history the server keeps for each item).
+    // Extra currencies published by the Central Bank of Egypt (key, flag, ar, en)
+    const FX_MORE = [
+      ['gbp', '🇬🇧', 'الجنيه الإسترليني', 'British Pound (GBP)'],
+      ['aed', '🇦🇪', 'الدرهم الإماراتي', 'UAE Dirham (AED)'],
+      ['kwd', '🇰🇼', 'الدينار الكويتي', 'Kuwaiti Dinar (KWD)'],
+      ['chf', '🇨🇭', 'الفرنك السويسري', 'Swiss Franc (CHF)'],
+      ['jpy', '🇯🇵', 'الين الياباني (١٠٠ ين)', 'Japanese Yen (100 JPY)'],
+      ['cny', '🇨🇳', 'اليوان الصيني', 'Chinese Yuan (CNY)'],
+      ['qar', '🇶🇦', 'الريال القطري', 'Qatari Riyal (QAR)']
+    ];
     const MARKET_SPARK_ITEMS = ['gold21', 'gold24', 'gold18', 'goldPound', 'silver999', 'usd', 'eur', 'sar'];
 
     function renderMarketSparklines() {
@@ -3394,7 +3466,7 @@
       try {
         const [{ data: prices }, { data: daily }, { data: astro }, { data: poll }, { data: indices },
                { data: newsRows }, { data: trendingRows }, { data: standingsRows }, { data: fixtureRows },
-               { data: inspireRows }, { data: customTabRows }] = await Promise.all([
+               { data: inspireRows }, { data: customTabRows }, { data: egxRows }] = await Promise.all([
           sb.from('market_prices').select('*'),
           sb.from('daily_content').select('*').eq('publish_date', todayKey).maybeSingle(),
           sb.from('astronomy_daily').select('*').eq('publish_date', todayKey).maybeSingle(),
@@ -3405,8 +3477,21 @@
           sb.from('league_standings').select('*').eq('league_key', 'egypt_premier').order('rank'),
           sb.from('sports_fixtures').select('*').order('kind').order('team_key').order('rank_in_group'),
           sb.from('inspire_quotes').select('*').order('created_at', { ascending: false }).limit(12),
-          sb.from('custom_tabs').select('*').eq('is_active', true).order('sort_order', { ascending: true })
+          sb.from('custom_tabs').select('*').eq('is_active', true).order('sort_order', { ascending: true }),
+          sb.from('egx_stocks').select('symbol,name_ar,name_en,value,open_price,change_amount,change_percent,updated_at,rank').order('rank')
         ]);
+
+        if (egxRows && egxRows.length) {
+          state.egxStocks = egxRows.map((r) => ({
+            symbol: r.symbol, nameAr: r.name_ar, nameEn: r.name_en,
+            value: r.value != null ? Number(r.value) : null,
+            open: r.open_price != null ? Number(r.open_price) : null,
+            changeAmount: r.change_amount != null ? Number(r.change_amount) : null,
+            changePercent: r.change_percent != null ? Number(r.change_percent) : null,
+            updatedAt: r.updated_at
+          }));
+          try { renderStocksPage(); } catch (e) { console.warn(e); }
+        }
 
         state.customTabs = (customTabRows || []).map((r) => ({
           slug: r.slug, icon: r.icon || '⭐',
@@ -3439,6 +3524,7 @@
             tonUsd: pick('tonUsd', state.prices.tonUsd), tonEgp: pick('tonEgp', state.prices.tonEgp),
             avaxUsd: pick('avaxUsd', state.prices.avaxUsd), avaxEgp: pick('avaxEgp', state.prices.avaxEgp)
           };
+          FX_MORE.forEach((c) => { state.prices[c[0]] = pick(c[0], state.prices[c[0]] || 0); });
           ALTCOIN_KEYS.forEach((k) => {
             const row = byKey[k + 'Usd'];
             state.altcoinChange[k] = row && row.change_percent != null ? Number(row.change_percent) : 0;
@@ -3778,7 +3864,7 @@
         horoscopesTitle: 'الأبراج اليومية', zodiacCalcBtn: 'احسب برجي', zodiacCalcEmpty: 'اختر تاريخ ميلادك الأول عشان أحسبلك برجك.', nearbyTitle: 'حولك الآن • خرائط جوجل', nearbyDesc: 'اضغط على أي خدمة لفتح أقرب مكان لك مباشرة عبر خرائط جوجل:', navNearbyFood: 'حواليك', fasa7nyTitle: 'فسحني',
         fasa7nyHeading: 'فسحني — دليلك لكل أماكن مصر', fasa7nySubtitle: 'اكتشف أماكن تستاهل تزورها في كل محافظات مصر، بتفاصيل الزيارة ولوكيشن جاهز على خرائط جوجل',
         fasa7nySearchPlaceholder: 'دور على مكان، منطقة، أو نوع رحلة...', fasa7nyShowMore: 'عرض المزيد',
-        navHome: 'اليوم', navLibrary: 'مكتبة اليوم', navMarkets: 'الأسعار', navInspire: 'عالم الإلهام', navPrayer: 'الصلاة', navMore: 'آخر الأحداث', navWeather: 'الطقس', shareBtn: 'مشاركة',
+        navHome: 'اليوم', navLibrary: 'مكتبة اليوم', navMarkets: 'المعادن والعملات', navInspire: 'عالم الإلهام', navPrayer: 'الصلاة', navMore: 'آخر الأحداث', navWeather: 'الطقس', shareBtn: 'مشاركة',
         launcherTitle: 'معلوماتك اليومية', launcherSubtitle: 'كل المعلومات المهمة في مكان واحد',
         nextPrayerLabel: 'الصلاة القادمة', prayerTimesTitle: 'مواقيت الصلاة اليوم • القاهرة',
         prayerSourceNote: 'البيانات محدّثة تلقائيًا كل يوم من AlAdhan (مصدر مفتوح ومجاني) بطريقة حساب الهيئة المصرية العامة للمساحة',
@@ -3811,7 +3897,7 @@
         remindCardSub: 'مهامك وتذكيراتك وملاحظاتك',
         ideaLogCardTitle: 'سجل أفكارك', prayerTimesCardTitle: 'مواقيت الصلاة',
         btcLabelShort: 'بيتكوين', egx30Label: 'مؤشر EGX30',
-        homeCardsHint: 'اضغط مطولًا على أي كارت لتغييره', qiblaTile: 'القبلة', qiblaRefineBtn: '📍 دقّق الاتجاه من موقعي وشغّل البوصلة الحية', personTypeLbl: 'الوصف', nearbyTitleShort: 'حولك الآن', libTabTop200: 'موسوعة الشخصيات التاريخية', libTop200Desc: 'قاعدة بيانات موحّدة لأشهر الشخصيات في التاريخ: أشهر ٢٠٠ شخصية + إضافات جديدة، مصنّفة في ١٣ مسار. لكل شخصية بطاقة هوية، ونبذة، وإنجازات، وأثر تاريخي، ودرس مستفاد، ومقولة.', pdbEraLbl: 'العصر', pdbRegionLbl: 'المنطقة', pdbSortLbl: 'الترتيب', pdbClear: 'مسح الفلاتر ✕', personLessonLbl: 'الدرس المستفاد', personBioLbl: 'نبذة ومسيرة الحياة', personAchLbl: 'أبرز الإنجازات والإسهامات', personLegacyLbl: 'الأثر التاريخي والإرث الإنساني', libCatLabel: 'التصنيف', libCatAll: 'عرض الكل', libTabScience: 'اكتشافات وعلماء العصر الحديث', libScienceDesc: 'أهم الاكتشافات والاختراعات من سنة ١٨٥٠ لحد النهارده، وسير علماء العصر الحديث (الحاصلين على نوبل وجائزة تورنج وميدالية فيلدز، وعلماء عرب). المحتوى من ويكيبيديا وويكي داتا وبيتحدّث كل ١٢ ساعة من غير تكرار.', sciAll: 'الكل', sciDiscoveries: 'اكتشافات واختراعات', sciScientists: 'علماء عالميين', sciArab: 'علماء عرب', libHeroSub: 'قصص نجاح وتجارب وشخصيات ملهمة، كلها في مكان واحد', libStoriesWord: 'قصة', libFeaturedLabel: 'قصة اليوم المختارة', libSearchPh: 'دوّر على قصة أو شخصية…', libNoResults: 'مفيش قصص بالكلمة دي في القسم ده', inspireCardTitle: 'إلهام اليوم', storyKicker: 'قصة نجاح', storyRenewNote: 'تتجدد كل ١٢ ساعة', moreStoriesBtn: 'مكتبة القصص', libTabSuccess: 'قصص نجاح متجددة', libSuccessDesc: 'قصص نجاح حقيقية من مصادر مفتوحة (ويكيبيديا عربي وإنجليزي عن طريق ويكي داتا). بتتضاف قصص جديدة كل ١٢ ساعة ومفيش قصة بتتكرر.', weatherMore: 'الساعات الجاية', tickerLabel: 'آخر الأحداث', homeOrderLabel: 'ترتيب أقسام اليوم', homeOrderHint: 'اسحب القسم من ⠿ لفوق أو لتحت، أو استخدم الأسهم.', homeOrderReset: 'رجّع الترتيب الافتراضي', homeCardPickTitle: 'اختار اللي يظهر في الكارت', homeCardPickSub: 'الاختيار بيتحفظ على جهازك. لو اخترت حاجة موجودة في كارت تاني، الكارتين هيبدّلوا مكانهم.', homeCardReset: 'رجّع الكروت الافتراضية',
+        homeCardsHint: 'اضغط مطولًا على أي كارت لتغييره', stocksTile: 'البورصة', stocksHeading: 'البورصة المصرية', stocksSubtitle: 'تابع المؤشر الرئيسي وأسهمك المفضلة. اختار لحد ١٠ أسهم من كل الأسهم المقيّدة.', myStocksTitle: 'أسهمي', addStockBtn: '＋ أضف سهم', resetWatchBtn: 'رجّع القائمة الافتراضية', stocksSourceNote: 'قائمة الشركات المقيّدة من مصدر مفتوح، والأسعار من Yahoo Finance وبتتحدّث كل ساعة (ممكن تتأخر عن البورصة). القائمة بتتحفظ على جهازك.', stockPickTitle: 'اختار الأسهم', stockSearchPh: 'دوّر بالاسم أو الرمز (مثلاً COMI أو التجاري)', fxMoreTitle: 'عملات أخرى معتمدة في البنك المركزي المصري', fxSourceNote: 'الأسعار بالجنيه المصري، محدّثة كل ساعة من مصادر مفتوحة (متوسط سعر السوق، وليست أسعار شراء وبيع البنوك)', qiblaTile: 'القبلة', qiblaRefineBtn: '📍 دقّق الاتجاه من موقعي وشغّل البوصلة الحية', personTypeLbl: 'الوصف', nearbyTitleShort: 'حولك الآن', libTabTop200: 'موسوعة الشخصيات التاريخية', libTop200Desc: 'قاعدة بيانات موحّدة لأشهر الشخصيات في التاريخ: أشهر ٢٠٠ شخصية + إضافات جديدة، مصنّفة في ١٣ مسار. لكل شخصية بطاقة هوية، ونبذة، وإنجازات، وأثر تاريخي، ودرس مستفاد، ومقولة.', pdbEraLbl: 'العصر', pdbRegionLbl: 'المنطقة', pdbSortLbl: 'الترتيب', pdbClear: 'مسح الفلاتر ✕', personLessonLbl: 'الدرس المستفاد', personBioLbl: 'نبذة ومسيرة الحياة', personAchLbl: 'أبرز الإنجازات والإسهامات', personLegacyLbl: 'الأثر التاريخي والإرث الإنساني', libCatLabel: 'التصنيف', libCatAll: 'عرض الكل', libTabScience: 'اكتشافات وعلماء العصر الحديث', libScienceDesc: 'أهم الاكتشافات والاختراعات من سنة ١٨٥٠ لحد النهارده، وسير علماء العصر الحديث (الحاصلين على نوبل وجائزة تورنج وميدالية فيلدز، وعلماء عرب). المحتوى من ويكيبيديا وويكي داتا وبيتحدّث كل ١٢ ساعة من غير تكرار.', sciAll: 'الكل', sciDiscoveries: 'اكتشافات واختراعات', sciScientists: 'علماء عالميين', sciArab: 'علماء عرب', libHeroSub: 'قصص نجاح وتجارب وشخصيات ملهمة، كلها في مكان واحد', libStoriesWord: 'قصة', libFeaturedLabel: 'قصة اليوم المختارة', libSearchPh: 'دوّر على قصة أو شخصية…', libNoResults: 'مفيش قصص بالكلمة دي في القسم ده', inspireCardTitle: 'إلهام اليوم', storyKicker: 'قصة نجاح', storyRenewNote: 'تتجدد كل ١٢ ساعة', moreStoriesBtn: 'مكتبة القصص', libTabSuccess: 'قصص نجاح متجددة', libSuccessDesc: 'قصص نجاح حقيقية من مصادر مفتوحة (ويكيبيديا عربي وإنجليزي عن طريق ويكي داتا). بتتضاف قصص جديدة كل ١٢ ساعة ومفيش قصة بتتكرر.', weatherMore: 'الساعات الجاية', tickerLabel: 'آخر الأحداث', homeOrderLabel: 'ترتيب أقسام اليوم', homeOrderHint: 'اسحب القسم من ⠿ لفوق أو لتحت، أو استخدم الأسهم.', homeOrderReset: 'رجّع الترتيب الافتراضي', homeCardPickTitle: 'اختار اللي يظهر في الكارت', homeCardPickSub: 'الاختيار بيتحفظ على جهازك. لو اخترت حاجة موجودة في كارت تاني، الكارتين هيبدّلوا مكانهم.', homeCardReset: 'رجّع الكروت الافتراضية',
         importantNumbersTitle: 'أرقام تهمك',
         moreNews: 'الأخبار', moreSports: 'الرياضة', moreServices: 'الخدمات', moreOpportunities: 'الفرص',
         newsEgypt: 'أخبار مصر', newsWorld: 'أخبار العالم', sportsNewsTitle: 'آخر أخبار الرياضة • الأهلي والزمالك أولاً', leagueTable: 'ترتيب الدوري المصري الممتاز',
@@ -4069,7 +4155,7 @@
         horoscopesTitle: 'Daily Horoscopes', zodiacCalcBtn: 'Find My Sign', zodiacCalcEmpty: 'Pick your birth date first so I can work out your sign.', nearbyTitle: 'Nearby • Google Maps', nearbyDesc: 'Tap any service to open the nearest location directly in Google Maps:', navNearbyFood: 'Around You', fasa7nyTitle: 'Fasa7ny',
         fasa7nyHeading: 'Fasa7ny — Your Guide to All of Egypt', fasa7nySubtitle: 'Discover worthwhile places to visit across every governorate in Egypt, with visit details and a ready Google Maps location',
         fasa7nySearchPlaceholder: 'Search a place, area, or trip type...', fasa7nyShowMore: 'Show more',
-        navHome: 'Today', navLibrary: "Today's Library", navMarkets: 'Markets', navInspire: 'Inspiration', navPrayer: 'Prayer', navMore: 'Latest Events', navWeather: 'Weather', shareBtn: 'Share',
+        navHome: 'Today', navLibrary: "Today's Library", navMarkets: 'Metals & FX', navInspire: 'Inspiration', navPrayer: 'Prayer', navMore: 'Latest Events', navWeather: 'Weather', shareBtn: 'Share',
         launcherTitle: 'Your Daily Info', launcherSubtitle: 'Everything important, in one place',
         nextPrayerLabel: 'Next Prayer', prayerTimesTitle: "Today's Prayer Times • Cairo",
         prayerSourceNote: 'Auto-updated daily from AlAdhan (free, open source), using the Egyptian General Authority of Survey method',
@@ -4102,7 +4188,7 @@
         remindCardSub: 'Your tasks, reminders and notes',
         ideaLogCardTitle: 'Your Idea Log', prayerTimesCardTitle: 'Prayer Times',
         btcLabelShort: 'Bitcoin', egx30Label: 'EGX30 Index',
-        homeCardsHint: 'Press and hold any card to change it', qiblaTile: 'Qibla', qiblaRefineBtn: '📍 Refine from my location & start the live compass', personTypeLbl: 'Type', nearbyTitleShort: 'Around you now', libTabTop200: 'Historical figures database', libTop200Desc: 'A unified database of history’s most notable people — the famous 200 plus new additions, in 13 tracks — each with an ID card, biography, achievements, legacy, lesson and a quote (Arabic text).', pdbEraLbl: 'Period', pdbRegionLbl: 'Region', pdbSortLbl: 'Sort', pdbClear: 'Clear filters ✕', personLessonLbl: 'Lesson learned', personBioLbl: 'Biography', personAchLbl: 'Key achievements', personLegacyLbl: 'Historical legacy', libCatLabel: 'Category', libCatAll: 'Show all', libTabScience: 'Modern discoveries & scientists', libScienceDesc: 'Major discoveries and inventions since 1850, plus modern scientists (Nobel, Turing and Fields laureates, and Arab scientists). From Wikipedia and Wikidata, refreshed every 12 hours with no repeats.', sciAll: 'All', sciDiscoveries: 'Discoveries & inventions', sciScientists: 'Global scientists', sciArab: 'Arab scientists', libHeroSub: 'Success stories, experiences and inspiring people in one place', libStoriesWord: 'stories', libFeaturedLabel: "Today's featured story", libSearchPh: 'Search a story or a person…', libNoResults: 'No stories match that word in this section', inspireCardTitle: 'Daily Inspiration', storyKicker: 'Success story', storyRenewNote: 'New every 12 hours', moreStoriesBtn: 'Story library', libTabSuccess: 'Fresh success stories', libSuccessDesc: 'Real success stories from open sources (Arabic and English Wikipedia via Wikidata). New stories are added every 12 hours, never repeated.', weatherMore: 'Next hours', tickerLabel: 'Latest', homeOrderLabel: 'Order of Today sections', homeOrderHint: 'Drag a section by ⠿ up or down, or use the arrows.', homeOrderReset: 'Restore default order', homeCardPickTitle: 'Choose what this card shows', homeCardPickSub: 'Saved on this device. Picking an item already on another card swaps the two.', homeCardReset: 'Restore default cards',
+        homeCardsHint: 'Press and hold any card to change it', stocksTile: 'Stocks', stocksHeading: 'Egyptian Exchange', stocksSubtitle: 'Follow the main index and your favourite stocks. Pick up to 10 from every listed company.', myStocksTitle: 'My stocks', addStockBtn: '＋ Add a stock', resetWatchBtn: 'Restore default list', stocksSourceNote: 'Listed companies come from an open source; prices from Yahoo Finance, refreshed hourly (may lag the exchange). Your list is saved on this device.', stockPickTitle: 'Choose stocks', stockSearchPh: 'Search by name or ticker (e.g. COMI)', fxMoreTitle: 'More currencies published by the Central Bank of Egypt', fxSourceNote: 'Prices in EGP, refreshed hourly from open sources (mid-market rates, not bank buy/sell rates)', qiblaTile: 'Qibla', qiblaRefineBtn: '📍 Refine from my location & start the live compass', personTypeLbl: 'Type', nearbyTitleShort: 'Around you now', libTabTop200: 'Historical figures database', libTop200Desc: 'A unified database of history’s most notable people — the famous 200 plus new additions, in 13 tracks — each with an ID card, biography, achievements, legacy, lesson and a quote (Arabic text).', pdbEraLbl: 'Period', pdbRegionLbl: 'Region', pdbSortLbl: 'Sort', pdbClear: 'Clear filters ✕', personLessonLbl: 'Lesson learned', personBioLbl: 'Biography', personAchLbl: 'Key achievements', personLegacyLbl: 'Historical legacy', libCatLabel: 'Category', libCatAll: 'Show all', libTabScience: 'Modern discoveries & scientists', libScienceDesc: 'Major discoveries and inventions since 1850, plus modern scientists (Nobel, Turing and Fields laureates, and Arab scientists). From Wikipedia and Wikidata, refreshed every 12 hours with no repeats.', sciAll: 'All', sciDiscoveries: 'Discoveries & inventions', sciScientists: 'Global scientists', sciArab: 'Arab scientists', libHeroSub: 'Success stories, experiences and inspiring people in one place', libStoriesWord: 'stories', libFeaturedLabel: "Today's featured story", libSearchPh: 'Search a story or a person…', libNoResults: 'No stories match that word in this section', inspireCardTitle: 'Daily Inspiration', storyKicker: 'Success story', storyRenewNote: 'New every 12 hours', moreStoriesBtn: 'Story library', libTabSuccess: 'Fresh success stories', libSuccessDesc: 'Real success stories from open sources (Arabic and English Wikipedia via Wikidata). New stories are added every 12 hours, never repeated.', weatherMore: 'Next hours', tickerLabel: 'Latest', homeOrderLabel: 'Order of Today sections', homeOrderHint: 'Drag a section by ⠿ up or down, or use the arrows.', homeOrderReset: 'Restore default order', homeCardPickTitle: 'Choose what this card shows', homeCardPickSub: 'Saved on this device. Picking an item already on another card swaps the two.', homeCardReset: 'Restore default cards',
         importantNumbersTitle: 'Important Numbers',
         moreNews: 'News', moreSports: 'Sports', moreServices: 'Services', moreOpportunities: 'Opportunities',
         newsEgypt: 'Egypt News', newsWorld: 'World News', sportsNewsTitle: 'Latest Sports News • Al Ahly & Zamalek first', leagueTable: 'Egyptian Premier League Table',
@@ -4239,6 +4325,8 @@
       document.getElementById('mSilver').textContent = `${fmtNum(p.silver999)} ${u}`;
       document.getElementById('mBtcEgp').textContent = p.btcEgp ? `${fmtNum(p.btcEgp)} ${u}` : '—';
       document.getElementById('mBtcUsd').textContent = p.btcUsd ? `$${fmtNum(p.btcUsd)}` : '—';
+      renderFxMore();
+      renderStocksPage();
       renderHomeCards();
       renderGreeting(true);
       renderWeatherHourly();
@@ -5003,7 +5091,7 @@
     }
 
     function switchMarketTab(id, btn) {
-      ['metals', 'fx', 'calc', 'indices', 'crypto'].forEach(k => {
+      ['metals', 'fx', 'calc', 'crypto'].forEach(k => {
         document.getElementById('m-' + k).style.display = k === id ? 'block' : 'none';
       });
       document.querySelectorAll('#tab-markets .sub-tab').forEach(b => b.classList.remove('active'));
@@ -5077,8 +5165,147 @@
     function closeStoryModal() { closeModal('storyModal'); }
 
     // --- Stock detail modal (opened instead of navigating to an external link) ---
+    // ===== Egyptian Exchange page: EGX30 row + user watchlist (max 10) =====
+    const WATCH_MAX = 10;
+    const WATCH_DEFAULT = ['COMI', 'ETEL', 'SWDY', 'TMGH', 'HRHO', 'EFID', 'ABUK', 'EAST', 'FWRY', 'ORAS'];
+    function getWatch() {
+      try {
+        const a = JSON.parse(localStorage.getItem('elyoum_watchlist') || 'null');
+        if (Array.isArray(a)) return a.filter((x) => typeof x === 'string').slice(0, WATCH_MAX);
+      } catch {}
+      return WATCH_DEFAULT.slice();
+    }
+    function setWatch(a) { try { localStorage.setItem('elyoum_watchlist', JSON.stringify(a)); } catch {} }
+    function egxPriceTxt(n) { return n == null ? '—' : fmtNum(Number(n).toFixed(2)); }
+    function egxPctHtml(pct) {
+      if (pct == null) return '<span class="stock-change muted">—</span>';
+      return '<span class="stock-change ' + (pct >= 0 ? 'trend-up' : 'trend-down') + '">' + (pct >= 0 ? '+' : '') + fmtNum(pct.toFixed(2)) + '%</span>';
+    }
+    function renderStocksPage() {
+      const wrap = document.getElementById('watchList');
+      if (!wrap) return;
+      const isAr = state.lang === 'ar';
+      // EGX30 gets a row of its own, outside the stocks table
+      const ix = (state.indices || []).find((x) => x.key === 'egx30');
+      if (ix) {
+        document.getElementById('egx30Val').textContent = fmtNum(Number(ix.value).toFixed(2));
+        const chg = document.getElementById('egx30Chg');
+        const pct = ix.changePercent || 0;
+        chg.textContent = (pct >= 0 ? '+' : '') + fmtNum(pct.toFixed(2)) + '%';
+        chg.className = 'egx30-chg ' + (pct >= 0 ? 'trend-up' : 'trend-down');
+        document.getElementById('egx30Sub').textContent = (isAr ? 'سعر الفتح: ' : 'Open: ') + (ix.open != null ? fmtNum(Number(ix.open).toFixed(2)) : '—');
+      }
+      const watch = getWatch();
+      const bySym = Object.fromEntries((state.egxStocks || []).map((x) => [x.symbol, x]));
+      document.getElementById('watchCount').textContent = fmtNum(watch.length) + ' / ' + fmtNum(WATCH_MAX);
+      const hdr = document.getElementById('watchHeader');
+      hdr.innerHTML = '<span class="stock-name stock-head-label">' + (isAr ? 'السهم' : 'Stock') + '</span><span class="stock-metric stock-head-label">' + (isAr ? 'السعر' : 'Price') + '</span><span class="stock-change stock-head-label">' + (isAr ? 'التغير' : 'Chg%') + '</span><span style="width:26px"></span>';
+      hdr.style.display = watch.length ? 'flex' : 'none';
+      wrap.innerHTML = '';
+      if (!watch.length) {
+        wrap.innerHTML = '<div class="wl-empty">' + (isAr ? 'القائمة فاضية. دوس «أضف سهم» علشان تختار أسهمك.' : 'Your list is empty. Tap “Add a stock” to choose.') + '</div>';
+      }
+      watch.forEach((sym) => {
+        const st = bySym[sym];
+        const row = document.createElement('div');
+        row.className = 'wl-row';
+        const nm = st ? (isAr ? (st.nameAr || st.nameEn) : st.nameEn) : sym;
+        row.innerHTML = '<div class="wl-name"><b></b><small></small></div><span class="stock-metric">' + (st ? egxPriceTxt(st.value) : '—') + '</span>' + (st ? egxPctHtml(st.changePercent) : '<span class="stock-change muted">—</span>') + '<button class="wl-x" aria-label="remove">✕</button>';
+        row.querySelector('b').textContent = nm;
+        row.querySelector('small').textContent = sym;
+        row.onclick = () => { if (st && st.value != null) openStockModal(sym); };
+        row.querySelector('.wl-x').onclick = (e) => { e.stopPropagation(); removeWatch(sym); };
+        wrap.appendChild(row);
+      });
+      const addBtn = document.getElementById('addStockBtn');
+      if (addBtn) addBtn.style.opacity = watch.length >= WATCH_MAX ? '0.75' : '1';
+      if (document.getElementById('stockPickModal') && document.getElementById('stockPickModal').classList.contains('open')) renderStockPicker();
+    }
+    function removeWatch(sym) { setWatch(getWatch().filter((x) => x !== sym)); renderStocksPage(); }
+    function resetWatch() { setWatch(WATCH_DEFAULT.slice()); renderStocksPage(); }
+    function openStockPicker() {
+      document.getElementById('stockPickSearch').value = '';
+      document.getElementById('stockPickMsg').textContent = '';
+      openModal('stockPickModal');
+      renderStockPicker();
+    }
+    function toggleWatch(sym) {
+      const isAr = state.lang === 'ar';
+      const w = getWatch();
+      const msg = document.getElementById('stockPickMsg');
+      if (w.includes(sym)) { setWatch(w.filter((x) => x !== sym)); msg.textContent = ''; }
+      else if (w.length >= WATCH_MAX) { msg.textContent = isAr ? 'وصلت للحد الأقصى (١٠ أسهم). احذف سهم الأول علشان تضيف غيره.' : 'You reached the 10-stock limit. Remove one first.'; return; }
+      else { w.push(sym); setWatch(w); msg.textContent = ''; }
+      renderStocksPage();
+    }
+    function renderStockPicker() {
+      const isAr = state.lang === 'ar';
+      const list = document.getElementById('stockPickList');
+      if (!list) return;
+      const q = normalizeAr(document.getElementById('stockPickSearch').value || '').toLowerCase();
+      const w = getWatch();
+      document.getElementById('stockPickCount').textContent = (isAr ? 'اخترت ' : 'Selected ') + fmtNum(w.length) + (isAr ? ' من ' : ' of ') + fmtNum(WATCH_MAX) + (isAr ? ' • عدد الأسهم المقيّدة: ' : ' • listed: ') + fmtNum((state.egxStocks || []).length);
+      let items = state.egxStocks || [];
+      if (!items.length) { list.innerHTML = '<div class="wl-empty">' + (isAr ? 'جاري تحميل قائمة الأسهم…' : 'Loading the stock list…') + '</div>'; return; }
+      if (q) items = items.filter((x) => normalizeAr((x.nameAr || '') + ' ' + x.nameEn + ' ' + x.symbol).toLowerCase().includes(q));
+      list.innerHTML = '';
+      if (!items.length) { list.innerHTML = '<div class="wl-empty">' + (isAr ? 'مفيش سهم بالاسم ده' : 'No match') + '</div>'; return; }
+      items.slice(0, 80).forEach((st) => {
+        const on = w.includes(st.symbol);
+        const row = document.createElement('div');
+        row.className = 'wl-row pick-row';
+        row.innerHTML = '<div class="wl-name"><b></b><small></small></div><span class="stock-metric">' + egxPriceTxt(st.value) + '</span>' + egxPctHtml(st.changePercent) + '<button class="wl-add' + (on ? ' on' : '') + '">' + (on ? '✓' : '＋') + '</button>';
+        row.querySelector('b').textContent = isAr ? (st.nameAr || st.nameEn) : st.nameEn;
+        row.querySelector('small').textContent = st.symbol;
+        row.onclick = () => toggleWatch(st.symbol);
+        list.appendChild(row);
+      });
+      if (items.length > 80) {
+        const more = document.createElement('div');
+        more.className = 'wl-empty';
+        more.textContent = (isAr ? 'اكتب في البحث علشان تضيّق النتائج (' : 'Type to narrow down (') + fmtNum(items.length) + (isAr ? ' سهم)' : ' stocks)');
+        list.appendChild(more);
+      }
+    }
+
+    // 7 extra Central Bank of Egypt currencies in the FX sub-tab
+    function renderFxMore() {
+      const wrap = document.getElementById('fxMoreList');
+      if (!wrap) return;
+      const isAr = state.lang === 'ar';
+      const u = i18n[state.lang].currencyUnit;
+      wrap.innerHTML = '';
+      FX_MORE.forEach((c, i) => {
+        const v = state.prices[c[0]];
+        const pct = state.priceChange ? state.priceChange[c[0]] : null;
+        const row = document.createElement('div');
+        row.className = 'list-row';
+        if (i > 0) row.style.borderTop = '1px solid var(--white-3)';
+        const left = document.createElement('span');
+        left.textContent = c[1] + ' ' + (isAr ? c[2] : c[3]);
+        const right = document.createElement('div');
+        right.style.cssText = 'display:flex;align-items:center;gap:8px;';
+        right.innerHTML = '<div style="text-align:end"><strong style="color:var(--gold);">' + (v ? fmtNum(v, { minimumFractionDigits: 2 }) + ' ' + u : '—') + '</strong>' + (pct != null && v ? '<div class="' + (pct >= 0 ? 'trend-up' : 'trend-down') + '" style="font-size:10.5px;">' + (pct >= 0 ? '+' : '') + fmtNum(Number(pct).toFixed(2)) + '%</div>' : '') + '</div><button class="icon-btn" style="width:28px;height:28px;">🔔</button>';
+        right.querySelector('button').onclick = () => openPriceAlertModal(c[0], c[2], c[3], v);
+        row.appendChild(left);
+        row.appendChild(right);
+        wrap.appendChild(row);
+      });
+    }
+
     function openStockModal(key) {
-      const idx = (state.indices || []).find(s => s.key === key);
+      let idx = (state.indices || []).find(s => s.key === key);
+      if (!idx) {
+        const e = (state.egxStocks || []).find(x => x.symbol === key);
+        if (e && e.value != null) {
+          idx = {
+            key: e.symbol, nameAr: (e.nameAr || e.nameEn) + ' (' + e.symbol + ')', nameEn: e.nameEn + ' (' + e.symbol + ')',
+            open: e.open, value: e.value, changePercent: e.changePercent != null ? e.changePercent : 0,
+            changeAmount: e.changeAmount, updatedAt: e.updatedAt, sourceName: 'Yahoo Finance',
+            url: 'https://finance.yahoo.com/quote/' + encodeURIComponent(e.symbol + '.CA')
+          };
+        }
+      }
       if (!idx) return;
       const isAr = state.lang === 'ar';
       const fmtPrice = (n) => fmtNum(Number(n).toFixed(n < 10 ? 2 : (n < 1000 ? 2 : 0)));
@@ -5218,8 +5445,14 @@
       priceRows.forEach(([key, label]) => {
         idx.push({ title: label, subtitle: isAr ? 'الأسعار' : 'Markets', tab: 'markets', subtab: (key === 'usd' || key === 'eur' || key === 'sar') ? 'fx' : 'metals' });
       });
+      FX_MORE.forEach((c) => {
+        idx.push({ title: isAr ? c[2] : c[3], subtitle: isAr ? 'المعادن والعملات' : 'Metals & FX', tab: 'markets', subtab: 'fx' });
+      });
       state.indices.forEach((ix) => {
-        idx.push({ title: isAr ? ix.nameAr : ix.nameEn, subtitle: isAr ? 'مؤشرات البورصة' : 'Market indices', tab: 'markets', subtab: 'indices' });
+        idx.push({ title: isAr ? ix.nameAr : ix.nameEn, subtitle: isAr ? 'البورصة' : 'Stocks', tab: 'stocks' });
+      });
+      (state.egxStocks || []).forEach((st) => {
+        idx.push({ title: (isAr ? (st.nameAr || st.nameEn) : st.nameEn) + ' (' + st.symbol + ')', subtitle: isAr ? 'البورصة' : 'Stocks', tab: 'stocks', kw: st.symbol + ' ' + (st.nameAr || '') + ' ' + st.nameEn });
       });
       [...state.news.egypt, ...state.news.world].forEach((n) => {
         idx.push({ title: n.title, subtitle: n.source_name, tab: 'more', subtab: 'news', url: n.link });
