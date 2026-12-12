@@ -1,4 +1,4 @@
-const CACHE_NAME = 'elyoum-live-v88';
+const CACHE_NAME = 'elyoum-live-v89';
 const ASSETS = [
   '/',
   '/index.html',
