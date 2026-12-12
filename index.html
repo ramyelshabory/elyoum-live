@@ -872,6 +872,7 @@
     .lib-filter { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 0 10px; }
     .lib-filter::-webkit-scrollbar { display: none; }
     .lib-filter button { flex: 0 0 auto; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--gold-border); background: transparent; color: var(--muted); font-family: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+    .lib-topics { margin-bottom: 12px; }
     .lib-filter button.active { background: var(--gold-soft); color: var(--gold); border-color: var(--gold); }
     .pdb-scope { display: flex; gap: 6px; margin: 0 0 10px; overflow-x: auto; scrollbar-width: none; }
     .pdb-scope::-webkit-scrollbar { display: none; }
@@ -4510,6 +4511,7 @@
         const list = t[listKey] || [];
         wrap.innerHTML = list.map((st, i) => libCardHtml({
           title: st.title, teaser: st.teaser,
+          topic: topicOfText(st.title + ' ' + st.teaser),
           meta: st.source || (isAr ? 'محتوى أصلي' : 'Original'),
           mins: readMinutes(st.body),
           onclick: `openLibraryStoryModal('${listKey}', ${i})`
@@ -5821,6 +5823,7 @@
       wrap.innerHTML = list.map((s) => libCardHtml({
         title: isAr ? s.name_ar : (s.name_en || s.name_ar),
         role: roleLabel(roleFromStory(s)),
+        topic: topicOfRole(roleFromStory(s)),
         teaser: (isAr ? s.summary_ar : (s.summary_en || s.summary_ar)) || (isAr ? s.desc_ar : s.desc_en) || '',
         tag: (isAr ? s.desc_ar : (s.desc_en || s.desc_ar)) || '',
         meta: isAr ? 'ويكيبيديا' : 'Wikipedia',
@@ -5851,6 +5854,7 @@
       wrap.innerHTML = list.map((s) => libCardHtml({
         title: isAr ? s.name_ar : (s.name_en || s.name_ar),
         role: roleLabel(roleFromStory(s)),
+        topic: topicOfRole(roleFromStory(s)),
         teaser: (isAr ? s.summary_ar : (s.summary_en || s.summary_ar)) || '',
         tag: (isAr ? s.desc_ar : (s.desc_en || s.desc_ar)) || '',
         meta: (isAr ? 'ويكيبيديا' : 'Wikipedia') + (s.year ? ' • ' + storyYearLabel(s) : ''),
@@ -6133,7 +6137,7 @@
       const isAr = state.lang === 'ar';
       const initial = o.avatar || String(o.title || '?').trim().charAt(0);
       const mins = o.mins ? `<span>⏱ ${isAr ? fmtNum(o.mins) + ' د' : o.mins + ' min'}</span>` : '';
-      return `<button class="lib-card" onclick="${o.onclick}" data-q="${escapeHtml(((o.title || '') + ' ' + (o.teaser || '') + ' ' + (o.tag || '') + ' ' + (o.role || '')).toLowerCase())}">
+      return `<button class="lib-card" onclick="${o.onclick}" data-topic="${o.topic || ''}" data-q="${escapeHtml(((o.title || '') + ' ' + (o.teaser || '') + ' ' + (o.tag || '') + ' ' + (o.role || '')).toLowerCase())}">
           <span class="lib-av">${escapeHtml(initial)}</span>
           <span class="lib-body">
             <span class="lib-title">${escapeHtml(o.title || '')}${o.isNew ? `<span class="lib-new">${isAr ? 'جديد' : 'New'}</span>` : ''}</span>
@@ -6145,6 +6149,60 @@
           <span class="lib-arrow">${isAr ? '‹' : '›'}</span>
         </button>`;
     }
+    // ===== Library topic filters (المجال) for the story panels =====
+    const LIB_TOPICS = [
+      { id: 'business', icon: '💼', ar: 'ريادة وأعمال', en: 'Business' },
+      { id: 'science', icon: '🔬', ar: 'علوم وتقنية', en: 'Science & tech' },
+      { id: 'arts', icon: '🎨', ar: 'أدب وفن', en: 'Arts & letters' },
+      { id: 'leaders', icon: '👑', ar: 'قيادة وسياسة', en: 'Leadership' },
+      { id: 'sports', icon: '🏅', ar: 'رياضة', en: 'Sports' },
+      { id: 'life', icon: '🌱', ar: 'إنسانيات ودروس حياة', en: 'Life lessons' }
+    ];
+    const TOPIC_BY_ROLE = {
+      entrepreneur: 'business', economist: 'business', tech: 'science', scientist: 'science', mathematician: 'science', inventor: 'science',
+      astronaut: 'science', physician: 'science', discovery: 'science', psychologist: 'science', sociologist: 'science', explorer: 'science',
+      writer: 'arts', poet: 'arts', artist: 'arts', musician: 'arts', architect: 'arts', filmmaker: 'arts', historian: 'arts', media: 'arts',
+      king: 'leaders', military: 'leaders', politician: 'leaders', reformer: 'leaders', athlete: 'sports', aviator: 'science',
+      philosopher: 'life', prophet: 'life', religious: 'life', educator: 'life', humanitarian: 'life'
+    };
+    const topicOfRole = (r) => TOPIC_BY_ROLE[r] || 'life';
+    function topicOfText(txt) {
+      const d = String(txt || '').toLowerCase();
+      const rules = [
+        ['sports', /رياض|لاعب|كرة|بطولة|أولمب|athlete|olympic|football|champion/],
+        ['business', /شركة|مؤسس|ريادة|رائد أعمال|تجار|استثمار|مشروع|أعمال|منصة|متجر|startup|founder|company|business|invest|brand/],
+        ['science', /عالم|علم|اختراع|اكتشاف|تقني|برمج|حاسوب|فضاء|طب|فيزياء|كيمياء|مهندس|science|invent|tech|software|space|medic|engineer|discover/],
+        ['arts', /أديب|شاعر|رواية|كاتب|فنان|موسيق|رسم|سينما|فيلم|writer|poet|novel|artist|music|film/],
+        ['leaders', /قائد|رئيس|ملك|زعيم|حرب|سياس|حاكم|جيش|ثورة|leader|president|king|war|political|army/]
+      ];
+      for (const [id, re] of rules) if (re.test(d)) return id;
+      return 'life';
+    }
+    const TOPIC_PANELS = { success: 'successStoryList', science: 'scienceStoryList', experiences: 'experienceLibraryList', personalities: 'personalityLibraryList', real: 'realStoryLibraryList', stories: 'storyLibraryList' };
+    state.libTopic = state.libTopic || {};
+    function setLibTopic(panel, id) { state.libTopic[panel] = (state.libTopic[panel] === id) ? '' : id; renderTopicBars(); filterLibrary(); }
+    function renderTopicBars() {
+      const isAr = state.lang === 'ar';
+      Object.entries(TOPIC_PANELS).forEach(([panel, listId]) => {
+        const list = document.getElementById(listId);
+        if (!list) return;
+        let bar = document.getElementById('topicBar-' + panel);
+        if (!bar) {
+          bar = document.createElement('div');
+          bar.className = 'lib-filter lib-topics';
+          bar.id = 'topicBar-' + panel;
+          list.parentNode.insertBefore(bar, list);
+        }
+        const cards = [...list.querySelectorAll('.lib-card')];
+        const cur = state.libTopic[panel] || '';
+        const N = (n) => (isAr ? arabicDigits(n) : n);
+        const chips = LIB_TOPICS.map((tp) => ({ tp, n: cards.filter((c) => c.dataset.topic === tp.id).length })).filter((x) => x.n || cur === x.tp.id);
+        bar.style.display = chips.length > 1 ? '' : 'none';
+        bar.innerHTML = `<button class="${cur ? '' : 'active'}" onclick="setLibTopic('${panel}','')">${isAr ? 'كل المجالات' : 'All topics'} (${N(cards.length)})</button>` +
+          chips.map(({ tp, n }) => `<button class="${cur === tp.id ? 'active' : ''}" onclick="setLibTopic('${panel}','${tp.id}')">${tp.icon} ${isAr ? tp.ar : tp.en} (${N(n)})</button>`).join('');
+      });
+    }
+
     function renderLibraryChrome() {
       const t = i18n[state.lang];
       const counts = {
@@ -6185,6 +6243,7 @@
           document.getElementById('libFeatureDesc').textContent = f.desc || f.summary || '';
         }
       }
+      renderTopicBars();
       filterLibrary();
     }
     function filterLibrary() {
@@ -6193,8 +6252,11 @@
       if (!!q !== !!state.libSearching) { state.libSearching = !!q; renderTop200(); }
       const panels = [...document.querySelectorAll('#secStoryLibrary .lib-panel')].filter((p) => p.style.display !== 'none');
       let shown = 0;
+      const topicOn = (state.libCat || 'all') !== 'all';
       document.querySelectorAll('#secStoryLibrary .lib-card').forEach((c) => {
-        const ok = !q || (c.dataset.q || '').includes(q);
+        const pn = c.closest('.lib-panel');
+        const tp = topicOn && pn ? (state.libTopic[pn.id.replace('lib-', '')] || '') : '';
+        const ok = (!q || (c.dataset.q || '').includes(q)) && (!tp || c.dataset.topic === tp);
         c.style.display = ok ? '' : 'none';
         if (ok && panels.some((p) => p.contains(c))) shown++;
       });
