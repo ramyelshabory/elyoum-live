@@ -1082,6 +1082,11 @@
     .egx30-chg, .wl-row .stock-change { direction: ltr; unicode-bidi: isolate; }
     .stocks-delay { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; font-size: 12px; line-height: 1.8; border-color: var(--gold); background: var(--gold-soft); }
     .stocks-delay .sd-ic { font-size: 16px; line-height: 1.5; }
+    .fxconv-row { display: flex; align-items: flex-end; gap: 8px; margin-top: 10px; }
+    .fxconv-swap { flex: 0 0 auto; width: 38px; height: 38px; margin-bottom: 2px; font-size: 16px; }
+    .fxconv-result { margin-top: 14px; padding: 12px; border-radius: 14px; background: var(--gold-soft); border: 1px solid var(--gold); text-align: center; font-weight: 800; font-size: 20px; color: var(--gold); direction: ltr; unicode-bidi: isolate; }
+    .fxconv-line { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; font-size: 12.5px; }
+    .fxconv-line + .fxconv-line { border-top: 1px solid var(--white-3); }
     .egx30-card { cursor: pointer; padding: 18px; }
     .egx30-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .egx30-val { font-size: 30px; font-weight: 800; color: var(--gold); line-height: 1.2; margin-top: 2px; }
@@ -1445,6 +1450,27 @@
           </div>
           <button class="gold-btn mt-14" style="width:100%;justify-content:center;" onclick="calculateGold()" data-i18n="calcBtn">احسب السعر الإجمالي</button>
           <div id="calcResult" style="display:none;margin-top:14px;padding:12px;border-radius:14px;background:var(--gold-soft);border:1px solid var(--gold);text-align:center;font-weight:700;font-size:18px;color:var(--gold);"></div>
+        </div>
+
+        <div class="glass mt-14" id="fxConverter">
+          <div style="font-weight:700;margin-bottom:12px;color:var(--gold);" data-i18n="fxConvTitle">محوّل العملات</div>
+          <label class="card-label" data-i18n="fxConvAmount">المبلغ</label>
+          <input id="fxConvAmount" type="number" inputmode="decimal" value="100" class="input-field" oninput="renderFxConverter(true)">
+          <div class="fxconv-row">
+            <div style="flex:1;min-width:0;">
+              <label class="card-label" data-i18n="fxConvFrom">من</label>
+              <select id="fxConvFrom" class="input-field" style="width:100%;" onchange="renderFxConverter(true)"></select>
+            </div>
+            <button class="icon-btn fxconv-swap" onclick="swapFxConv()" aria-label="swap">⇄</button>
+            <div style="flex:1;min-width:0;">
+              <label class="card-label" data-i18n="fxConvTo">إلى</label>
+              <select id="fxConvTo" class="input-field" style="width:100%;" onchange="renderFxConverter(true)"></select>
+            </div>
+          </div>
+          <div id="fxConvResult" class="fxconv-result"></div>
+          <div id="fxConvRate" class="muted" style="font-size:11.5px;text-align:center;margin-top:6px;"></div>
+          <div style="font-weight:700;color:var(--gold);font-size:13px;margin:16px 0 6px;" data-i18n="fxConvVsEgp">العملات مقابل الجنيه المصري</div>
+          <div id="fxConvTable"></div>
         </div>
       </div>
 
@@ -3906,7 +3932,7 @@
         remindCardSub: 'مهامك وتذكيراتك وملاحظاتك',
         ideaLogCardTitle: 'سجل أفكارك', prayerTimesCardTitle: 'مواقيت الصلاة',
         btcLabelShort: 'بيتكوين', egx30Label: 'مؤشر EGX30',
-        homeCardsHint: 'اضغط مطولًا على أي كارت لتغييره', stocksTile: 'البورصة', stocksHeading: 'البورصة المصرية', stocksSubtitle: 'تابع المؤشر الرئيسي وأسهمك المفضلة. اختار لحد ١٠ أسهم من كل الأسهم المقيّدة.', myStocksTitle: 'أسهمي', addStockBtn: '＋ أضف سهم', resetWatchBtn: 'رجّع القائمة الافتراضية', stocksDelayNote: 'الأسعار متأخرة ٢٠ دقيقة عن التداول المباشر أثناء الجلسة، وبتتحدّث كل ٢٠ دقيقة من الساعة ١٠:٠٠ لحد ٣:٠٠ العصر بتوقيت القاهرة، ومفيش تحديث خارج الوقت ده.', stocksSourceNote: 'قائمة الشركات المقيّدة من مصدر مفتوح، والأسعار من Yahoo Finance. القائمة بتتحفظ على جهازك.', stockPickTitle: 'اختار الأسهم', stockSearchPh: 'دوّر بالاسم أو الرمز (مثلاً COMI أو التجاري)', fxMoreTitle: 'عملات أخرى معتمدة في البنك المركزي المصري', fxSourceNote: 'الأسعار بالجنيه المصري، محدّثة كل ساعة من مصادر مفتوحة (متوسط سعر السوق، وليست أسعار شراء وبيع البنوك)', qiblaTile: 'القبلة', qiblaRefineBtn: '📍 دقّق الاتجاه من موقعي وشغّل البوصلة الحية', personTypeLbl: 'الوصف', nearbyTitleShort: 'حولك الآن', libTabTop200: 'موسوعة الشخصيات التاريخية', libTop200Desc: 'قاعدة بيانات موحّدة لأشهر الشخصيات في التاريخ: أشهر ٢٠٠ شخصية + إضافات جديدة، مصنّفة في ١٣ مسار. لكل شخصية بطاقة هوية، ونبذة، وإنجازات، وأثر تاريخي، ودرس مستفاد، ومقولة.', pdbEraLbl: 'العصر', pdbRegionLbl: 'المنطقة', pdbSortLbl: 'الترتيب', pdbClear: 'مسح الفلاتر ✕', personLessonLbl: 'الدرس المستفاد', personBioLbl: 'نبذة ومسيرة الحياة', personAchLbl: 'أبرز الإنجازات والإسهامات', personLegacyLbl: 'الأثر التاريخي والإرث الإنساني', libCatLabel: 'التصنيف', libCatAll: 'عرض الكل', libTabScience: 'اكتشافات وعلماء العصر الحديث', libScienceDesc: 'أهم الاكتشافات والاختراعات من سنة ١٨٥٠ لحد النهارده، وسير علماء العصر الحديث (الحاصلين على نوبل وجائزة تورنج وميدالية فيلدز، وعلماء عرب). المحتوى من ويكيبيديا وويكي داتا وبيتحدّث كل ١٢ ساعة من غير تكرار.', sciAll: 'الكل', sciDiscoveries: 'اكتشافات واختراعات', sciScientists: 'علماء عالميين', sciArab: 'علماء عرب', libHeroSub: 'قصص نجاح وتجارب وشخصيات ملهمة، كلها في مكان واحد', libStoriesWord: 'قصة', libFeaturedLabel: 'قصة اليوم المختارة', libSearchPh: 'دوّر على قصة أو شخصية…', libNoResults: 'مفيش قصص بالكلمة دي في القسم ده', inspireCardTitle: 'إلهام اليوم', storyKicker: 'قصة نجاح', storyRenewNote: 'تتجدد كل ١٢ ساعة', moreStoriesBtn: 'مكتبة القصص', libTabSuccess: 'قصص نجاح متجددة', libSuccessDesc: 'قصص نجاح حقيقية من مصادر مفتوحة (ويكيبيديا عربي وإنجليزي عن طريق ويكي داتا). بتتضاف قصص جديدة كل ١٢ ساعة ومفيش قصة بتتكرر.', weatherMore: 'الساعات الجاية', tickerLabel: 'آخر الأحداث', homeOrderLabel: 'ترتيب أقسام اليوم', homeOrderHint: 'اسحب القسم من ⠿ لفوق أو لتحت، أو استخدم الأسهم.', homeOrderReset: 'رجّع الترتيب الافتراضي', homeCardPickTitle: 'اختار اللي يظهر في الكارت', homeCardPickSub: 'الاختيار بيتحفظ على جهازك. لو اخترت حاجة موجودة في كارت تاني، الكارتين هيبدّلوا مكانهم.', homeCardReset: 'رجّع الكروت الافتراضية',
+        homeCardsHint: 'اضغط مطولًا على أي كارت لتغييره', stocksTile: 'البورصة', stocksHeading: 'البورصة المصرية', stocksSubtitle: 'تابع المؤشر الرئيسي وأسهمك المفضلة. اختار لحد ١٠ أسهم من كل الأسهم المقيّدة.', myStocksTitle: 'أسهمي', addStockBtn: '＋ أضف سهم', resetWatchBtn: 'رجّع القائمة الافتراضية', stocksDelayNote: 'الأسعار متأخرة ٢٠ دقيقة عن التداول المباشر أثناء الجلسة، وبتتحدّث كل ٢٠ دقيقة من الساعة ١٠:٠٠ لحد ٣:٠٠ العصر بتوقيت القاهرة، ومفيش تحديث خارج الوقت ده.', stocksSourceNote: 'قائمة الشركات المقيّدة من مصدر مفتوح، والأسعار من Yahoo Finance. القائمة بتتحفظ على جهازك.', stockPickTitle: 'اختار الأسهم', stockSearchPh: 'دوّر بالاسم أو الرمز (مثلاً COMI أو التجاري)', fxMoreTitle: 'عملات أخرى معتمدة في البنك المركزي المصري', fxConvTitle: 'محوّل العملات', fxConvAmount: 'المبلغ', fxConvFrom: 'من', fxConvTo: 'إلى', fxConvVsEgp: 'العملات مقابل الجنيه المصري', fxSourceNote: 'الأسعار بالجنيه المصري، محدّثة كل ساعة من مصادر مفتوحة (متوسط سعر السوق، وليست أسعار شراء وبيع البنوك)', qiblaTile: 'القبلة', qiblaRefineBtn: '📍 دقّق الاتجاه من موقعي وشغّل البوصلة الحية', personTypeLbl: 'الوصف', nearbyTitleShort: 'حولك الآن', libTabTop200: 'موسوعة الشخصيات التاريخية', libTop200Desc: 'قاعدة بيانات موحّدة لأشهر الشخصيات في التاريخ: أشهر ٢٠٠ شخصية + إضافات جديدة، مصنّفة في ١٣ مسار. لكل شخصية بطاقة هوية، ونبذة، وإنجازات، وأثر تاريخي، ودرس مستفاد، ومقولة.', pdbEraLbl: 'العصر', pdbRegionLbl: 'المنطقة', pdbSortLbl: 'الترتيب', pdbClear: 'مسح الفلاتر ✕', personLessonLbl: 'الدرس المستفاد', personBioLbl: 'نبذة ومسيرة الحياة', personAchLbl: 'أبرز الإنجازات والإسهامات', personLegacyLbl: 'الأثر التاريخي والإرث الإنساني', libCatLabel: 'التصنيف', libCatAll: 'عرض الكل', libTabScience: 'اكتشافات وعلماء العصر الحديث', libScienceDesc: 'أهم الاكتشافات والاختراعات من سنة ١٨٥٠ لحد النهارده، وسير علماء العصر الحديث (الحاصلين على نوبل وجائزة تورنج وميدالية فيلدز، وعلماء عرب). المحتوى من ويكيبيديا وويكي داتا وبيتحدّث كل ١٢ ساعة من غير تكرار.', sciAll: 'الكل', sciDiscoveries: 'اكتشافات واختراعات', sciScientists: 'علماء عالميين', sciArab: 'علماء عرب', libHeroSub: 'قصص نجاح وتجارب وشخصيات ملهمة، كلها في مكان واحد', libStoriesWord: 'قصة', libFeaturedLabel: 'قصة اليوم المختارة', libSearchPh: 'دوّر على قصة أو شخصية…', libNoResults: 'مفيش قصص بالكلمة دي في القسم ده', inspireCardTitle: 'إلهام اليوم', storyKicker: 'قصة نجاح', storyRenewNote: 'تتجدد كل ١٢ ساعة', moreStoriesBtn: 'مكتبة القصص', libTabSuccess: 'قصص نجاح متجددة', libSuccessDesc: 'قصص نجاح حقيقية من مصادر مفتوحة (ويكيبيديا عربي وإنجليزي عن طريق ويكي داتا). بتتضاف قصص جديدة كل ١٢ ساعة ومفيش قصة بتتكرر.', weatherMore: 'الساعات الجاية', tickerLabel: 'آخر الأحداث', homeOrderLabel: 'ترتيب أقسام اليوم', homeOrderHint: 'اسحب القسم من ⠿ لفوق أو لتحت، أو استخدم الأسهم.', homeOrderReset: 'رجّع الترتيب الافتراضي', homeCardPickTitle: 'اختار اللي يظهر في الكارت', homeCardPickSub: 'الاختيار بيتحفظ على جهازك. لو اخترت حاجة موجودة في كارت تاني، الكارتين هيبدّلوا مكانهم.', homeCardReset: 'رجّع الكروت الافتراضية',
         importantNumbersTitle: 'أرقام تهمك',
         moreNews: 'الأخبار', moreSports: 'الرياضة', moreServices: 'الخدمات', moreOpportunities: 'الفرص',
         newsEgypt: 'أخبار مصر', newsWorld: 'أخبار العالم', sportsNewsTitle: 'آخر أخبار الرياضة • الأهلي والزمالك أولاً', leagueTable: 'ترتيب الدوري المصري الممتاز',
@@ -4197,7 +4223,7 @@
         remindCardSub: 'Your tasks, reminders and notes',
         ideaLogCardTitle: 'Your Idea Log', prayerTimesCardTitle: 'Prayer Times',
         btcLabelShort: 'Bitcoin', egx30Label: 'EGX30 Index',
-        homeCardsHint: 'Press and hold any card to change it', stocksTile: 'Stocks', stocksHeading: 'Egyptian Exchange', stocksSubtitle: 'Follow the main index and your favourite stocks. Pick up to 10 from every listed company.', myStocksTitle: 'My stocks', addStockBtn: '＋ Add a stock', resetWatchBtn: 'Restore default list', stocksDelayNote: 'Prices are delayed 20 minutes from live trading during the session, and refresh every 20 minutes from 10:00 to 15:00 Cairo time only, with no updates outside those hours.', stocksSourceNote: 'Listed companies come from an open source; prices from Yahoo Finance. Your list is saved on this device.', stockPickTitle: 'Choose stocks', stockSearchPh: 'Search by name or ticker (e.g. COMI)', fxMoreTitle: 'More currencies published by the Central Bank of Egypt', fxSourceNote: 'Prices in EGP, refreshed hourly from open sources (mid-market rates, not bank buy/sell rates)', qiblaTile: 'Qibla', qiblaRefineBtn: '📍 Refine from my location & start the live compass', personTypeLbl: 'Type', nearbyTitleShort: 'Around you now', libTabTop200: 'Historical figures database', libTop200Desc: 'A unified database of history’s most notable people — the famous 200 plus new additions, in 13 tracks — each with an ID card, biography, achievements, legacy, lesson and a quote (Arabic text).', pdbEraLbl: 'Period', pdbRegionLbl: 'Region', pdbSortLbl: 'Sort', pdbClear: 'Clear filters ✕', personLessonLbl: 'Lesson learned', personBioLbl: 'Biography', personAchLbl: 'Key achievements', personLegacyLbl: 'Historical legacy', libCatLabel: 'Category', libCatAll: 'Show all', libTabScience: 'Modern discoveries & scientists', libScienceDesc: 'Major discoveries and inventions since 1850, plus modern scientists (Nobel, Turing and Fields laureates, and Arab scientists). From Wikipedia and Wikidata, refreshed every 12 hours with no repeats.', sciAll: 'All', sciDiscoveries: 'Discoveries & inventions', sciScientists: 'Global scientists', sciArab: 'Arab scientists', libHeroSub: 'Success stories, experiences and inspiring people in one place', libStoriesWord: 'stories', libFeaturedLabel: "Today's featured story", libSearchPh: 'Search a story or a person…', libNoResults: 'No stories match that word in this section', inspireCardTitle: 'Daily Inspiration', storyKicker: 'Success story', storyRenewNote: 'New every 12 hours', moreStoriesBtn: 'Story library', libTabSuccess: 'Fresh success stories', libSuccessDesc: 'Real success stories from open sources (Arabic and English Wikipedia via Wikidata). New stories are added every 12 hours, never repeated.', weatherMore: 'Next hours', tickerLabel: 'Latest', homeOrderLabel: 'Order of Today sections', homeOrderHint: 'Drag a section by ⠿ up or down, or use the arrows.', homeOrderReset: 'Restore default order', homeCardPickTitle: 'Choose what this card shows', homeCardPickSub: 'Saved on this device. Picking an item already on another card swaps the two.', homeCardReset: 'Restore default cards',
+        homeCardsHint: 'Press and hold any card to change it', stocksTile: 'Stocks', stocksHeading: 'Egyptian Exchange', stocksSubtitle: 'Follow the main index and your favourite stocks. Pick up to 10 from every listed company.', myStocksTitle: 'My stocks', addStockBtn: '＋ Add a stock', resetWatchBtn: 'Restore default list', stocksDelayNote: 'Prices are delayed 20 minutes from live trading during the session, and refresh every 20 minutes from 10:00 to 15:00 Cairo time only, with no updates outside those hours.', stocksSourceNote: 'Listed companies come from an open source; prices from Yahoo Finance. Your list is saved on this device.', stockPickTitle: 'Choose stocks', stockSearchPh: 'Search by name or ticker (e.g. COMI)', fxMoreTitle: 'More currencies published by the Central Bank of Egypt', fxConvTitle: 'Currency converter', fxConvAmount: 'Amount', fxConvFrom: 'From', fxConvTo: 'To', fxConvVsEgp: 'Currencies vs the Egyptian pound', fxSourceNote: 'Prices in EGP, refreshed hourly from open sources (mid-market rates, not bank buy/sell rates)', qiblaTile: 'Qibla', qiblaRefineBtn: '📍 Refine from my location & start the live compass', personTypeLbl: 'Type', nearbyTitleShort: 'Around you now', libTabTop200: 'Historical figures database', libTop200Desc: 'A unified database of history’s most notable people — the famous 200 plus new additions, in 13 tracks — each with an ID card, biography, achievements, legacy, lesson and a quote (Arabic text).', pdbEraLbl: 'Period', pdbRegionLbl: 'Region', pdbSortLbl: 'Sort', pdbClear: 'Clear filters ✕', personLessonLbl: 'Lesson learned', personBioLbl: 'Biography', personAchLbl: 'Key achievements', personLegacyLbl: 'Historical legacy', libCatLabel: 'Category', libCatAll: 'Show all', libTabScience: 'Modern discoveries & scientists', libScienceDesc: 'Major discoveries and inventions since 1850, plus modern scientists (Nobel, Turing and Fields laureates, and Arab scientists). From Wikipedia and Wikidata, refreshed every 12 hours with no repeats.', sciAll: 'All', sciDiscoveries: 'Discoveries & inventions', sciScientists: 'Global scientists', sciArab: 'Arab scientists', libHeroSub: 'Success stories, experiences and inspiring people in one place', libStoriesWord: 'stories', libFeaturedLabel: "Today's featured story", libSearchPh: 'Search a story or a person…', libNoResults: 'No stories match that word in this section', inspireCardTitle: 'Daily Inspiration', storyKicker: 'Success story', storyRenewNote: 'New every 12 hours', moreStoriesBtn: 'Story library', libTabSuccess: 'Fresh success stories', libSuccessDesc: 'Real success stories from open sources (Arabic and English Wikipedia via Wikidata). New stories are added every 12 hours, never repeated.', weatherMore: 'Next hours', tickerLabel: 'Latest', homeOrderLabel: 'Order of Today sections', homeOrderHint: 'Drag a section by ⠿ up or down, or use the arrows.', homeOrderReset: 'Restore default order', homeCardPickTitle: 'Choose what this card shows', homeCardPickSub: 'Saved on this device. Picking an item already on another card swaps the two.', homeCardReset: 'Restore default cards',
         importantNumbersTitle: 'Important Numbers',
         moreNews: 'News', moreSports: 'Sports', moreServices: 'Services', moreOpportunities: 'Opportunities',
         newsEgypt: 'Egypt News', newsWorld: 'World News', sportsNewsTitle: 'Latest Sports News • Al Ahly & Zamalek first', leagueTable: 'Egyptian Premier League Table',
@@ -4335,6 +4361,7 @@
       document.getElementById('mBtcEgp').textContent = p.btcEgp ? `${fmtNum(p.btcEgp)} ${u}` : '—';
       document.getElementById('mBtcUsd').textContent = p.btcUsd ? `$${fmtNum(p.btcUsd)}` : '—';
       renderFxMore();
+      renderFxConverter(false);
       renderStocksPage();
       renderHomeCards();
       renderGreeting(true);
@@ -5275,6 +5302,66 @@
         more.textContent = (isAr ? 'اكتب في البحث علشان تضيّق النتائج (' : 'Type to narrow down (') + fmtNum(items.length) + (isAr ? ' سهم)' : ' stocks)');
         list.appendChild(more);
       }
+    }
+
+    // ===== Currency converter (Calculator sub-tab): any currency to any other, plus every rate vs EGP =====
+    function fxUnits() {
+      const isAr = state.lang === 'ar';
+      const p = state.prices;
+      const list = [
+        { k: 'egp', flag: '🇪🇬', ar: 'الجنيه المصري', en: 'Egyptian Pound (EGP)', rate: 1, code: 'EGP' },
+        { k: 'usd', flag: '🇺🇸', ar: 'الدولار الأمريكي', en: 'US Dollar (USD)', rate: p.usd, code: 'USD' },
+        { k: 'eur', flag: '🇪🇺', ar: 'اليورو', en: 'Euro (EUR)', rate: p.eur, code: 'EUR' },
+        { k: 'sar', flag: '🇸🇦', ar: 'الريال السعودي', en: 'Saudi Riyal (SAR)', rate: p.sar, code: 'SAR' }
+      ];
+      FX_MORE.forEach((c) => {
+        list.push({ k: c[0], flag: c[1], ar: c[2].replace(/\s*\(.*\)/, ''), en: c[3], rate: c[0] === 'jpy' ? (p.jpy || 0) / 100 : p[c[0]], code: c[0].toUpperCase() });
+      });
+      return list.map((u) => Object.assign(u, { name: isAr ? u.ar : u.en }));
+    }
+    function renderFxConverter(keepSel) {
+      const fromEl = document.getElementById('fxConvFrom');
+      if (!fromEl) return;
+      const toEl = document.getElementById('fxConvTo');
+      const isAr = state.lang === 'ar';
+      const units = fxUnits();
+      if (!keepSel || !fromEl.options.length) {
+        const pf = fromEl.value || 'usd', pt = toEl.value || 'egp';
+        const opts = units.map((u) => '<option value="' + u.k + '">' + u.flag + ' ' + u.name + '</option>').join('');
+        fromEl.innerHTML = opts; toEl.innerHTML = opts;
+        fromEl.value = pf; toEl.value = pt;
+      }
+      const by = Object.fromEntries(units.map((u) => [u.k, u]));
+      const a = parseFloat(document.getElementById('fxConvAmount').value);
+      const f = by[fromEl.value], t = by[toEl.value];
+      const res = document.getElementById('fxConvResult');
+      const rateEl = document.getElementById('fxConvRate');
+      if (f && t && f.rate > 0 && t.rate > 0 && isFinite(a)) {
+        const out = a * f.rate / t.rate;
+        const dig = out >= 100 ? 2 : (out >= 1 ? 3 : 4);
+        res.textContent = fmtNum(a) + ' ' + f.code + ' = ' + fmtNum(out, { maximumFractionDigits: dig, minimumFractionDigits: 2 }) + ' ' + t.code;
+        const r1 = f.rate / t.rate;
+        rateEl.textContent = '1 ' + f.code + ' = ' + fmtNum(r1, { maximumFractionDigits: r1 >= 1 ? 4 : 6 }) + ' ' + t.code;
+      } else {
+        res.textContent = '—';
+        rateEl.textContent = (f && f.rate > 0 && t && t.rate > 0) ? '' : (isAr ? 'سعر العملة ده لسه مش متاح، جرّب بعد التحديث الجاي.' : 'This rate is not available yet.');
+      }
+      const tbl = document.getElementById('fxConvTable');
+      tbl.innerHTML = '';
+      units.filter((u) => u.k !== 'egp').forEach((u) => {
+        const row = document.createElement('div');
+        row.className = 'fxconv-line';
+        const per = u.k === 'jpy' ? 100 : 1;
+        row.innerHTML = '<span></span><strong style="color:var(--gold);"></strong>';
+        row.firstChild.textContent = u.flag + ' ' + (per === 100 ? (isAr ? '١٠٠ ' : '100 ') : (isAr ? '١ ' : '1 ')) + u.name.replace(/\s*\(.*\)/, '');
+        row.lastChild.textContent = u.rate > 0 ? fmtNum(u.rate * per, { minimumFractionDigits: 2, maximumFractionDigits: 3 }) + ' ' + i18n[state.lang].currencyUnit : '—';
+        tbl.appendChild(row);
+      });
+    }
+    function swapFxConv() {
+      const f = document.getElementById('fxConvFrom'), t = document.getElementById('fxConvTo');
+      const v = f.value; f.value = t.value; t.value = v;
+      renderFxConverter(true);
     }
 
     // 7 extra Central Bank of Egypt currencies in the FX sub-tab
