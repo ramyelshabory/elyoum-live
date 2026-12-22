@@ -1,8 +1,15 @@
-[{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "live.elyoum.twa",
-        "sha256_cert_fingerprints": ["64:F3:64:DA:46:69:59:36:F1:8A:B7:C4:CD:89:9B:34:A5:9F:62:DB:A7:52:B6:95:CC:00:52:EA:13:FB:13:5E"]
-      }
-    }]
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "live.elyoum.twa",
+      "sha256_cert_fingerprints": [
+        "20:A4:75:C7:92:8E:73:D2:43:C9:5E:82:AC:33:F6:2C:B4:1C:F2:F2:7A:51:81:33:F5:25:0B:8A:1B:BA:AF:59",
+        "64:F3:64:DA:46:69:59:36:F1:8A:B7:C4:CD:89:9B:34:A5:9F:62:DB:A7:52:B6:95:CC:00:52:EA:13:FB:13:5E"
+      ]
+    }
+  }
+]
