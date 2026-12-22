@@ -3155,16 +3155,17 @@
         const reg = await navigator.serviceWorker.ready;
         const sub = await reg.pushManager.getSubscription();
         if (sub) {
-          await sb.from('reminders_queue').upsert({
-            id, endpoint: sub.endpoint, title, remind_at: remindAtIso, lang: state.lang, notified: false
+          const { error } = await sb.rpc('save_reminder', {
+            p_id: id, p_endpoint: sub.endpoint, p_title: title, p_remind_at: remindAtIso, p_lang: state.lang
           });
+          if (error) console.warn('save_reminder failed', error.message);
         }
       } catch {}
     }
 
     async function cancelServerReminder(id) {
       if (!sb) return;
-      try { await sb.from('reminders_queue').delete().eq('id', id); } catch {}
+      try { await sb.rpc('cancel_reminder', { p_id: id }); } catch {}
     }
 
     async function saveReminder() {
@@ -6755,7 +6756,7 @@
       // version check too, since the VAPID key pair was rotated once already.
       const savedKey = localStorage.getItem('elyoum_vapid_key');
       if (savedKey !== VAPID_PUBLIC_KEY) {
-        try { if (sb) await sb.from('push_subscriptions').delete().eq('endpoint', sub.endpoint); } catch {}
+        try { if (sb) await sb.rpc('remove_push_subscription', { p_endpoint: sub.endpoint }); } catch {}
         try { await sub.unsubscribe(); } catch {}
         localStorage.removeItem('elyoum_vapid_key');
         return null;
@@ -6781,7 +6782,7 @@
 
       const existing = await getExistingPushSubscription();
       if (existing) {
-        await sb.from('push_subscriptions').delete().eq('endpoint', existing.endpoint);
+        await sb.rpc('remove_push_subscription', { p_endpoint: existing.endpoint });
         await existing.unsubscribe();
         localStorage.removeItem('elyoum_vapid_key');
         await refreshNotifyBtn();
@@ -6854,7 +6855,7 @@
     }
 
     async function cancelPriceAlert(id) {
-      if (sb) { try { await sb.from('price_alerts').delete().eq('id', id); } catch {} }
+      if (sb) { try { await sb.rpc('cancel_price_alert', { p_id: id }); } catch {} }
       setStoredPriceAlerts(getStoredPriceAlerts().filter((a) => a.id !== id));
       renderExistingPriceAlerts();
     }
