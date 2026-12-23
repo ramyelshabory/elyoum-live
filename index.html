@@ -1060,11 +1060,11 @@
     .ho-btn { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--gold-border); background: transparent; color: var(--gold); cursor: pointer; font-size: 10px; }
     .ho-btn:disabled { opacity: 0.3; cursor: default; }
     .ho-ghost { opacity: 0.4; }
-    #homeOrderable > * + * { margin-top: 14px; }
+    #homeOrderable > *, #homeOrderable > * + * { margin-top: 14px; }
     /* #8 lighter first paint: sections below the fold are laid out/painted only when scrolled near */
     #homeOrderable > *:not(:first-child), #tab-library .glass, #tab-fasa7ny .glass { content-visibility: auto; contain-intrinsic-size: auto 280px; }
-    #homeOrderable > #secQuick .sec-head { margin-top: 22px; }
-    #homeOrderable > #secQuick:not(:first-child) .sec-head { margin-top: 8px; }
+    #secQuick .sec-head { margin-top: 16px; }
+    #secQuick { margin-bottom: 14px; }
     #secHero .weather-city { font-size: 11px; font-weight: 700; color: var(--gold); margin-bottom: 2px; }
     #secHero .hero-prayer { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; cursor: pointer; }
     #secHero .hp-label { font-size: 11.5px; font-weight: 600; color: var(--muted); }
@@ -1203,24 +1203,6 @@
         </div>
       </div>
 
-      <div class="bento" id="secBento">
-        <div class="glass bento-cell bento-wide" onclick="navigateToResult('remind','voice')">
-          <div class="card-label"><span class="ic sm">🔔</span><span data-i18n="ideaLogCardTitle">سجل أفكارك</span></div>
-          <div class="muted bw-sub" id="ideaLogSub">مهامك وتذكيراتك وملاحظاتك</div>
-        </div>
-
-        <div class="bento-divider"></div>
-
-        <div class="bento-grid-4" id="homeCardsGrid"></div>
-        <div class="home-cards-hint" id="homeCardsHint" data-i18n="homeCardsHint">اضغط مطولًا على أي كارت لتغييره</div>
-      </div>
-
-      <div class="news-ticker" id="secTicker" style="display:none;">
-        <button class="nt-label" onclick="navigateToResult('more')"><span class="nt-live"></span><span data-i18n="tickerLabel">آخر الأحداث</span></button>
-        <div class="nt-viewport"><div class="nt-track" id="tickerTrack"></div></div>
-      </div>
-
-      <div id="homeOrderable">
       <div id="secQuick">
       <div class="sec-head">
         <div>
@@ -1260,7 +1242,24 @@
       </div>
       </div>
 
+      <div class="bento" id="secBento">
+        <div class="glass bento-cell bento-wide" onclick="navigateToResult('remind','voice')">
+          <div class="card-label"><span class="ic sm">🔔</span><span data-i18n="ideaLogCardTitle">سجل أفكارك</span></div>
+          <div class="muted bw-sub" id="ideaLogSub">مهامك وتذكيراتك وملاحظاتك</div>
+        </div>
 
+        <div class="bento-divider"></div>
+
+        <div class="bento-grid-4" id="homeCardsGrid"></div>
+        <div class="home-cards-hint" id="homeCardsHint" data-i18n="homeCardsHint">اضغط مطولًا على أي كارت لتغييره</div>
+      </div>
+
+      <div class="news-ticker" id="secTicker" style="display:none;">
+        <button class="nt-label" onclick="navigateToResult('more')"><span class="nt-live"></span><span data-i18n="tickerLabel">آخر الأحداث</span></button>
+        <div class="nt-viewport"><div class="nt-track" id="tickerTrack"></div></div>
+      </div>
+
+      <div id="homeOrderable">
       <div class="glass mt-14" id="secPersonDay">
         <div class="card-head">
           <div class="ch-title"><span class="ic">🌟</span><div><div class="ch-name" data-i18n="podTitle">شخصية اليوم</div><div class="ch-sub" data-i18n="podSub">من مكتبة اليوم • بتتغير كل يوم</div></div></div>
@@ -6463,7 +6462,6 @@
 
     // ===== #7 Reorder Today sections (drag in Settings) =====
     const HOME_ORDER_ITEMS = [
-      { id: 'secQuick', ar: 'معلوماتك اليومية (الاختصارات)', en: 'Daily shortcuts' },
       { id: 'secPersonDay', ar: 'شخصية اليوم', en: 'Person of the day' },
       { id: 'secFunGrid', ar: 'حدث في مثل هذا اليوم + الفزورة', en: 'On this day + riddle' },
       { id: 'secPoll', ar: 'استطلاع اليوم', en: 'Daily poll' },
