@@ -882,6 +882,25 @@
     #secStoryLibrary .lib-card.last { border-bottom: none; }
     #secStoryLibrary .lib-av { width: 38px; height: 38px; font-size: 15px; }
     #secStoryLibrary .lib-body { gap: 1px; }
+    #secStoryLibrary .lib-list.sch-tl { border: none; background: none; overflow: visible; border-radius: 0; gap: 10px; }
+    .sch-era { border-radius: 18px; border: 1px solid var(--gold-border); background: rgba(var(--glass-rgb), 0.5); overflow: hidden; }
+    .sch-era > summary { display: flex; align-items: center; gap: 10px; padding: 14px; cursor: pointer; list-style: none; }
+    .sch-era > summary::-webkit-details-marker { display: none; }
+    .sch-era > summary::after { content: '▾'; color: var(--gold); }
+    .sch-era[open] > summary::after { content: '▴'; }
+    .sch-n { flex: 0 0 auto; width: 30px; height: 30px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; color: var(--gold); background: var(--gold-soft); border: 1px solid var(--gold-border); }
+    .sch-et { flex: 1; min-width: 0; }
+    .sch-et b { display: block; font-size: 14.5px; font-weight: 800; line-height: 1.5; }
+    .sch-et small { font-size: 11.5px; color: var(--muted); }
+    .sch-story { padding: 0 14px 10px; }
+    .sch-story p { margin: 0 0 10px; font-size: 14px; line-height: 1.95; }
+    .sch-era .lib-more { padding: 4px 0 8px; margin: 0; width: auto; text-align: start; }
+    .sch-era .lib-card:first-of-type { border-top: 1px solid var(--white-3); }
+    #schSrc a { color: var(--gold); }
+    .wk-sec { border-top: 1px solid var(--white-3); }
+    .wk-sec > summary { padding: 12px 0; cursor: pointer; font-size: 14px; font-weight: 700; color: var(--text); }
+    .wk-sec h5 { margin: 12px 0 4px; font-size: 13.5px; font-weight: 800; color: var(--gold); }
+    .wk p { margin: 0 0 12px; font-size: 14.5px; line-height: 1.95; overflow-wrap: anywhere; }
     .lib-line { font-size: 12px; line-height: 1.6; color: var(--text); opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .lib-sub { font-size: 11px; line-height: 1.6; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .lib-filter { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 0 10px; }
@@ -1828,6 +1847,8 @@
           <button id="libMoreFilters" aria-expanded="false" aria-controls="libMorePanel" onclick="toggleLibMore()"></button>
         </div>
         <div class="lib-dd lib-dd-more" id="libMorePanel" style="display:none;">
+          <select id="schFieldSelect" class="lib-sel" data-for="scholars" onchange="setSch('field', this.value)"></select>
+          <select id="schEraSelect" class="lib-sel" data-for="scholars" onchange="setSch('era', this.value)"></select>
           <select id="sciTypeSelect" class="lib-sel" data-for="science" onchange="setScienceFilter(this.value)"></select>
           <select id="pdbScopeSelect" class="lib-sel" data-for="top200" onchange="setPdb('scope', this.value)"></select>
           <select id="pdbTrackSelect" class="lib-sel" data-for="top200" onchange="setPdb('track', this.value)"></select>
@@ -1844,6 +1865,12 @@
           <span class="lib-arrow" aria-hidden="true" id="libFeatureArrow">‹</span>
         </button>
 
+        <div id="lib-scholars" class="lib-panel">
+          <div class="lib-panel-head"><span>🕌</span><span data-i18n="libTabScholars">علماء المسلمين والعرب</span><span class="lph-n num" id="libHeadCount-scholars"></span></div>
+          <p class="lib-panel-desc" data-i18n="libScholarsDesc">رحلة من القرن السابع لحد النهارده مع علماء وأدباء ومخترعين من الحضارة الإسلامية والعالم العربي، مسلمين وغير مسلمين. السير الكاملة من ويكيبيديا (CC BY-SA 4.0). تواريخ القدماء تقريبية.</p>
+          <div id="scholarsList" class="lib-list"></div>
+          <button class="lib-more" id="libMoreBtn-scholars" style="display:none;" onclick="moreLib('scholars')"></button>
+        </div>
         <div id="lib-top200" class="lib-panel">
           <div class="lib-panel-head"><span>🏛️</span><span data-i18n="libTabTop200">موسوعة الشخصيات التاريخية</span><span class="lph-n num" id="libHeadCount-top200"></span></div>
           <p class="lib-panel-desc" data-i18n="libTop200Desc">قاعدة بيانات موحّدة لأشهر الشخصيات في التاريخ: أشهر ٢٠٠ شخصية + إضافات جديدة، مصنّفة في ١٣ مسار. لكل شخصية بطاقة هوية، ونبذة، وإنجازات، وأثر تاريخي، ودرس مستفاد، ومقولة.</p>
@@ -2091,6 +2118,26 @@
         <figcaption id="personQuoteBy"></figcaption>
       </figure>
       <div class="person-tags" id="personTags"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="scholarModal" onclick="if(event.target===this) closeModal('scholarModal')">
+    <div class="modal-sheet person-sheet">
+      <div class="list-row" style="align-items:flex-start;">
+        <span class="pill-badge num" id="schBadge"></span>
+        <button class="icon-btn" onclick="closeModal('scholarModal')" aria-label="close">✕</button>
+      </div>
+      <div class="person-hero">
+        <h3 id="schName"></h3>
+        <div class="person-title" id="schTitle"></div>
+      </div>
+      <div class="person-facts" id="schFacts"></div>
+      <div id="schOwn"></div>
+      <div class="person-sec" id="schWikiWrap">
+        <div class="ps-head">📖 <span id="schWikiHead"></span></div>
+        <div id="schWiki" aria-live="polite"></div>
+        <p class="uf-note" id="schSrc"></p>
+      </div>
     </div>
   </div>
 
@@ -4379,7 +4426,7 @@
         remindCardSub: 'مهامك وتذكيراتك وملاحظاتك',
         ideaLogCardTitle: 'سجل أفكارك', prayerTimesCardTitle: 'مواقيت الصلاة',
         btcLabelShort: 'بيتكوين', egx30Label: 'مؤشر EGX30',
-        homeCardsHint: 'اضغط مطولًا على أي كارت لتغييره', libGroupPeople: 'شخصيات', libGroupStories: 'قصص', stocksTile: 'البورصة', stocksHeading: 'البورصة المصرية', stocksSubtitle: 'تابع المؤشر الرئيسي وأسهمك المفضلة. اختار لحد ١٠ أسهم من كل الأسهم المقيّدة.', myStocksTitle: 'أسهمي', addStockBtn: '＋ أضف سهم', resetWatchBtn: 'رجّع القائمة الافتراضية', stocksDelayNote: 'الأسعار متأخرة ٢٠ دقيقة عن التداول المباشر أثناء الجلسة، وبتتحدّث كل ٢٠ دقيقة من الساعة ١٠:٠٠ لحد ٣:٠٠ العصر بتوقيت القاهرة، ومفيش تحديث خارج الوقت ده.', stocksSourceNote: 'قائمة الشركات المقيّدة من مصدر مفتوح، والأسعار من Yahoo Finance. القائمة بتتحفظ على جهازك.', stockPickTitle: 'اختار الأسهم', stockSearchPh: 'دوّر بالاسم أو الرمز (مثلاً COMI أو التجاري)', fxMoreTitle: 'عملات أخرى معتمدة في البنك المركزي المصري', fxConvTitle: 'محوّل العملات', usefulTile: 'مواعيد وأسعار', usefulTitle: 'مواعيد وأسعار تهمك', usefulSub: 'الإجازات والمرتبات والوقود وحاسبة الكهرباء', elTitle: 'احسب فاتورة الكهرباء', elModeKwh: 'أعرف الاستهلاك', elModeRead: 'من قراءة العداد', elKwhLbl: 'الاستهلاك (كيلووات ساعة)', elPrevLbl: 'القراءة السابقة', elCurLbl: 'القراءة الحالية', elDaysLbl: 'عدّى كام يوم من الشهر؟ (اختياري، لتوقع آخر الشهر)', podTitle: 'شخصية اليوم', podSub: 'من مكتبة اليوم • بتتغير كل يوم', podLoading: 'جاري التحميل…', podMore: 'اعرض كل التفاصيل ▾', podLess: 'اخفي التفاصيل ▴', podProfile: '📖 افتح الملف الكامل', podAch: 'أبرز الإنجازات والإسهامات', podLegacy: 'الأثر التاريخي والإرث الإنساني', podLesson: 'الدرس المستفاد', podBioLbl: 'نبذة ومسيرة الحياة', fxConvAmount: 'المبلغ', fxConvFrom: 'من', fxConvTo: 'إلى', fxConvVsEgp: 'العملات مقابل الجنيه المصري', fxSourceNote: 'الأسعار بالجنيه المصري، محدّثة كل ساعة من مصادر مفتوحة (متوسط سعر السوق، وليست أسعار شراء وبيع البنوك)', qiblaTile: 'القبلة',  personTypeLbl: 'الوصف', nearbyTitleShort: 'حولك الآن', libTabTop200: 'موسوعة الشخصيات التاريخية', libTop200Desc: 'قاعدة بيانات موحّدة لأشهر الشخصيات في التاريخ: أشهر ٢٠٠ شخصية + إضافات جديدة، مصنّفة في ١٣ مسار. لكل شخصية بطاقة هوية، ونبذة، وإنجازات، وأثر تاريخي، ودرس مستفاد، ومقولة.', pdbEraLbl: 'العصر', pdbRegionLbl: 'المنطقة', pdbSortLbl: 'الترتيب', pdbClear: 'مسح الفلاتر ✕', personLessonLbl: 'الدرس المستفاد', personBioLbl: 'نبذة ومسيرة الحياة', personAchLbl: 'أبرز الإنجازات والإسهامات', personLegacyLbl: 'الأثر التاريخي والإرث الإنساني', libCatLabel: 'التصنيف', libCatAll: 'عرض الكل', libTabScience: 'اكتشافات وعلماء العصر الحديث', libScienceDesc: 'أهم الاكتشافات والاختراعات من سنة ١٨٥٠ لحد النهارده، وسير علماء العصر الحديث (الحاصلين على نوبل وجائزة تورنج وميدالية فيلدز، وعلماء عرب). المحتوى من ويكيبيديا وويكي داتا وبيتحدّث كل ١٢ ساعة من غير تكرار.', sciAll: 'الكل', sciDiscoveries: 'اكتشافات واختراعات', sciScientists: 'علماء عالميين', sciArab: 'علماء عرب', libHeroSub: 'قصص نجاح وتجارب وشخصيات ملهمة، كلها في مكان واحد', libStoriesWord: 'قصة', libFeaturedLabel: 'قصة اليوم المختارة', libSearchPh: 'دوّر على قصة أو شخصية…', libNoResults: 'مفيش نتايج بالاختيارات دي. جرّب تمسح الفلاتر', inspireCardTitle: 'إلهام اليوم', storyKicker: 'قصة نجاح', storyRenewNote: 'تتجدد كل ١٢ ساعة', moreStoriesBtn: 'مكتبة القصص', libTabSuccess: 'قصص نجاح متجددة', libSuccessDesc: 'قصص نجاح حقيقية من مصادر مفتوحة (ويكيبيديا عربي وإنجليزي عن طريق ويكي داتا). بتتضاف قصص جديدة كل ١٢ ساعة ومفيش قصة بتتكرر.', weatherMore: 'الساعات الجاية', tickerLabel: 'آخر الأحداث', homeOrderLabel: 'ترتيب أقسام اليوم', homeOrderHint: 'اسحب القسم من ⠿ لفوق أو لتحت، أو استخدم الأسهم.', homeOrderReset: 'رجّع الترتيب الافتراضي', homeCardPickTitle: 'اختار اللي يظهر في الكارت', homeCardPickSub: 'الاختيار بيتحفظ على جهازك. لو اخترت حاجة موجودة في كارت تاني، الكارتين هيبدّلوا مكانهم.', homeCardReset: 'رجّع الكروت الافتراضية',
+        homeCardsHint: 'اضغط مطولًا على أي كارت لتغييره', libGroupPeople: 'شخصيات', libTabScholars: 'علماء المسلمين والعرب', libScholarsDesc: 'رحلة من القرن السابع لحد النهارده مع علماء وأدباء ومخترعين من الحضارة الإسلامية والعالم العربي، مسلمين وغير مسلمين. السير الكاملة من ويكيبيديا (CC BY-SA 4.0). تواريخ القدماء تقريبية.', libGroupStories: 'قصص', stocksTile: 'البورصة', stocksHeading: 'البورصة المصرية', stocksSubtitle: 'تابع المؤشر الرئيسي وأسهمك المفضلة. اختار لحد ١٠ أسهم من كل الأسهم المقيّدة.', myStocksTitle: 'أسهمي', addStockBtn: '＋ أضف سهم', resetWatchBtn: 'رجّع القائمة الافتراضية', stocksDelayNote: 'الأسعار متأخرة ٢٠ دقيقة عن التداول المباشر أثناء الجلسة، وبتتحدّث كل ٢٠ دقيقة من الساعة ١٠:٠٠ لحد ٣:٠٠ العصر بتوقيت القاهرة، ومفيش تحديث خارج الوقت ده.', stocksSourceNote: 'قائمة الشركات المقيّدة من مصدر مفتوح، والأسعار من Yahoo Finance. القائمة بتتحفظ على جهازك.', stockPickTitle: 'اختار الأسهم', stockSearchPh: 'دوّر بالاسم أو الرمز (مثلاً COMI أو التجاري)', fxMoreTitle: 'عملات أخرى معتمدة في البنك المركزي المصري', fxConvTitle: 'محوّل العملات', usefulTile: 'مواعيد وأسعار', usefulTitle: 'مواعيد وأسعار تهمك', usefulSub: 'الإجازات والمرتبات والوقود وحاسبة الكهرباء', elTitle: 'احسب فاتورة الكهرباء', elModeKwh: 'أعرف الاستهلاك', elModeRead: 'من قراءة العداد', elKwhLbl: 'الاستهلاك (كيلووات ساعة)', elPrevLbl: 'القراءة السابقة', elCurLbl: 'القراءة الحالية', elDaysLbl: 'عدّى كام يوم من الشهر؟ (اختياري، لتوقع آخر الشهر)', podTitle: 'شخصية اليوم', podSub: 'من مكتبة اليوم • بتتغير كل يوم', podLoading: 'جاري التحميل…', podMore: 'اعرض كل التفاصيل ▾', podLess: 'اخفي التفاصيل ▴', podProfile: '📖 افتح الملف الكامل', podAch: 'أبرز الإنجازات والإسهامات', podLegacy: 'الأثر التاريخي والإرث الإنساني', podLesson: 'الدرس المستفاد', podBioLbl: 'نبذة ومسيرة الحياة', fxConvAmount: 'المبلغ', fxConvFrom: 'من', fxConvTo: 'إلى', fxConvVsEgp: 'العملات مقابل الجنيه المصري', fxSourceNote: 'الأسعار بالجنيه المصري، محدّثة كل ساعة من مصادر مفتوحة (متوسط سعر السوق، وليست أسعار شراء وبيع البنوك)', qiblaTile: 'القبلة',  personTypeLbl: 'الوصف', nearbyTitleShort: 'حولك الآن', libTabTop200: 'موسوعة الشخصيات التاريخية', libTop200Desc: 'قاعدة بيانات موحّدة لأشهر الشخصيات في التاريخ: أشهر ٢٠٠ شخصية + إضافات جديدة، مصنّفة في ١٣ مسار. لكل شخصية بطاقة هوية، ونبذة، وإنجازات، وأثر تاريخي، ودرس مستفاد، ومقولة.', pdbEraLbl: 'العصر', pdbRegionLbl: 'المنطقة', pdbSortLbl: 'الترتيب', pdbClear: 'مسح الفلاتر ✕', personLessonLbl: 'الدرس المستفاد', personBioLbl: 'نبذة ومسيرة الحياة', personAchLbl: 'أبرز الإنجازات والإسهامات', personLegacyLbl: 'الأثر التاريخي والإرث الإنساني', libCatLabel: 'التصنيف', libCatAll: 'عرض الكل', libTabScience: 'اكتشافات وعلماء العصر الحديث', libScienceDesc: 'أهم الاكتشافات والاختراعات من سنة ١٨٥٠ لحد النهارده، وسير علماء العصر الحديث (الحاصلين على نوبل وجائزة تورنج وميدالية فيلدز، وعلماء عرب). المحتوى من ويكيبيديا وويكي داتا وبيتحدّث كل ١٢ ساعة من غير تكرار.', sciAll: 'الكل', sciDiscoveries: 'اكتشافات واختراعات', sciScientists: 'علماء عالميين', sciArab: 'علماء عرب', libHeroSub: 'قصص نجاح وتجارب وشخصيات ملهمة، كلها في مكان واحد', libStoriesWord: 'قصة', libFeaturedLabel: 'قصة اليوم المختارة', libSearchPh: 'دوّر على قصة أو شخصية…', libNoResults: 'مفيش نتايج بالاختيارات دي. جرّب تمسح الفلاتر', inspireCardTitle: 'إلهام اليوم', storyKicker: 'قصة نجاح', storyRenewNote: 'تتجدد كل ١٢ ساعة', moreStoriesBtn: 'مكتبة القصص', libTabSuccess: 'قصص نجاح متجددة', libSuccessDesc: 'قصص نجاح حقيقية من مصادر مفتوحة (ويكيبيديا عربي وإنجليزي عن طريق ويكي داتا). بتتضاف قصص جديدة كل ١٢ ساعة ومفيش قصة بتتكرر.', weatherMore: 'الساعات الجاية', tickerLabel: 'آخر الأحداث', homeOrderLabel: 'ترتيب أقسام اليوم', homeOrderHint: 'اسحب القسم من ⠿ لفوق أو لتحت، أو استخدم الأسهم.', homeOrderReset: 'رجّع الترتيب الافتراضي', homeCardPickTitle: 'اختار اللي يظهر في الكارت', homeCardPickSub: 'الاختيار بيتحفظ على جهازك. لو اخترت حاجة موجودة في كارت تاني، الكارتين هيبدّلوا مكانهم.', homeCardReset: 'رجّع الكروت الافتراضية',
         importantNumbersTitle: 'أرقام تهمك',
         moreNews: 'الأخبار', moreSports: 'الرياضة', moreServices: 'الخدمات', moreOpportunities: 'الفرص',
         newsEgypt: 'أخبار مصر', newsWorld: 'أخبار العالم', sportsNewsTitle: 'آخر أخبار الرياضة • الأهلي والزمالك أولاً', leagueTable: 'ترتيب الدوري المصري الممتاز',
@@ -4671,7 +4718,7 @@
         remindCardSub: 'Your tasks, reminders and notes',
         ideaLogCardTitle: 'Your Idea Log', prayerTimesCardTitle: 'Prayer Times',
         btcLabelShort: 'Bitcoin', egx30Label: 'EGX30 Index',
-        homeCardsHint: 'Press and hold any card to change it', libGroupPeople: 'People', libGroupStories: 'Stories', stocksTile: 'Stocks', stocksHeading: 'Egyptian Exchange', stocksSubtitle: 'Follow the main index and your favourite stocks. Pick up to 10 from every listed company.', myStocksTitle: 'My stocks', addStockBtn: '＋ Add a stock', resetWatchBtn: 'Restore default list', stocksDelayNote: 'Prices are delayed 20 minutes from live trading during the session, and refresh every 20 minutes from 10:00 to 15:00 Cairo time only, with no updates outside those hours.', stocksSourceNote: 'Listed companies come from an open source; prices from Yahoo Finance. Your list is saved on this device.', stockPickTitle: 'Choose stocks', stockSearchPh: 'Search by name or ticker (e.g. COMI)', fxMoreTitle: 'More currencies published by the Central Bank of Egypt', fxConvTitle: 'Currency converter', usefulTile: 'Dates & prices', usefulTitle: 'Dates & prices', usefulSub: 'Holidays, salaries, fuel and electricity bill', elTitle: 'Electricity bill calculator', elModeKwh: 'I know my usage', elModeRead: 'From the meter', elKwhLbl: 'Usage (kWh)', elPrevLbl: 'Previous reading', elCurLbl: 'Current reading', elDaysLbl: 'Days so far this month? (optional, for a forecast)', podTitle: 'Person of the day', podSub: 'From Today’s Library • new every day', podLoading: 'Loading…', podMore: 'Show all details ▾', podLess: 'Hide details ▴', podProfile: '📖 Open full profile', podAch: 'Key achievements', podLegacy: 'Historical legacy', podLesson: 'Lesson learned', podBioLbl: 'Biography', fxConvAmount: 'Amount', fxConvFrom: 'From', fxConvTo: 'To', fxConvVsEgp: 'Currencies vs the Egyptian pound', fxSourceNote: 'Prices in EGP, refreshed hourly from open sources (mid-market rates, not bank buy/sell rates)', qiblaTile: 'Qibla',  personTypeLbl: 'Type', nearbyTitleShort: 'Around you now', libTabTop200: 'Historical figures database', libTop200Desc: 'A unified database of history’s most notable people — the famous 200 plus new additions, in 13 tracks — each with an ID card, biography, achievements, legacy, lesson and a quote (Arabic text).', pdbEraLbl: 'Period', pdbRegionLbl: 'Region', pdbSortLbl: 'Sort', pdbClear: 'Clear filters ✕', personLessonLbl: 'Lesson learned', personBioLbl: 'Biography', personAchLbl: 'Key achievements', personLegacyLbl: 'Historical legacy', libCatLabel: 'Category', libCatAll: 'Show all', libTabScience: 'Modern discoveries & scientists', libScienceDesc: 'Major discoveries and inventions since 1850, plus modern scientists (Nobel, Turing and Fields laureates, and Arab scientists). From Wikipedia and Wikidata, refreshed every 12 hours with no repeats.', sciAll: 'All', sciDiscoveries: 'Discoveries & inventions', sciScientists: 'Global scientists', sciArab: 'Arab scientists', libHeroSub: 'Success stories, experiences and inspiring people in one place', libStoriesWord: 'stories', libFeaturedLabel: "Today's featured story", libSearchPh: 'Search a story or a person…', libNoResults: 'Nothing matches. Try clearing the filters', inspireCardTitle: 'Daily Inspiration', storyKicker: 'Success story', storyRenewNote: 'New every 12 hours', moreStoriesBtn: 'Story library', libTabSuccess: 'Fresh success stories', libSuccessDesc: 'Real success stories from open sources (Arabic and English Wikipedia via Wikidata). New stories are added every 12 hours, never repeated.', weatherMore: 'Next hours', tickerLabel: 'Latest', homeOrderLabel: 'Order of Today sections', homeOrderHint: 'Drag a section by ⠿ up or down, or use the arrows.', homeOrderReset: 'Restore default order', homeCardPickTitle: 'Choose what this card shows', homeCardPickSub: 'Saved on this device. Picking an item already on another card swaps the two.', homeCardReset: 'Restore default cards',
+        homeCardsHint: 'Press and hold any card to change it', libGroupPeople: 'People', libTabScholars: 'Muslim & Arab scholars', libScholarsDesc: 'From the 7th century to today: scholars, writers and inventors of the Islamic civilisation and the Arab world, Muslim and non-Muslim. Summaries are in Arabic; full biographies come from Wikipedia (CC BY-SA 4.0). Early dates are approximate.', libGroupStories: 'Stories', stocksTile: 'Stocks', stocksHeading: 'Egyptian Exchange', stocksSubtitle: 'Follow the main index and your favourite stocks. Pick up to 10 from every listed company.', myStocksTitle: 'My stocks', addStockBtn: '＋ Add a stock', resetWatchBtn: 'Restore default list', stocksDelayNote: 'Prices are delayed 20 minutes from live trading during the session, and refresh every 20 minutes from 10:00 to 15:00 Cairo time only, with no updates outside those hours.', stocksSourceNote: 'Listed companies come from an open source; prices from Yahoo Finance. Your list is saved on this device.', stockPickTitle: 'Choose stocks', stockSearchPh: 'Search by name or ticker (e.g. COMI)', fxMoreTitle: 'More currencies published by the Central Bank of Egypt', fxConvTitle: 'Currency converter', usefulTile: 'Dates & prices', usefulTitle: 'Dates & prices', usefulSub: 'Holidays, salaries, fuel and electricity bill', elTitle: 'Electricity bill calculator', elModeKwh: 'I know my usage', elModeRead: 'From the meter', elKwhLbl: 'Usage (kWh)', elPrevLbl: 'Previous reading', elCurLbl: 'Current reading', elDaysLbl: 'Days so far this month? (optional, for a forecast)', podTitle: 'Person of the day', podSub: 'From Today’s Library • new every day', podLoading: 'Loading…', podMore: 'Show all details ▾', podLess: 'Hide details ▴', podProfile: '📖 Open full profile', podAch: 'Key achievements', podLegacy: 'Historical legacy', podLesson: 'Lesson learned', podBioLbl: 'Biography', fxConvAmount: 'Amount', fxConvFrom: 'From', fxConvTo: 'To', fxConvVsEgp: 'Currencies vs the Egyptian pound', fxSourceNote: 'Prices in EGP, refreshed hourly from open sources (mid-market rates, not bank buy/sell rates)', qiblaTile: 'Qibla',  personTypeLbl: 'Type', nearbyTitleShort: 'Around you now', libTabTop200: 'Historical figures database', libTop200Desc: 'A unified database of history’s most notable people — the famous 200 plus new additions, in 13 tracks — each with an ID card, biography, achievements, legacy, lesson and a quote (Arabic text).', pdbEraLbl: 'Period', pdbRegionLbl: 'Region', pdbSortLbl: 'Sort', pdbClear: 'Clear filters ✕', personLessonLbl: 'Lesson learned', personBioLbl: 'Biography', personAchLbl: 'Key achievements', personLegacyLbl: 'Historical legacy', libCatLabel: 'Category', libCatAll: 'Show all', libTabScience: 'Modern discoveries & scientists', libScienceDesc: 'Major discoveries and inventions since 1850, plus modern scientists (Nobel, Turing and Fields laureates, and Arab scientists). From Wikipedia and Wikidata, refreshed every 12 hours with no repeats.', sciAll: 'All', sciDiscoveries: 'Discoveries & inventions', sciScientists: 'Global scientists', sciArab: 'Arab scientists', libHeroSub: 'Success stories, experiences and inspiring people in one place', libStoriesWord: 'stories', libFeaturedLabel: "Today's featured story", libSearchPh: 'Search a story or a person…', libNoResults: 'Nothing matches. Try clearing the filters', inspireCardTitle: 'Daily Inspiration', storyKicker: 'Success story', storyRenewNote: 'New every 12 hours', moreStoriesBtn: 'Story library', libTabSuccess: 'Fresh success stories', libSuccessDesc: 'Real success stories from open sources (Arabic and English Wikipedia via Wikidata). New stories are added every 12 hours, never repeated.', weatherMore: 'Next hours', tickerLabel: 'Latest', homeOrderLabel: 'Order of Today sections', homeOrderHint: 'Drag a section by ⠿ up or down, or use the arrows.', homeOrderReset: 'Restore default order', homeCardPickTitle: 'Choose what this card shows', homeCardPickSub: 'Saved on this device. Picking an item already on another card swaps the two.', homeCardReset: 'Restore default cards',
         importantNumbersTitle: 'Important Numbers',
         moreNews: 'News', moreSports: 'Sports', moreServices: 'Services', moreOpportunities: 'Opportunities',
         newsEgypt: 'Egypt News', newsWorld: 'World News', sportsNewsTitle: 'Latest Sports News • Al Ahly & Zamalek first', leagueTable: 'Egyptian Premier League Table',
@@ -5483,6 +5530,7 @@
       document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
       document.getElementById('tab-' + id).classList.add('active');
       try { if (id === 'prayer') startQibla(); else stopQibla(); } catch (e) { console.warn(e); }
+      if (id === 'library') loadScholars();
       document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -5596,8 +5644,8 @@
       if (id === 'favorites') renderFavorites();
     }
 
-    const LIB_CATS = ['top200', 'success', 'science', 'experiences', 'personalities', 'real', 'stories'];
-    const LIB_GROUPS = { grpPeople: ['top200', 'success', 'science', 'personalities'], grpStories: ['experiences', 'real', 'stories'] };
+    const LIB_CATS = ['scholars', 'top200', 'success', 'science', 'experiences', 'personalities', 'real', 'stories'];
+    const LIB_GROUPS = { grpPeople: ['scholars', 'top200', 'success', 'science', 'personalities'], grpStories: ['experiences', 'real', 'stories'] };
     const libGroupOf = (k) => (LIB_GROUPS.grpStories.includes(k) ? 'grpStories' : 'grpPeople');
     function applyLibraryView() {
       const g = state.libGroup || 'grpPeople';
@@ -5621,7 +5669,7 @@
     let libLimit = {};
     function resetLibLimits() { libLimit = {}; }
     const libAllMode = () => (state.libCat || 'all') === 'all';
-    const libLimitOf = (k) => libAllMode() ? (k === 'top200' ? 5 : 3) : (libLimit[k] || LIB_PAGE);
+    const libLimitOf = (k) => libAllMode() ? (k === 'top200' || k === 'scholars' ? 4 : 3) : (libLimit[k] || LIB_PAGE);
     function moreLib(k) {
       if (libAllMode()) {
         switchLibraryTab(k);
@@ -5639,10 +5687,13 @@
       b.textContent = libAllMode() ? (isAr ? `عرض الكل (${fmtNum(total)}) ←` : `Show all (${total}) →`) : (isAr ? `عرض المزيد (باقي ${fmtNum(left)})` : `Show more (${left} left)`);
     }
     const libQuery = () => { const i = document.getElementById('libSearchInput'); return normalizeAr((i && i.value || '').trim().toLowerCase()); };
-    function toggleLibMore() { state.libMoreOpen = !state.libMoreOpen; renderLibFilters(); }
+    // the scholars section opens with its two filters visible until the user decides otherwise
+    const libMoreIsOpen = () => state.libMoreOpen === undefined ? state.libCat === 'scholars' : state.libMoreOpen;
+    function toggleLibMore() { state.libMoreOpen = !libMoreIsOpen(); renderLibFilters(); }
     function clearLibFilters() {
       state.libTopic = ''; state.scienceFilter = 'all';
       Object.assign(pdb, { scope: 'all', track: 0, role: '', era: '', region: '' });
+      sch.field = ''; sch.era = '';
       const i = document.getElementById('libSearchInput'); if (i) i.value = '';
       resetLibLimits(); renderScienceLibrary();
     }
@@ -6118,6 +6169,7 @@
       if (typeof IMPORTANT_NUMBERS !== 'undefined') {
         IMPORTANT_NUMBERS.forEach((n) => idx.push({ title: (isAr ? n.ar : n.en) + ' ' + n.number, subtitle: isAr ? 'أرقام تهمك' : 'Important Numbers', action: 'numbers', kw: n.kw }));
       }
+      ((state.scholars || {}).people || []).forEach((x) => idx.push({ title: x.n, subtitle: isAr ? 'علماء المسلمين والعرب' : 'Muslim & Arab scholars', action: 'scholar', actionArg: x.id, kw: x.n + ' ' + x.w + ' ' + x.t }));
       if (typeof FASA7NY_SITES !== 'undefined') {
         FASA7NY_SITES.forEach((s) => idx.push({ title: isAr ? s.nameAr : s.nameEn, subtitle: isAr ? 'أهم معالم مصر' : 'Top Landmarks', action: 'fasa7ny', actionArg: s.id, kw: s.nameAr + ' ' + s.nameEn + ' ' + s.address }));
       }
@@ -6125,6 +6177,7 @@
     }
 
     function openSearchModal() {
+      loadScholars();
       const t = i18n[state.lang];
       const input = document.getElementById('searchInput');
       input.placeholder = t.searchPlaceholder;
@@ -6156,6 +6209,7 @@
           closeSearchModal();
           if (r.action === 'numbers') { openNumbersModal(); return; }
           if (r.action === 'useful') { openUseful(); return; }
+          if (r.action === 'scholar') { openScholar(r.actionArg); return; }
           if (r.action === 'electricity') { openElectricity(); return; }
           if (r.action === 'fasa7ny') { navigateToFasa7nySite(r.actionArg); return; }
           if (r.action === 'inspire') { navigateToInspireSection(); return; }
@@ -6583,6 +6637,165 @@
     }
     function closePersonModal() { closeModal('personModal'); }
 
+    // ===== Library: Muslim & Arab scholars (data/scholars.json + full biographies live from Wikipedia) =====
+    const SCH_FIELDS = {
+      med: { i: '🩺', ar: 'طب', en: 'Medicine', topic: 'science' }, math: { i: '📐', ar: 'رياضيات', en: 'Mathematics', topic: 'science' },
+      astro: { i: '🔭', ar: 'فلك', en: 'Astronomy', topic: 'science' }, phys: { i: '🔬', ar: 'فيزياء وبصريات', en: 'Physics & optics', topic: 'science' },
+      chem: { i: '⚗️', ar: 'كيمياء', en: 'Chemistry', topic: 'science' }, eng: { i: '⚙️', ar: 'هندسة واختراع وعمارة', en: 'Engineering & invention', topic: 'science' },
+      bio: { i: '🌿', ar: 'نبات وحيوان وطبيعة', en: 'Natural history', topic: 'science' }, geo: { i: '🧭', ar: 'جغرافيا ورحلات', en: 'Geography & travel', topic: 'science' },
+      phil: { i: '🧠', ar: 'فلسفة وفكر', en: 'Philosophy', topic: 'life' }, hist: { i: '📜', ar: 'تاريخ واجتماع', en: 'History & society', topic: 'arts' },
+      lit: { i: '✒️', ar: 'أدب وشعر', en: 'Literature', topic: 'arts' }, lang: { i: '📖', ar: 'لغة ومعاجم', en: 'Language', topic: 'arts' },
+      isl: { i: '🕌', ar: 'علوم إسلامية', en: 'Islamic studies', topic: 'life' }
+    };
+    const sch = { field: '', era: '', open: { e1: true } };
+    let schLoading = false;
+    async function loadScholars() {
+      if (state.scholars || schLoading) return;
+      schLoading = true;
+      try {
+        const res = await fetch('/data/scholars.json', { cache: 'no-cache' });
+        if (!res.ok) throw new Error('scholars ' + res.status);
+        state.scholars = await res.json();
+        renderLibraryChrome();
+      } catch (e) {
+        console.warn('scholars load failed', e);
+        const w = document.getElementById('scholarsList');
+        if (w) w.innerHTML = `<p class="lib-empty">${state.lang === 'ar' ? 'تعذر تحميل القسم. اتأكد من الإنترنت وافتح المكتبة تاني.' : 'Could not load this section. Check your connection and reopen the library.'}</p>`;
+      } finally { schLoading = false; }
+    }
+    function setSch(k, v) { sch[k] = v; resetLibLimits(); filterLibrary(); }
+    function schDates(x) {
+      const isAr = state.lang === 'ar', D = (n) => isAr ? arabicDigits(n) : String(n);
+      const u = isAr ? ' م' : ' CE';
+      if (x.b && x.d) return `${D(x.b)} – ${D(x.d)}${u}`;
+      if (x.b) return x.b > 1900 ? (isAr ? `مواليد ${D(x.b)}` : `Born ${x.b}`) : (isAr ? `وُلد نحو ${D(x.b)}${u}` : `Born c. ${x.b}`);
+      const e = state.scholars.eras.find((y) => y.id === x.e);
+      return x.d ? (isAr ? `توفي نحو ${D(x.d)}${u}` : `Died c. ${x.d}`) : e.range;
+    }
+    // draws the section and returns how many scholars match
+    function renderScholars() {
+      const wrap = document.getElementById('scholarsList'), d = state.scholars;
+      if (wrap && !d && !wrap.innerHTML) wrap.innerHTML = `<p class="muted" style="font-size:12px;">${state.lang === 'ar' ? 'جاري التحميل…' : 'Loading…'}</p>`;
+      if (!wrap || !d) return 0;
+      const isAr = state.lang === 'ar', inSec = state.libCat === 'scholars', q = libQuery(), topic = state.libTopic || '';
+      const base = d.people.filter((x) => {
+        if (topic && SCH_FIELDS[x.f].topic !== topic) return false;
+        if (!q) return true;
+        if (!x._q) x._q = normalizeAr([x.n, x.w, x.t, x.o, SCH_FIELDS[x.f].ar, d.eras.find((e) => e.id === x.e).ar, x.c.join(' ')].join(' ').toLowerCase());
+        return x._q.includes(q);
+      });
+      const fEl = document.getElementById('schFieldSelect'), eEl = document.getElementById('schEraSelect');
+      const D = (n) => isAr ? arabicDigits(n) : n;
+      const fill = (el, cur, all, opts) => {
+        el.innerHTML = `<option value="">${all}</option>` + opts.filter((o) => o.n || o.v === cur).map((o) => `<option value="${o.v}">${escapeHtml(o.l)} (${D(o.n)})</option>`).join('');
+        el.value = cur; el.classList.toggle('on', !!cur); el.setAttribute('aria-label', all);
+      };
+      fill(fEl, sch.field, isAr ? 'كل العلوم' : 'All fields', Object.entries(SCH_FIELDS).map(([v, f]) => ({ v, l: f.i + ' ' + (isAr ? f.ar : f.en), n: base.filter((x) => x.f === v && (!sch.era || x.e === sch.era)).length })));
+      fill(eEl, sch.era, isAr ? 'كل العصور' : 'All eras', d.eras.map((e) => ({ v: e.id, l: e.ar, n: base.filter((x) => x.e === e.id && (!sch.field || x.f === sch.field)).length })));
+      const list = inSec ? base.filter((x) => (!sch.field || x.f === sch.field) && (!sch.era || x.e === sch.era)) : base;
+      const card = (x, i, a) => `<button class="lib-card${i === a.length - 1 ? ' last' : ''}" onclick="openScholar('${x.id}')">
+          <span class="lib-av">${SCH_FIELDS[x.f].i}</span>
+          <span class="lib-body"><span class="lib-title">${escapeHtml(x.n)}</span><span class="lib-line">${escapeHtml(x.t)}</span>
+          <span class="lib-sub">${escapeHtml(isAr ? SCH_FIELDS[x.f].ar : SCH_FIELDS[x.f].en)} • ${schDates(x)}</span></span>
+          <span class="lib-arrow">${isAr ? '‹' : '›'}</span></button>`;
+      const timeline = inSec && !q && !topic && !sch.field;
+      wrap.classList.toggle('sch-tl', timeline);
+      if (timeline) {
+        const eras = d.eras.filter((e) => !sch.era || e.id === sch.era);
+        wrap.innerHTML = eras.map((e) => {
+          const pp = list.filter((x) => x.e === e.id);
+          return `<details class="sch-era"${sch.open[e.id] || sch.era ? ' open' : ''} ontoggle="sch.open['${e.id}']=this.open">
+            <summary><span class="sch-n num">${D(d.eras.indexOf(e) + 1)}</span><span class="sch-et"><b>${escapeHtml(e.ar)}</b><small>${escapeHtml(e.range)} • ${D(pp.length)} ${isAr ? (pp.length > 10 ? 'عالمًا' : 'علماء') : 'scholars'}</small></span></summary>
+            <div class="sch-story">${e.story.map((p) => `<p>${escapeHtml(isAr ? arabicDigits(p) : p)}</p>`).join('')}${e.w ? `<button class="lib-more" onclick="openSchEra('${e.id}')">📖 ${isAr ? 'اقرأ التاريخ بالتفصيل' : 'Read the detailed history'} ←</button>` : ''}</div>
+            ${pp.map(card).join('')}</details>`;
+        }).join('');
+        document.getElementById('libMoreBtn-scholars').style.display = 'none';
+      } else {
+        // the short sample on the library front page leads with the best-known names
+        const lead = ['الخوارزمي', 'ابن الهيثم', 'ابن سينا', 'ابن خلدون'];
+        const ord = inSec || q ? list : [...lead.map((n) => list.find((x) => x.n === n)).filter(Boolean), ...list.filter((x) => !lead.includes(x.n))];
+        wrap.innerHTML = ord.slice(0, libLimitOf('scholars')).map(card).join('');
+        paintLibMore('scholars', list.length);
+      }
+      return list.length;
+    }
+    function openScholar(id) {
+      const d = state.scholars, x = d && d.people.find((p) => p.id === id);
+      if (!x) return;
+      const isAr = state.lang === 'ar', D = (t) => isAr ? arabicDigits(t) : t, f = SCH_FIELDS[x.f], e = d.eras.find((y) => y.id === x.e);
+      document.getElementById('schBadge').textContent = e.ar;
+      document.getElementById('schName').textContent = x.n;
+      document.getElementById('schTitle').textContent = x.t;
+      const facts = [[isAr ? 'المجال' : 'Field', f.i + ' ' + (isAr ? f.ar : f.en)], [isAr ? 'الحياة' : 'Life', schDates(x)], [isAr ? 'الموطن' : 'Places', x.o]];
+      document.getElementById('schFacts').innerHTML = facts.map(([k, v], i) => `<div class="pf${i === 2 ? ' wide' : ''}"><span>${k}</span><b>${escapeHtml(v)}</b></div>`).join('');
+      document.getElementById('schOwn').innerHTML = `<div class="person-sec"><div class="ps-head">🏅 ${isAr ? 'أبرز الإسهامات' : 'Key contributions'}</div><ol class="person-ach">${x.c.map((c, i) => `<li><span class="num">${D(i + 1)}</span><p>${escapeHtml(D(c))}</p></li>`).join('')}</ol></div>`;
+      showSchModal(isAr ? 'السيرة الكاملة' : 'Full biography', x.w);
+    }
+    function openSchEra(id) {
+      const e = state.scholars.eras.find((y) => y.id === id), isAr = state.lang === 'ar';
+      document.getElementById('schBadge').textContent = isAr ? 'حكاية العصر' : 'The era';
+      document.getElementById('schName').textContent = e.ar;
+      document.getElementById('schTitle').textContent = e.range;
+      document.getElementById('schFacts').innerHTML = '';
+      document.getElementById('schOwn').innerHTML = '';
+      showSchModal(isAr ? 'التاريخ بالتفصيل' : 'Detailed history', e.w);
+    }
+    let schReq = 0;
+    async function showSchModal(head, title) {
+      const isAr = state.lang === 'ar', box = document.getElementById('schWiki'), src = document.getElementById('schSrc'), my = ++schReq;
+      document.getElementById('schWikiHead').textContent = head;
+      box.innerHTML = `<p class="muted" style="font-size:13px;">${isAr ? 'جاري التحميل من ويكيبيديا…' : 'Loading from Wikipedia…'}</p>`;
+      src.textContent = '';
+      document.querySelector('#scholarModal .modal-sheet').scrollTop = 0;
+      openModal('scholarModal');
+      const arUrl = 'https://ar.wikipedia.org/wiki/' + encodeURIComponent(title.replace(/ /g, '_'));
+      try {
+        const a = await wikiArticle(title, state.lang);
+        if (my !== schReq) return;
+        box.innerHTML = wikiHtml(a.text);
+        src.innerHTML = (isAr ? 'المصدر: ' : 'Source: ') + `<a href="${escapeHtml(a.url)}" target="_blank" rel="noopener">${isAr ? 'مقالة' : 'article'} «${escapeHtml(a.title)}» ${isAr ? 'في ويكيبيديا' : 'on Wikipedia'}</a> ${isAr ? 'ومساهموها، برخصة' : 'and its contributors, under'} <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.${isAr ? 'ar' : 'en'}" target="_blank" rel="noopener">CC BY-SA 4.0</a>. ${isAr ? 'النص معروض من غير الصور والمراجع.' : 'Shown without images and references.'}`;
+      } catch (err) {
+        if (my !== schReq) return;
+        box.innerHTML = `<p class="ps-text">${isAr ? 'السيرة الكاملة محتاجة إنترنت ومقدرناش نحمّلها دلوقتي.' : 'The full text needs a connection and could not be loaded.'} <a href="${arUrl}" target="_blank" rel="noopener" style="color:var(--gold);font-weight:700;">${isAr ? 'افتحها في ويكيبيديا' : 'Open on Wikipedia'} ↗</a></p>`;
+      }
+    }
+    const wikiCache = {};
+    async function wikiArticle(title, lang) {
+      const key = lang + ':' + title;
+      if (wikiCache[key]) return wikiCache[key];
+      const get = async (l, t, extra) => {
+        const res = await fetch(`https://${l}.wikipedia.org/w/api.php?origin=*&format=json&formatversion=2&action=query&redirects=1&titles=${encodeURIComponent(t)}&${extra}`);
+        if (!res.ok) throw new Error('wiki ' + res.status);
+        const pg = ((await res.json()).query || {}).pages[0];
+        if (!pg || pg.missing) throw new Error('wiki missing ' + t);
+        return pg;
+      };
+      let l = 'ar', t = title;
+      if (lang !== 'ar') {
+        const en = ((await get('ar', title, 'prop=langlinks&lllang=en')).langlinks || [])[0];
+        if (en) { l = 'en'; t = en.title; }
+      }
+      const pg = await get(l, t, 'prop=extracts&explaintext=1&exsectionformat=wiki');
+      if (!pg.extract) throw new Error('wiki empty');
+      return (wikiCache[key] = { title: pg.title, text: pg.extract, url: `https://${l}.wikipedia.org/wiki/${encodeURIComponent(pg.title.replace(/ /g, '_'))}` });
+    }
+    // plain wiki text → intro plus one collapsible block per section
+    function wikiHtml(txt) {
+      const isAr = state.lang === 'ar';
+      const skip = /^(ال)?(مراجع|مصادر|هوامش|حواشي|حواش|ملاحظات|ملحوظات|معرض( ال)?صور|معرض)|^(وصلات|روابط) خارجية|^(انظر|طالع|اقرأ|أنظر) (أيض|كذلك)|^المراجع|^(references|see also|external links|notes|bibliography|further reading|sources|citations|footnotes|gallery)/i;
+      const clean = txt.replace(/\{\\displaystyle[^\n]*\}/g, '').replace(/\u200b/g, '');
+      const secs = [{ h: '', b: [] }];
+      clean.split('\n').forEach((ln) => {
+        const m = ln.trim().match(/^(={2,6})\s*(.+?)\s*\1$/);
+        if (m && m[1].length === 2) secs.push({ h: m[2], b: [] });
+        else if (m) secs[secs.length - 1].b.push({ sub: m[2] });
+        else if (ln.trim().length > 1) secs[secs.length - 1].b.push({ p: ln.trim() });
+      });
+      const body = (b) => b.filter((x, i) => x.p || (b[i + 1] && b[i + 1].p)).map((x) => x.sub ? `<h5>${escapeHtml(x.sub)}</h5>` : `<p>${escapeHtml(isAr ? arabicDigits(x.p) : x.p)}</p>`).join('');
+      return `<div class="wk">${body(secs[0].b)}` + secs.slice(1).filter((x) => !skip.test(x.h.trim()) && x.b.some((y) => y.p))
+        .map((x) => `<details class="wk-sec"><summary>${escapeHtml(isAr ? arabicDigits(x.h) : x.h)}</summary>${body(x.b)}</details>`).join('') + '</div>';
+    }
+
     // ----- Library page helpers -----
     function readMinutes(txt) { const n = String(txt || '').length; return n ? Math.max(1, Math.round(n / 900)) : 0; }
     function setReadTime(txt) {
@@ -6643,7 +6856,7 @@
       const N = (n) => fmtNum(n);
       const catSel = document.getElementById('libCatSelect');
       if (!catSel) return;
-      const names = { top200: ['🏛️', t.libTabTop200], success: ['🚀', t.libTabSuccess], science: ['🔬', t.libTabScience], experiences: ['💼', t.libTabExperiences], personalities: ['👤', t.libTabPersonalities], real: ['🌱', t.libTabReal], stories: ['🏆', t.libTabStories] };
+      const names = { scholars: ['🕌', t.libTabScholars], top200: ['🏛️', t.libTabTop200], success: ['🚀', t.libTabSuccess], science: ['🔬', t.libTabScience], experiences: ['💼', t.libTabExperiences], personalities: ['👤', t.libTabPersonalities], real: ['🌱', t.libTabReal], stories: ['🏆', t.libTabStories] };
       const c = libCounts();
       catSel.innerHTML = `<option value="${g}">${isAr ? 'كل الأقسام' : 'All sections'}</option>` + LIB_GROUPS[g].filter((k) => c[k] || k === cat).map((k) => `<option value="${k}">${names[k][0]} ${escapeHtml(names[k][1])} (${N(c[k])})</option>`).join('');
       catSel.value = cat === 'all' ? g : cat;
@@ -6653,6 +6866,7 @@
       const keys = LIB_GROUPS[g].filter((k) => cat === 'all' || cat === k), n = {};
       keys.forEach((k) => {
         if (k === 'top200') (state.top200 || []).forEach((x) => { const id = topicOfRole(x.role); n[id] = (n[id] || 0) + 1; });
+        else if (k === 'scholars') ((state.scholars || {}).people || []).forEach((x) => { const id = SCH_FIELDS[x.f].topic; n[id] = (n[id] || 0) + 1; });
         else document.querySelectorAll('#' + TOPIC_PANELS[k] + ' .lib-card').forEach((el) => { n[el.dataset.topic] = (n[el.dataset.topic] || 0) + 1; });
       });
       const cur = state.libTopic, tSel = document.getElementById('libTopicSelect');
@@ -6666,8 +6880,8 @@
       sci.value = sf;
       sci.classList.toggle('on', sf !== 'all');
       sci.setAttribute('aria-label', isAr ? 'النوع' : 'Type');
-      const hasMore = cat === 'top200' || cat === 'science', open = hasMore && !!state.libMoreOpen;
-      const active = cat === 'top200' ? [pdb.scope !== 'all', pdb.track, pdb.role, pdb.era, pdb.region].filter(Boolean).length : (cat === 'science' && sf !== 'all' ? 1 : 0);
+      const hasMore = cat === 'top200' || cat === 'science' || cat === 'scholars', open = hasMore && libMoreIsOpen();
+      const active = cat === 'top200' ? [pdb.scope !== 'all', pdb.track, pdb.role, pdb.era, pdb.region].filter(Boolean).length : (cat === 'scholars' ? [sch.field, sch.era].filter(Boolean).length : (cat === 'science' && sf !== 'all' ? 1 : 0));
       const mb = document.getElementById('libMoreFilters');
       mb.style.display = hasMore ? '' : 'none';
       mb.textContent = (isAr ? 'فلاتر أكتر' : 'More filters') + (active ? ` (${N(active)})` : '') + (open ? ' ▴' : ' ▾');
@@ -6679,6 +6893,7 @@
     function libCounts() {
       const t = i18n[state.lang];
       return {
+        scholars: ((state.scholars || {}).people || []).length,
         top200: (state.top200 || []).length,
         success: (state.successStories || []).length,
         science: (state.scienceStories || []).length,
@@ -6721,6 +6936,7 @@
         const panel = document.getElementById('lib-' + k);
         let n = 0;
         if (k === 'top200') n = state.top200 ? (state.top200Shown || 0) : 0;
+        else if (k === 'scholars') n = renderScholars();
         else {
           const lim = libLimitOf(k);
           let last = null;
@@ -6740,7 +6956,7 @@
         const hc = document.getElementById('libHeadCount-' + k);
         if (hc) hc.textContent = n ? fmtNum(n) : '';
         // with every section on screen, leave out the ones with nothing to show
-        panel.classList.toggle('lib-panel-hidden', cat === 'all' && !n && !(k === 'top200' && !state.top200));
+        panel.classList.toggle('lib-panel-hidden', cat === 'all' && !n && !(k === 'top200' && !state.top200) && !(k === 'scholars' && !state.scholars));
       });
       const w = isAr ? (g === 'grpStories' ? 'قصة' : 'نتيجة') : (g === 'grpStories' ? 'stories' : 'results');
       document.getElementById('libCount').textContent = `${fmtNum(total)} ${w}`;
