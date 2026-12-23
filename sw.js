@@ -1,4 +1,4 @@
-const CACHE_NAME = 'elyoum-live-v98';
+const CACHE_NAME = 'elyoum-live-v99';
 const ASSETS = [
   '/',
   '/index.html',
@@ -64,7 +64,8 @@ self.addEventListener('notificationclick', (event) => {
   event.waitUntil(
     self.clients.matchAll({ type: 'window' }).then((clientList) => {
       for (const client of clientList) {
-        if (client.url.includes(url) && 'focus' in client) return client.focus();
+        if (new URL(client.url).pathname.includes('admin')) continue;
+        if ('focus' in client) { client.postMessage({ type: 'open-url', url }); return client.focus(); }
       }
       if (self.clients.openWindow) return self.clients.openWindow(url);
     })

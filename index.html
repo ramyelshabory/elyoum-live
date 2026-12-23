@@ -1647,6 +1647,7 @@
           <div class="mt-14" style="text-align:center;">
             <button class="icon-btn" id="recordBtn" style="width:56px;height:56px;border-radius:50%;font-size:22px;" onclick="toggleRecording()">🎙️</button>
             <div class="muted" style="font-size:11px;margin-top:6px;" id="recordStatus" data-i18n="remindRecordHint">اضغط للتسجيل (اختياري)</div>
+            <button class="chip" id="recordPreviewBtn" style="display:none;margin-top:8px;" onclick="playVoicePreview(this)"></button>
           </div>
 
           <div style="display:flex;gap:8px;margin-top:14px;">
@@ -3094,6 +3095,8 @@
     }
 
     function closeReminderForm() {
+      if (mediaRecorder) mediaRecorder.discard = true; // closing the form throws away an unfinished recording
+      stopVoicePlayback();
       stopRecordingTracksIfAny();
       document.getElementById('reminderFormCard').style.display = 'none';
     }
@@ -3109,6 +3112,14 @@
       const status = document.getElementById('recordStatus');
       if (btn) { btn.textContent = '🎙️'; btn.style.background = ''; }
       if (status) status.textContent = i18n[state.lang].remindRecordHint;
+      showRecordPreview(false);
+    }
+
+    function showRecordPreview(on) {
+      const b = document.getElementById('recordPreviewBtn');
+      if (!b) return;
+      b.style.display = on ? 'inline-flex' : 'none';
+      b.textContent = '▶️ ' + i18n[state.lang].remindPreviewBtn;
     }
 
     function stopRecordingTracksIfAny() {
@@ -3122,6 +3133,7 @@
         mediaRecorder.stop();
         return;
       }
+      stopVoicePlayback();
       try {
         mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
       } catch (e) {
@@ -3129,11 +3141,16 @@
         return;
       }
       recordedChunks = [];
-      mediaRecorder = new MediaRecorder(mediaStream);
+      const rec = mediaRecorder = new MediaRecorder(mediaStream);
+      showRecordPreview(false);
       mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) recordedChunks.push(e.data); };
       mediaRecorder.onstop = () => {
-        pendingRecordingBlob = new Blob(recordedChunks, { type: 'audio/webm' });
+        if (rec.discard) return;
+        // keep the real recorded format (webm on Android/Chrome, mp4 on iPhone) or it won't play back
+        pendingRecordingBlob = recordedChunks.length ? new Blob(recordedChunks, { type: rec.mimeType || 'audio/webm' }) : null;
         stopRecordingTracksIfAny();
+        showRecordPreview(!!pendingRecordingBlob);
+        if (rec.onSaved) rec.onSaved();
         const btn = document.getElementById('recordBtn');
         const status = document.getElementById('recordStatus');
         if (btn) { btn.textContent = '🎙️'; btn.style.background = ''; }
@@ -3174,11 +3191,21 @@
       const dateVal = document.getElementById('reminderDateInput').value; // "YYYY-MM-DDTHH:MM"
       if (!title) { alert(t.remindTitleRequired); return; }
 
+      // Saving while the mic is still on: finish the recording first so the voice isn't lost
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        const rec = mediaRecorder;
+        await new Promise((done) => { rec.onSaved = done; rec.stop(); });
+      }
+
       const id = genId();
       const remindAt = dateVal ? new Date(dateVal).toISOString() : null;
       const hasVoice = !!pendingRecordingBlob;
 
-      if (hasVoice) { await saveVoiceBlob(id, pendingRecordingBlob); }
+      if (hasVoice) {
+        try { await saveVoiceBlob(id, pendingRecordingBlob); }
+        catch (e) { alert(t.remindVoiceSaveFail); return; }
+        try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch {}
+      }
 
       state.reminders.unshift({ id, title, remindAt, hasVoice, createdAt: Date.now() });
       saveReminders();
@@ -3198,13 +3225,61 @@
       cancelServerReminder(id);
     }
 
-    async function playReminder(id) {
-      const blob = await getVoiceBlob(id);
-      if (!blob) return;
+    // One voice note plays at a time; its button turns into a stop button with a running timer.
+    let voicePlayer = null; // { audio, url, btn, label }
+    function stopVoicePlayback() {
+      if (!voicePlayer) return;
+      const p = voicePlayer;
+      voicePlayer = null;
+      p.audio.onended = p.audio.onerror = p.audio.ontimeupdate = null;
+      p.audio.pause();
+      URL.revokeObjectURL(p.url);
+      if (p.btn) p.btn.textContent = p.label;
+    }
+    async function playVoiceBlob(blob, btn) {
+      const t = i18n[state.lang];
+      stopVoicePlayback();
       const url = URL.createObjectURL(blob);
       const audio = new Audio(url);
-      audio.play();
-      audio.onended = () => URL.revokeObjectURL(url);
+      const p = voicePlayer = { audio, url, btn, label: btn ? btn.textContent : '' };
+      const tick = () => {
+        if (!btn) return;
+        const sec = Math.floor(audio.currentTime || 0);
+        const txt = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+        btn.textContent = '⏹️ ' + t.remindStopBtn + ' ' + (state.lang === 'ar' ? arabicDigits(txt) : txt);
+      };
+      audio.ontimeupdate = tick;
+      audio.onended = stopVoicePlayback;
+      tick();
+      try { await audio.play(); }
+      catch (e) { if (voicePlayer === p) { stopVoicePlayback(); alert(t.remindPlayFail); } }
+    }
+    async function playReminder(id, btn) {
+      if (voicePlayer && voicePlayer.btn === btn) { stopVoicePlayback(); return; }
+      let blob = null;
+      try { blob = await getVoiceBlob(id); } catch {}
+      if (!blob) { alert(i18n[state.lang].remindVoiceMissing); return; }
+      await playVoiceBlob(blob, btn);
+    }
+    function playVoicePreview(btn) {
+      if (voicePlayer && voicePlayer.btn === btn) { stopVoicePlayback(); return; }
+      if (pendingRecordingBlob) playVoiceBlob(pendingRecordingBlob, btn);
+    }
+
+    // Opened from a reminder notification: show the right list and point at that reminder
+    function openReminderFromNotification(id) {
+      const isVoiceList = state.reminders.some((r) => r.id === id);
+      const dockBtn = document.querySelector('.dock-btn[data-tab="remind"]');
+      if (dockBtn) switchTab('remind', dockBtn);
+      const sub = isVoiceList ? 'voice' : 'todo';
+      const subBtn = document.querySelector(`#tab-remind .sub-tab[data-subtab3="${sub}"]`);
+      if (subBtn) switchRemindTab(sub, subBtn);
+      const card = isVoiceList ? document.getElementById('rem-' + id) : null;
+      if (card) {
+        setTimeout(() => card.scrollIntoView({ block: 'center', behavior: 'smooth' }), 350);
+        card.style.outline = '2px solid var(--gold)';
+        setTimeout(() => { card.style.outline = ''; }, 6000);
+      }
     }
 
     function exportReminderToCalendar(id) {
@@ -3239,13 +3314,14 @@
       if (!list) return;
       const t = i18n[state.lang];
       const isAr = state.lang === 'ar';
+      if (voicePlayer && list.contains(voicePlayer.btn)) stopVoicePlayback(); // its button is about to be redrawn
       empty.style.display = state.reminders.length ? 'none' : 'block';
       list.innerHTML = state.reminders.map((r) => {
         const dateStr = r.remindAt
           ? new Intl.DateTimeFormat(isAr ? 'ar-EG' : 'en-US', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(r.remindAt))
           : '';
         return `
-          <div class="glass" style="margin-bottom:10px;">
+          <div class="glass" id="rem-${r.id}" style="margin-bottom:10px;">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;">
               <div>
                 <div style="font-weight:700;">${escapeHtml(r.title)}</div>
@@ -3254,7 +3330,7 @@
               <button class="icon-btn" style="width:28px;height:28px;" onclick="deleteReminder('${r.id}')">✕</button>
             </div>
             <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
-              ${r.hasVoice ? `<button class="chip" onclick="playReminder('${r.id}')">▶️ ${t.remindPlayBtn}</button>` : ''}
+              ${r.hasVoice ? `<button class="chip" onclick="playReminder('${r.id}', this)">▶️ ${t.remindPlayBtn}</button>` : ''}
               ${r.remindAt ? `<button class="chip" onclick="exportReminderToCalendar('${r.id}')">📅 ${t.remindCalendarBtn}</button>` : ''}
             </div>
           </div>
@@ -3945,7 +4021,7 @@
         remindDateLbl: 'تاريخ ووقت التذكير', remindRecordHint: 'اضغط للتسجيل (اختياري)', remindRecordingHint: 'بيسجّل... اضغط للإيقاف',
         remindRecordedHint: 'تم التسجيل ✓', remindSaveBtn: 'حفظ التذكير', remindEmptyMsg: 'مفيش تذكيرات صوتية لسه',
         remindPrivacyNote: 'التسجيل الصوتي بيتحفظ على جهازك بس، مش بيترفع لأي سيرفر',
-        remindPlayBtn: 'تشغيل', remindCalendarBtn: 'تصدير للكاليندر', remindDeleteConfirm: 'تحذف التذكير ده؟',
+        remindPlayBtn: 'اسمع التسجيل', remindStopBtn: 'إيقاف', remindPreviewBtn: 'اسمع قبل الحفظ', remindVoiceMissing: 'التسجيل مش موجود على الجهاز ده. التسجيلات الصوتية بتتحفظ على الجهاز اللي اتسجلت عليه بس.', remindPlayFail: 'مقدرناش نشغّل التسجيل على الجهاز ده', remindVoiceSaveFail: 'مقدرناش نحفظ التسجيل. اتأكد إن فيه مساحة فاضية على الجهاز وجرّب تاني.', remindCalendarBtn: 'تصدير للكاليندر', remindDeleteConfirm: 'تحذف التذكير ده؟',
         remindTitleRequired: 'اكتب عنوان ودّي للتذكير الأول', remindMicDenied: 'محتاجين إذن الميكروفون عشان تسجّل',
         noteTitleLbl: 'عنوان الملاحظة', noteTitlePlaceholder: 'مثال: أفكار المشروع',
         noteBodyLbl: 'الملاحظة', noteBodyPlaceholder: 'اكتب اللي عايز تسجّله...',
@@ -4236,7 +4312,7 @@
         remindDateLbl: 'Reminder date & time', remindRecordHint: 'Tap to record (optional)', remindRecordingHint: 'Recording... tap to stop',
         remindRecordedHint: 'Recorded ✓', remindSaveBtn: 'Save Reminder', remindEmptyMsg: 'No voice reminders yet',
         remindPrivacyNote: 'Voice recordings stay on your device only — never uploaded to any server',
-        remindPlayBtn: 'Play', remindCalendarBtn: 'Add to Calendar', remindDeleteConfirm: 'Delete this reminder?',
+        remindPlayBtn: 'Listen', remindStopBtn: 'Stop', remindPreviewBtn: 'Listen before saving', remindVoiceMissing: 'This recording is not on this device. Voice notes are kept only on the device they were recorded on.', remindPlayFail: 'This recording could not be played on this device', remindVoiceSaveFail: 'The recording could not be saved. Check that the device has free space and try again.', remindCalendarBtn: 'Add to Calendar', remindDeleteConfirm: 'Delete this reminder?',
         remindTitleRequired: 'Please give the reminder a title first', remindMicDenied: 'Microphone access is needed to record',
         noteTitleLbl: 'Note title', noteTitlePlaceholder: 'e.g. Project ideas',
         noteBodyLbl: 'Note', noteBodyPlaceholder: 'Write down whatever you want to save...',
@@ -6688,6 +6764,17 @@
     if (deepLinkTab) {
       const dockBtn = document.querySelector(`.dock-btn[data-tab="${deepLinkTab}"]`);
       if (dockBtn) switchTab(deepLinkTab, dockBtn);
+      const rid = new URLSearchParams(location.search).get('rid');
+      if (deepLinkTab === 'remind' && rid) openReminderFromNotification(rid);
+    }
+    // The app was already open when the notification was tapped
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.addEventListener('message', (e) => {
+        if (!e.data || e.data.type !== 'open-url') return;
+        const q = new URL(e.data.url, location.origin).searchParams;
+        if (q.get('tab') === 'remind' && q.get('rid')) openReminderFromNotification(q.get('rid'));
+        else if (q.get('tab')) navigateToResult(q.get('tab'));
+      });
     }
 
     // --- Install-as-app banner ---
