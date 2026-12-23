@@ -1098,6 +1098,12 @@
     .uf-fuel .uf-cnt { font-size: 15.5px; }
     .uf-note { font-size: 11px; color: var(--muted); line-height: 1.7; margin: 8px 0 0; }
     .uf-more summary { cursor: pointer; font-size: 12.5px; font-weight: 700; color: var(--gold); padding: 12px 0 4px; }
+    .el-calc { border-top: 1px solid var(--white-3); margin-top: 10px; }
+    .el-modes { display: flex; gap: 6px; margin: 8px 0 12px; }
+    .el-modes .chip { flex: 1; justify-content: center; text-align: center; }
+    .el-total { text-align: center; padding: 14px 10px; border-radius: 14px; background: var(--gold-soft); border: 1px solid var(--gold); margin-top: 14px; }
+    .el-total b { display: block; font-size: 24px; font-weight: 800; color: var(--gold); line-height: 1.5; }
+    .el-tip { font-size: 12.5px; line-height: 1.8; padding: 10px 12px; border-radius: 12px; margin-top: 10px; background: rgba(var(--glass-rgb), 0.45); border: 1px solid var(--gold-border); }
     .uf-row { display: flex; justify-content: space-between; gap: 10px; padding: 9px 0; border-top: 1px solid var(--white-3); font-size: 12.5px; }
     .uf-row small { display: block; font-size: 11px; color: var(--muted); }
     .uf-row > span:last-child { text-align: end; white-space: nowrap; }
@@ -1288,6 +1294,27 @@
           <div class="ch-title"><span class="ic">🗓️</span><div><div class="ch-name" data-i18n="usefulTitle">مواعيد وأسعار تهمك</div><div class="ch-sub" data-i18n="usefulSub">الإجازات والمرتبات والمعاشات والوقود</div></div></div>
         </div>
         <div id="usefulBody"><p class="muted" style="font-size:12px;margin:6px 0;" data-i18n="podLoading">جاري التحميل…</p></div>
+        <details class="uf-more el-calc" id="elCalc" style="display:none;">
+          <summary>💡 <span data-i18n="elTitle">احسب فاتورة الكهرباء</span></summary>
+          <div class="el-modes">
+            <button class="chip active" id="elModeKwh" onclick="setElMode('kwh')" data-i18n="elModeKwh">أعرف الاستهلاك</button>
+            <button class="chip" id="elModeRead" onclick="setElMode('read')" data-i18n="elModeRead">من قراءة العداد</button>
+          </div>
+          <div id="elKwhRow">
+            <label class="card-label" for="elKwh" data-i18n="elKwhLbl">الاستهلاك (كيلووات ساعة)</label>
+            <input id="elKwh" type="text" inputmode="numeric" class="input-field" oninput="renderElectricity()">
+          </div>
+          <div id="elReadRow" class="grid-2" style="display:none;margin-top:0;">
+            <div><label class="card-label" for="elPrev" data-i18n="elPrevLbl">القراءة السابقة</label><input id="elPrev" type="text" inputmode="numeric" class="input-field" oninput="renderElectricity()"></div>
+            <div><label class="card-label" for="elCur" data-i18n="elCurLbl">القراءة الحالية</label><input id="elCur" type="text" inputmode="numeric" class="input-field" oninput="renderElectricity()"></div>
+          </div>
+          <div style="margin-top:12px;">
+            <label class="card-label" for="elDays" data-i18n="elDaysLbl">عدّى كام يوم من الشهر؟ (اختياري، لتوقع آخر الشهر)</label>
+            <input id="elDays" type="text" inputmode="numeric" class="input-field" oninput="renderElectricity()">
+          </div>
+          <div id="elResult" aria-live="polite"></div>
+          <p class="uf-note" id="elNote"></p>
+        </details>
       </div>
 
       <div class="glass mt-14" id="secPersonDay">
@@ -2951,6 +2978,91 @@
           <div class="uf-h">${isAr ? 'الإجازات الرسمية' : 'Public holidays'}</div>${holRows}
           <p class="uf-note">${isAr ? `مواعيد متوقعة لحد ما يصدر قرار مجلس الوزراء. إجازة القطاع الخاص بتحددها وزارة العمل. آخر مراجعة للبيانات ${ufDate(u.updated)}.` : `Expected dates until the cabinet decides. Private-sector holidays are set by the Labour Ministry. Data last checked ${ufDate(u.updated)}.`}</p>
         </details>`;
+      renderElectricity();
+    }
+
+    // Household electricity bill. Bands and prices (piastres) live in data/useful.json.
+    // Above 100, 650 and 1000 kWh the whole usage is re-priced from zero.
+    let elMode = 'kwh';
+    function electricityBill(kwh) {
+      const bands = state.useful.electricity.bands;
+      const i = bands.findIndex((b) => b.max === null || kwh <= b.max);
+      const b = bands[i];
+      let from = 0;
+      const rows = [];
+      for (const [to, price] of b.parts) {
+        const upto = to === null ? kwh : Math.min(kwh, to);
+        if (upto > from) rows.push({ n: upto - from, price, v: (upto - from) * price / 100 });
+        from = upto;
+      }
+      const energy = rows.reduce((a, x) => a + x.v, 0);
+      return { band: i + 1, max: b.max, fromZero: b.parts.length === 1 && i > 0, rows, energy, fee: b.fee, total: energy + b.fee };
+    }
+    function setElMode(m) {
+      elMode = m;
+      document.getElementById('elModeKwh').classList.toggle('active', m === 'kwh');
+      document.getElementById('elModeRead').classList.toggle('active', m === 'read');
+      document.getElementById('elKwhRow').style.display = m === 'kwh' ? '' : 'none';
+      document.getElementById('elReadRow').style.display = m === 'read' ? '' : 'none';
+      renderElectricity();
+    }
+    function openElectricity() {
+      navigateToResult('home');
+      const d = document.getElementById('elCalc');
+      d.open = true;
+      setTimeout(() => d.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
+    }
+    function elNum(id) {
+      const v = document.getElementById(id).value.replace(/[٠-٩]/g, (c) => c.charCodeAt(0) - 1632).replace(/٫/g, '.').replace(/[,٬\s]/g, '');
+      return /^\d+(\.\d+)?$/.test(v) ? Number(v) : null;
+    }
+    function renderElectricity() {
+      const wrap = document.getElementById('elCalc');
+      const el = state.useful && state.useful.electricity;
+      if (!wrap || !el) return;
+      wrap.style.display = '';
+      const isAr = state.lang === 'ar', T = (a, e) => isAr ? a : e;
+      const out = document.getElementById('elResult');
+      const egp = (n) => `${fmtNum(n, { maximumFractionDigits: 2 })} ${T('جنيه', 'EGP')}`;
+      const kw = (n) => `${fmtNum(n)} ${T('كيلووات', 'kWh')}`;
+      const tip = (x) => `<div class="el-tip">${x}</div>`;
+      document.getElementById('elNote').textContent = T(
+        `للعداد المنزلي العادي، بتعريفة جهاز تنظيم الكهرباء من ${ufDate(el.since)} ٢٠٢٦. الحساب شامل خدمة العملاء، ومش شامل النظافة والدمغات. ومش مناسب للعداد الكودي أو التجاري.`,
+        `For regular home meters, using the regulator’s tariff in force since ${ufDate(el.since)} 2026. Includes the customer service fee, but not cleaning fees and stamps. Not for coded or commercial meters.`);
+      let kwh = elMode === 'kwh' ? elNum('elKwh') : null;
+      if (elMode === 'read') {
+        const a = elNum('elPrev'), b = elNum('elCur');
+        if (a !== null && b !== null) {
+          if (b < a) { out.innerHTML = tip(T('القراءة الحالية لازم تكون أكبر من السابقة.', 'The current reading must be higher than the previous one.')); return; }
+          kwh = b - a;
+        }
+      }
+      if (kwh === null) { out.innerHTML = ''; return; }
+      kwh = Math.round(kwh);
+      if (kwh > 20000) { out.innerHTML = tip(T('الرقم كبير جدًا على استهلاك شهر. راجع القراءة.', 'That is too high for one month. Check the reading.')); return; }
+      const r = electricityBill(kwh);
+      const rows = r.rows.map((x) => `<div class="uf-row"><span>${kw(x.n)} × ${fmtNum(x.price)} ${T('قرش', 'pt')}</span><span>${egp(x.v)}</span></div>`).join('')
+        + `<div class="uf-row"><span>${T('خدمة العملاء', 'Customer service fee')}</span><span>${egp(r.fee)}</span></div>`;
+      let h = `<div class="el-total">${T('الفاتورة تقريبًا', 'Estimated bill')}<b>${egp(r.total)}</b><span class="muted" style="font-size:12px;">${kw(kwh)} • ${T('الشريحة', 'Band')} ${fmtNum(r.band)}</span></div>`;
+      const days = elNum('elDays');
+      if (days !== null && days >= 1 && days < 30) {
+        const end = Math.round(kwh / days * 30), f = electricityBill(end);
+        h += tip(T(`📅 لو كمّلت بنفس المعدل، هتوصل لحوالي <b>${kw(end)}</b> آخر الشهر، والفاتورة حوالي <b>${egp(Math.round(f.total))}</b> (الشريحة ${fmtNum(f.band)}).`,
+          `📅 At this rate you will reach about <b>${kw(end)}</b> by month end, a bill of about <b>${egp(Math.round(f.total))}</b> (band ${f.band}).`));
+      }
+      // Limits where one extra kWh re-prices the whole month
+      const cliffs = [100, 650, 1000];
+      const over = cliffs.filter((c) => kwh > c).pop(), next = cliffs.find((c) => kwh <= c);
+      if (over && kwh - over <= over * 0.15) {
+        const save = r.total - electricityBill(over).total;
+        h += tip(T(`✂️ لو وفّرت ${kw(kwh - over)} ونزلت لـ ${fmtNum(over)}، الفاتورة هتقل <b>${egp(Math.round(save))}</b>، لأن بعد ${fmtNum(over)} الاستهلاك كله بيتحسب بسعر أعلى.`,
+          `✂️ Using ${kw(kwh - over)} less, down to ${fmtNum(over)}, would cut the bill by <b>${egp(Math.round(save))}</b>, because above ${fmtNum(over)} all your usage is charged at a higher rate.`));
+      } else if (next && next - kwh <= next * 0.15) {
+        const jump = electricityBill(next + 1).total - electricityBill(next).total;
+        h += tip(T(`⚠️ فاضل لك ${kw(next - kwh)} على حد الـ ${fmtNum(next)}. لو عدّيته، الفاتورة هتزيد <b>${egp(Math.round(jump))}</b> مرة واحدة.`,
+          `⚠️ You are ${kw(next - kwh)} away from the ${fmtNum(next)} limit. Crossing it adds <b>${egp(Math.round(jump))}</b> at once.`));
+      }
+      out.innerHTML = h + `<div class="uf-h">${T('تفاصيل الحساب', 'Breakdown')}</div>${rows}`;
     }
 
     // --- Prayer times (AlAdhan API, free & keyless, Cairo coordinates) ---
@@ -4276,7 +4388,7 @@
         remindCardSub: 'مهامك وتذكيراتك وملاحظاتك',
         ideaLogCardTitle: 'سجل أفكارك', prayerTimesCardTitle: 'مواقيت الصلاة',
         btcLabelShort: 'بيتكوين', egx30Label: 'مؤشر EGX30',
-        homeCardsHint: 'اضغط مطولًا على أي كارت لتغييره', libGroupPeople: 'شخصيات', libGroupStories: 'قصص', stocksTile: 'البورصة', stocksHeading: 'البورصة المصرية', stocksSubtitle: 'تابع المؤشر الرئيسي وأسهمك المفضلة. اختار لحد ١٠ أسهم من كل الأسهم المقيّدة.', myStocksTitle: 'أسهمي', addStockBtn: '＋ أضف سهم', resetWatchBtn: 'رجّع القائمة الافتراضية', stocksDelayNote: 'الأسعار متأخرة ٢٠ دقيقة عن التداول المباشر أثناء الجلسة، وبتتحدّث كل ٢٠ دقيقة من الساعة ١٠:٠٠ لحد ٣:٠٠ العصر بتوقيت القاهرة، ومفيش تحديث خارج الوقت ده.', stocksSourceNote: 'قائمة الشركات المقيّدة من مصدر مفتوح، والأسعار من Yahoo Finance. القائمة بتتحفظ على جهازك.', stockPickTitle: 'اختار الأسهم', stockSearchPh: 'دوّر بالاسم أو الرمز (مثلاً COMI أو التجاري)', fxMoreTitle: 'عملات أخرى معتمدة في البنك المركزي المصري', fxConvTitle: 'محوّل العملات', usefulTile: 'مواعيد وأسعار', usefulTitle: 'مواعيد وأسعار تهمك', usefulSub: 'الإجازات والمرتبات والمعاشات والوقود', podTitle: 'شخصية اليوم', podSub: 'من مكتبة اليوم • بتتغير كل يوم', podLoading: 'جاري التحميل…', podMore: 'اعرض كل التفاصيل ▾', podLess: 'اخفي التفاصيل ▴', podProfile: '📖 افتح الملف الكامل', podAch: 'أبرز الإنجازات والإسهامات', podLegacy: 'الأثر التاريخي والإرث الإنساني', podLesson: 'الدرس المستفاد', podBioLbl: 'نبذة ومسيرة الحياة', fxConvAmount: 'المبلغ', fxConvFrom: 'من', fxConvTo: 'إلى', fxConvVsEgp: 'العملات مقابل الجنيه المصري', fxSourceNote: 'الأسعار بالجنيه المصري، محدّثة كل ساعة من مصادر مفتوحة (متوسط سعر السوق، وليست أسعار شراء وبيع البنوك)', qiblaTile: 'القبلة',  personTypeLbl: 'الوصف', nearbyTitleShort: 'حولك الآن', libTabTop200: 'موسوعة الشخصيات التاريخية', libTop200Desc: 'قاعدة بيانات موحّدة لأشهر الشخصيات في التاريخ: أشهر ٢٠٠ شخصية + إضافات جديدة، مصنّفة في ١٣ مسار. لكل شخصية بطاقة هوية، ونبذة، وإنجازات، وأثر تاريخي، ودرس مستفاد، ومقولة.', pdbEraLbl: 'العصر', pdbRegionLbl: 'المنطقة', pdbSortLbl: 'الترتيب', pdbClear: 'مسح الفلاتر ✕', personLessonLbl: 'الدرس المستفاد', personBioLbl: 'نبذة ومسيرة الحياة', personAchLbl: 'أبرز الإنجازات والإسهامات', personLegacyLbl: 'الأثر التاريخي والإرث الإنساني', libCatLabel: 'التصنيف', libCatAll: 'عرض الكل', libTabScience: 'اكتشافات وعلماء العصر الحديث', libScienceDesc: 'أهم الاكتشافات والاختراعات من سنة ١٨٥٠ لحد النهارده، وسير علماء العصر الحديث (الحاصلين على نوبل وجائزة تورنج وميدالية فيلدز، وعلماء عرب). المحتوى من ويكيبيديا وويكي داتا وبيتحدّث كل ١٢ ساعة من غير تكرار.', sciAll: 'الكل', sciDiscoveries: 'اكتشافات واختراعات', sciScientists: 'علماء عالميين', sciArab: 'علماء عرب', libHeroSub: 'قصص نجاح وتجارب وشخصيات ملهمة، كلها في مكان واحد', libStoriesWord: 'قصة', libFeaturedLabel: 'قصة اليوم المختارة', libSearchPh: 'دوّر على قصة أو شخصية…', libNoResults: 'مفيش قصص بالكلمة دي في القسم ده', inspireCardTitle: 'إلهام اليوم', storyKicker: 'قصة نجاح', storyRenewNote: 'تتجدد كل ١٢ ساعة', moreStoriesBtn: 'مكتبة القصص', libTabSuccess: 'قصص نجاح متجددة', libSuccessDesc: 'قصص نجاح حقيقية من مصادر مفتوحة (ويكيبيديا عربي وإنجليزي عن طريق ويكي داتا). بتتضاف قصص جديدة كل ١٢ ساعة ومفيش قصة بتتكرر.', weatherMore: 'الساعات الجاية', tickerLabel: 'آخر الأحداث', homeOrderLabel: 'ترتيب أقسام اليوم', homeOrderHint: 'اسحب القسم من ⠿ لفوق أو لتحت، أو استخدم الأسهم.', homeOrderReset: 'رجّع الترتيب الافتراضي', homeCardPickTitle: 'اختار اللي يظهر في الكارت', homeCardPickSub: 'الاختيار بيتحفظ على جهازك. لو اخترت حاجة موجودة في كارت تاني، الكارتين هيبدّلوا مكانهم.', homeCardReset: 'رجّع الكروت الافتراضية',
+        homeCardsHint: 'اضغط مطولًا على أي كارت لتغييره', libGroupPeople: 'شخصيات', libGroupStories: 'قصص', stocksTile: 'البورصة', stocksHeading: 'البورصة المصرية', stocksSubtitle: 'تابع المؤشر الرئيسي وأسهمك المفضلة. اختار لحد ١٠ أسهم من كل الأسهم المقيّدة.', myStocksTitle: 'أسهمي', addStockBtn: '＋ أضف سهم', resetWatchBtn: 'رجّع القائمة الافتراضية', stocksDelayNote: 'الأسعار متأخرة ٢٠ دقيقة عن التداول المباشر أثناء الجلسة، وبتتحدّث كل ٢٠ دقيقة من الساعة ١٠:٠٠ لحد ٣:٠٠ العصر بتوقيت القاهرة، ومفيش تحديث خارج الوقت ده.', stocksSourceNote: 'قائمة الشركات المقيّدة من مصدر مفتوح، والأسعار من Yahoo Finance. القائمة بتتحفظ على جهازك.', stockPickTitle: 'اختار الأسهم', stockSearchPh: 'دوّر بالاسم أو الرمز (مثلاً COMI أو التجاري)', fxMoreTitle: 'عملات أخرى معتمدة في البنك المركزي المصري', fxConvTitle: 'محوّل العملات', usefulTile: 'مواعيد وأسعار', usefulTitle: 'مواعيد وأسعار تهمك', usefulSub: 'الإجازات والمرتبات والوقود وحاسبة الكهرباء', elTitle: 'احسب فاتورة الكهرباء', elModeKwh: 'أعرف الاستهلاك', elModeRead: 'من قراءة العداد', elKwhLbl: 'الاستهلاك (كيلووات ساعة)', elPrevLbl: 'القراءة السابقة', elCurLbl: 'القراءة الحالية', elDaysLbl: 'عدّى كام يوم من الشهر؟ (اختياري، لتوقع آخر الشهر)', podTitle: 'شخصية اليوم', podSub: 'من مكتبة اليوم • بتتغير كل يوم', podLoading: 'جاري التحميل…', podMore: 'اعرض كل التفاصيل ▾', podLess: 'اخفي التفاصيل ▴', podProfile: '📖 افتح الملف الكامل', podAch: 'أبرز الإنجازات والإسهامات', podLegacy: 'الأثر التاريخي والإرث الإنساني', podLesson: 'الدرس المستفاد', podBioLbl: 'نبذة ومسيرة الحياة', fxConvAmount: 'المبلغ', fxConvFrom: 'من', fxConvTo: 'إلى', fxConvVsEgp: 'العملات مقابل الجنيه المصري', fxSourceNote: 'الأسعار بالجنيه المصري، محدّثة كل ساعة من مصادر مفتوحة (متوسط سعر السوق، وليست أسعار شراء وبيع البنوك)', qiblaTile: 'القبلة',  personTypeLbl: 'الوصف', nearbyTitleShort: 'حولك الآن', libTabTop200: 'موسوعة الشخصيات التاريخية', libTop200Desc: 'قاعدة بيانات موحّدة لأشهر الشخصيات في التاريخ: أشهر ٢٠٠ شخصية + إضافات جديدة، مصنّفة في ١٣ مسار. لكل شخصية بطاقة هوية، ونبذة، وإنجازات، وأثر تاريخي، ودرس مستفاد، ومقولة.', pdbEraLbl: 'العصر', pdbRegionLbl: 'المنطقة', pdbSortLbl: 'الترتيب', pdbClear: 'مسح الفلاتر ✕', personLessonLbl: 'الدرس المستفاد', personBioLbl: 'نبذة ومسيرة الحياة', personAchLbl: 'أبرز الإنجازات والإسهامات', personLegacyLbl: 'الأثر التاريخي والإرث الإنساني', libCatLabel: 'التصنيف', libCatAll: 'عرض الكل', libTabScience: 'اكتشافات وعلماء العصر الحديث', libScienceDesc: 'أهم الاكتشافات والاختراعات من سنة ١٨٥٠ لحد النهارده، وسير علماء العصر الحديث (الحاصلين على نوبل وجائزة تورنج وميدالية فيلدز، وعلماء عرب). المحتوى من ويكيبيديا وويكي داتا وبيتحدّث كل ١٢ ساعة من غير تكرار.', sciAll: 'الكل', sciDiscoveries: 'اكتشافات واختراعات', sciScientists: 'علماء عالميين', sciArab: 'علماء عرب', libHeroSub: 'قصص نجاح وتجارب وشخصيات ملهمة، كلها في مكان واحد', libStoriesWord: 'قصة', libFeaturedLabel: 'قصة اليوم المختارة', libSearchPh: 'دوّر على قصة أو شخصية…', libNoResults: 'مفيش قصص بالكلمة دي في القسم ده', inspireCardTitle: 'إلهام اليوم', storyKicker: 'قصة نجاح', storyRenewNote: 'تتجدد كل ١٢ ساعة', moreStoriesBtn: 'مكتبة القصص', libTabSuccess: 'قصص نجاح متجددة', libSuccessDesc: 'قصص نجاح حقيقية من مصادر مفتوحة (ويكيبيديا عربي وإنجليزي عن طريق ويكي داتا). بتتضاف قصص جديدة كل ١٢ ساعة ومفيش قصة بتتكرر.', weatherMore: 'الساعات الجاية', tickerLabel: 'آخر الأحداث', homeOrderLabel: 'ترتيب أقسام اليوم', homeOrderHint: 'اسحب القسم من ⠿ لفوق أو لتحت، أو استخدم الأسهم.', homeOrderReset: 'رجّع الترتيب الافتراضي', homeCardPickTitle: 'اختار اللي يظهر في الكارت', homeCardPickSub: 'الاختيار بيتحفظ على جهازك. لو اخترت حاجة موجودة في كارت تاني، الكارتين هيبدّلوا مكانهم.', homeCardReset: 'رجّع الكروت الافتراضية',
         importantNumbersTitle: 'أرقام تهمك',
         moreNews: 'الأخبار', moreSports: 'الرياضة', moreServices: 'الخدمات', moreOpportunities: 'الفرص',
         newsEgypt: 'أخبار مصر', newsWorld: 'أخبار العالم', sportsNewsTitle: 'آخر أخبار الرياضة • الأهلي والزمالك أولاً', leagueTable: 'ترتيب الدوري المصري الممتاز',
@@ -4568,7 +4680,7 @@
         remindCardSub: 'Your tasks, reminders and notes',
         ideaLogCardTitle: 'Your Idea Log', prayerTimesCardTitle: 'Prayer Times',
         btcLabelShort: 'Bitcoin', egx30Label: 'EGX30 Index',
-        homeCardsHint: 'Press and hold any card to change it', libGroupPeople: 'People', libGroupStories: 'Stories', stocksTile: 'Stocks', stocksHeading: 'Egyptian Exchange', stocksSubtitle: 'Follow the main index and your favourite stocks. Pick up to 10 from every listed company.', myStocksTitle: 'My stocks', addStockBtn: '＋ Add a stock', resetWatchBtn: 'Restore default list', stocksDelayNote: 'Prices are delayed 20 minutes from live trading during the session, and refresh every 20 minutes from 10:00 to 15:00 Cairo time only, with no updates outside those hours.', stocksSourceNote: 'Listed companies come from an open source; prices from Yahoo Finance. Your list is saved on this device.', stockPickTitle: 'Choose stocks', stockSearchPh: 'Search by name or ticker (e.g. COMI)', fxMoreTitle: 'More currencies published by the Central Bank of Egypt', fxConvTitle: 'Currency converter', usefulTile: 'Dates & prices', usefulTitle: 'Dates & prices', usefulSub: 'Holidays, salaries, pensions and fuel', podTitle: 'Person of the day', podSub: 'From Today’s Library • new every day', podLoading: 'Loading…', podMore: 'Show all details ▾', podLess: 'Hide details ▴', podProfile: '📖 Open full profile', podAch: 'Key achievements', podLegacy: 'Historical legacy', podLesson: 'Lesson learned', podBioLbl: 'Biography', fxConvAmount: 'Amount', fxConvFrom: 'From', fxConvTo: 'To', fxConvVsEgp: 'Currencies vs the Egyptian pound', fxSourceNote: 'Prices in EGP, refreshed hourly from open sources (mid-market rates, not bank buy/sell rates)', qiblaTile: 'Qibla',  personTypeLbl: 'Type', nearbyTitleShort: 'Around you now', libTabTop200: 'Historical figures database', libTop200Desc: 'A unified database of history’s most notable people — the famous 200 plus new additions, in 13 tracks — each with an ID card, biography, achievements, legacy, lesson and a quote (Arabic text).', pdbEraLbl: 'Period', pdbRegionLbl: 'Region', pdbSortLbl: 'Sort', pdbClear: 'Clear filters ✕', personLessonLbl: 'Lesson learned', personBioLbl: 'Biography', personAchLbl: 'Key achievements', personLegacyLbl: 'Historical legacy', libCatLabel: 'Category', libCatAll: 'Show all', libTabScience: 'Modern discoveries & scientists', libScienceDesc: 'Major discoveries and inventions since 1850, plus modern scientists (Nobel, Turing and Fields laureates, and Arab scientists). From Wikipedia and Wikidata, refreshed every 12 hours with no repeats.', sciAll: 'All', sciDiscoveries: 'Discoveries & inventions', sciScientists: 'Global scientists', sciArab: 'Arab scientists', libHeroSub: 'Success stories, experiences and inspiring people in one place', libStoriesWord: 'stories', libFeaturedLabel: "Today's featured story", libSearchPh: 'Search a story or a person…', libNoResults: 'No stories match that word in this section', inspireCardTitle: 'Daily Inspiration', storyKicker: 'Success story', storyRenewNote: 'New every 12 hours', moreStoriesBtn: 'Story library', libTabSuccess: 'Fresh success stories', libSuccessDesc: 'Real success stories from open sources (Arabic and English Wikipedia via Wikidata). New stories are added every 12 hours, never repeated.', weatherMore: 'Next hours', tickerLabel: 'Latest', homeOrderLabel: 'Order of Today sections', homeOrderHint: 'Drag a section by ⠿ up or down, or use the arrows.', homeOrderReset: 'Restore default order', homeCardPickTitle: 'Choose what this card shows', homeCardPickSub: 'Saved on this device. Picking an item already on another card swaps the two.', homeCardReset: 'Restore default cards',
+        homeCardsHint: 'Press and hold any card to change it', libGroupPeople: 'People', libGroupStories: 'Stories', stocksTile: 'Stocks', stocksHeading: 'Egyptian Exchange', stocksSubtitle: 'Follow the main index and your favourite stocks. Pick up to 10 from every listed company.', myStocksTitle: 'My stocks', addStockBtn: '＋ Add a stock', resetWatchBtn: 'Restore default list', stocksDelayNote: 'Prices are delayed 20 minutes from live trading during the session, and refresh every 20 minutes from 10:00 to 15:00 Cairo time only, with no updates outside those hours.', stocksSourceNote: 'Listed companies come from an open source; prices from Yahoo Finance. Your list is saved on this device.', stockPickTitle: 'Choose stocks', stockSearchPh: 'Search by name or ticker (e.g. COMI)', fxMoreTitle: 'More currencies published by the Central Bank of Egypt', fxConvTitle: 'Currency converter', usefulTile: 'Dates & prices', usefulTitle: 'Dates & prices', usefulSub: 'Holidays, salaries, fuel and electricity bill', elTitle: 'Electricity bill calculator', elModeKwh: 'I know my usage', elModeRead: 'From the meter', elKwhLbl: 'Usage (kWh)', elPrevLbl: 'Previous reading', elCurLbl: 'Current reading', elDaysLbl: 'Days so far this month? (optional, for a forecast)', podTitle: 'Person of the day', podSub: 'From Today’s Library • new every day', podLoading: 'Loading…', podMore: 'Show all details ▾', podLess: 'Hide details ▴', podProfile: '📖 Open full profile', podAch: 'Key achievements', podLegacy: 'Historical legacy', podLesson: 'Lesson learned', podBioLbl: 'Biography', fxConvAmount: 'Amount', fxConvFrom: 'From', fxConvTo: 'To', fxConvVsEgp: 'Currencies vs the Egyptian pound', fxSourceNote: 'Prices in EGP, refreshed hourly from open sources (mid-market rates, not bank buy/sell rates)', qiblaTile: 'Qibla',  personTypeLbl: 'Type', nearbyTitleShort: 'Around you now', libTabTop200: 'Historical figures database', libTop200Desc: 'A unified database of history’s most notable people — the famous 200 plus new additions, in 13 tracks — each with an ID card, biography, achievements, legacy, lesson and a quote (Arabic text).', pdbEraLbl: 'Period', pdbRegionLbl: 'Region', pdbSortLbl: 'Sort', pdbClear: 'Clear filters ✕', personLessonLbl: 'Lesson learned', personBioLbl: 'Biography', personAchLbl: 'Key achievements', personLegacyLbl: 'Historical legacy', libCatLabel: 'Category', libCatAll: 'Show all', libTabScience: 'Modern discoveries & scientists', libScienceDesc: 'Major discoveries and inventions since 1850, plus modern scientists (Nobel, Turing and Fields laureates, and Arab scientists). From Wikipedia and Wikidata, refreshed every 12 hours with no repeats.', sciAll: 'All', sciDiscoveries: 'Discoveries & inventions', sciScientists: 'Global scientists', sciArab: 'Arab scientists', libHeroSub: 'Success stories, experiences and inspiring people in one place', libStoriesWord: 'stories', libFeaturedLabel: "Today's featured story", libSearchPh: 'Search a story or a person…', libNoResults: 'No stories match that word in this section', inspireCardTitle: 'Daily Inspiration', storyKicker: 'Success story', storyRenewNote: 'New every 12 hours', moreStoriesBtn: 'Story library', libTabSuccess: 'Fresh success stories', libSuccessDesc: 'Real success stories from open sources (Arabic and English Wikipedia via Wikidata). New stories are added every 12 hours, never repeated.', weatherMore: 'Next hours', tickerLabel: 'Latest', homeOrderLabel: 'Order of Today sections', homeOrderHint: 'Drag a section by ⠿ up or down, or use the arrows.', homeOrderReset: 'Restore default order', homeCardPickTitle: 'Choose what this card shows', homeCardPickSub: 'Saved on this device. Picking an item already on another card swaps the two.', homeCardReset: 'Restore default cards',
         importantNumbersTitle: 'Important Numbers',
         moreNews: 'News', moreSports: 'Sports', moreServices: 'Services', moreOpportunities: 'Opportunities',
         newsEgypt: 'Egypt News', newsWorld: 'World News', sportsNewsTitle: 'Latest Sports News • Al Ahly & Zamalek first', leagueTable: 'Egyptian Premier League Table',
@@ -5980,6 +6092,7 @@
         const sub = isAr ? 'مواعيد وأسعار تهمك' : 'Dates & prices';
         state.useful.fuel.items.forEach((f) => idx.push({ title: `${isAr ? 'سعر ' + f.ar : f.en}: ${fmtNum(f.price)}`, subtitle: sub, action: 'useful', kw: f.ar + ' ' + f.en + ' وقود بوتاجاز fuel' }));
         state.useful.holidays.forEach((h) => idx.push({ title: isAr ? h.ar : h.en, subtitle: sub, action: 'useful', kw: h.ar + ' ' + h.en + ' إجازة اجازة holiday' }));
+        if (state.useful.electricity) idx.push({ title: isAr ? 'حاسبة فاتورة الكهرباء' : 'Electricity bill calculator', subtitle: sub, action: 'electricity', kw: 'كهرباء كهربا فاتورة شرائح عداد كيلووات electricity bill' });
         idx.push({ title: isAr ? 'مواعيد صرف المرتبات والمعاشات' : 'Salary & pension dates', subtitle: sub, action: 'useful', kw: 'مرتبات معاشات قبض salary pension' });
       }
       if (typeof IMPORTANT_NUMBERS !== 'undefined') {
@@ -6023,6 +6136,7 @@
           closeSearchModal();
           if (r.action === 'numbers') { openNumbersModal(); return; }
           if (r.action === 'useful') { openUseful(); return; }
+          if (r.action === 'electricity') { openElectricity(); return; }
           if (r.action === 'fasa7ny') { navigateToFasa7nySite(r.actionArg); return; }
           if (r.action === 'inspire') { navigateToInspireSection(); return; }
           if (r.action === 'library') { navigateToResult('library'); return; }
