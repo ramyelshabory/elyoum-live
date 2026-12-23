@@ -1,0 +1,34 @@
+{
+  "updated": "2026-12-23",
+  "fuel": {
+    "since": "2026-12-10", "validUntil": "2027-03-31",
+    "items": [
+      { "ar": "بنزين ٩٥", "en": "Petrol 95", "price": 26.5, "prev": 24, "uar": "لتر", "uen": "litre" },
+      { "ar": "بنزين ٩٢", "en": "Petrol 92", "price": 24.5, "prev": 22.25, "uar": "لتر", "uen": "litre" },
+      { "ar": "بنزين ٨٠", "en": "Petrol 80", "price": 22.75, "prev": 20.75, "uar": "لتر", "uen": "litre" },
+      { "ar": "سولار", "en": "Diesel", "price": 22.5, "prev": 20.5, "uar": "لتر", "uen": "litre" },
+      { "ar": "غاز السيارات", "en": "Car gas (CNG)", "price": 15.5, "prev": 13, "uar": "متر مكعب", "uen": "m³" },
+      { "ar": "أنبوبة البيت", "en": "Home gas cylinder", "price": 300, "prev": 275, "uar": "١٢٫٥ كجم", "uen": "12.5 kg" }
+    ]
+  },
+  "salaries": [
+    { "ar": "ديسمبر", "en": "December", "start": "2026-12-24", "end": "2026-12-31", "days": [] },
+    { "ar": "يناير", "en": "January", "start": "2027-01-24", "end": "2027-01-31", "days": [24, 25, 26, 27, 31] },
+    { "ar": "فبراير", "en": "February", "start": "2027-02-22", "end": "2027-02-28", "days": [22, 23, 24, 25, 28] },
+    { "ar": "مارس", "en": "March", "start": "2027-03-24", "end": "2027-03-30", "days": [24, 25, 28, 29, 30] }
+  ],
+  "holidays": [
+    { "ar": "عيد الميلاد المجيد", "en": "Coptic Christmas", "date": "2027-01-07", "n": 1 },
+    { "ar": "ثورة ٢٥ يناير وعيد الشرطة", "en": "25 January & Police Day", "date": "2027-01-25", "n": 1, "move": "2027-01-28" },
+    { "ar": "عيد الفطر", "en": "Eid al-Fitr", "date": "2027-03-09", "n": 3, "moon": true },
+    { "ar": "عيد تحرير سيناء", "en": "Sinai Liberation Day", "date": "2027-04-25", "n": 1, "may": true },
+    { "ar": "عيد العمال", "en": "Labour Day", "date": "2027-05-01", "n": 1, "may": true },
+    { "ar": "شم النسيم", "en": "Sham El-Nessim", "date": "2027-05-03", "n": 1 },
+    { "ar": "وقفة عرفات وعيد الأضحى", "en": "Arafat Day & Eid al-Adha", "date": "2027-05-15", "n": 4, "moon": true },
+    { "ar": "رأس السنة الهجرية", "en": "Hijri New Year", "date": "2027-06-06", "n": 1, "moon": true },
+    { "ar": "ثورة ٣٠ يونيو", "en": "30 June", "date": "2027-06-30", "n": 1, "move": "2027-07-01" },
+    { "ar": "ثورة ٢٣ يوليو", "en": "23 July", "date": "2027-07-23", "n": 1 },
+    { "ar": "المولد النبوي", "en": "Prophet’s Birthday", "date": "2027-08-15", "n": 1, "moon": true },
+    { "ar": "عيد القوات المسلحة", "en": "Armed Forces Day", "date": "2027-10-06", "n": 1, "move": "2027-10-07" }
+  ]
+}

@@ -1083,6 +1083,24 @@
 
 
     /* Person of the day */
+    .aq-pill { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 8px 12px; border-radius: 12px; background: rgba(var(--glass-rgb), 0.45); border: 1px solid var(--gold-border); font-size: 12px; line-height: 1.5; }
+    .aq-pill b { font-weight: 800; }
+    .aq-dot { flex: 0 0 auto; width: 10px; height: 10px; border-radius: 50%; }
+    .aq-src { font-size: 10.5px; color: var(--muted); margin-top: 8px; }
+    .aq-src a { color: inherit; }
+    .uf-next { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .uf-box { text-align: center; padding: 12px 6px; border-radius: 14px; background: rgba(var(--glass-rgb), 0.45); border: 1px solid var(--gold-border); }
+    .uf-lbl { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .uf-cnt { font-size: 17px; font-weight: 800; color: var(--gold); line-height: 1.6; }
+    .uf-sub { font-size: 11px; font-weight: 600; line-height: 1.5; }
+    .uf-h { font-size: 12.5px; font-weight: 800; margin: 16px 0 8px; }
+    .uf-fuel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .uf-fuel .uf-cnt { font-size: 15.5px; }
+    .uf-note { font-size: 11px; color: var(--muted); line-height: 1.7; margin: 8px 0 0; }
+    .uf-more summary { cursor: pointer; font-size: 12.5px; font-weight: 700; color: var(--gold); padding: 12px 0 4px; }
+    .uf-row { display: flex; justify-content: space-between; gap: 10px; padding: 9px 0; border-top: 1px solid var(--white-3); font-size: 12.5px; }
+    .uf-row small { display: block; font-size: 11px; color: var(--muted); }
+    .uf-row > span:last-child { text-align: end; white-space: nowrap; }
     .pod-top { display: flex; gap: 12px; align-items: center; }
     .pod-av { flex: 0 0 auto; width: 54px; height: 54px; border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 800; color: var(--gold); background: linear-gradient(145deg, rgba(var(--glass-rgb), 0.75), var(--gold-soft)); border: 1px solid var(--gold-border); }
     .pod-name { font-size: 18px; font-weight: 800; line-height: 1.4; }
@@ -1196,9 +1214,11 @@
             <div class="weather-more"><span id="weatherAlertDot" class="wx-dot" style="display:none;">⚠️</span><span data-i18n="weatherMore">الساعات الجاية</span> ▾</div>
           </div>
         </div>
+        <div class="aq-pill" id="aqPill" style="display:none;"></div>
         <div class="wx-hourly" id="weatherHourly" style="display:none;">
           <div class="wx-alert" id="weatherAlert" style="display:none;"></div>
           <div class="wx-strip" id="weatherHourlyStrip"></div>
+          <div class="aq-src" id="aqSrc"></div>
         </div>
       </div>
 
@@ -1238,6 +1258,10 @@
           <div class="qt-icon">📚</div>
           <div class="qt-label" data-i18n="navLibrary">مكتبة اليوم</div>
         </div>
+        <div class="quick-tile" onclick="openUseful()">
+          <div class="qt-icon">🗓️</div>
+          <div class="qt-label" data-i18n="usefulTile">مواعيد وأسعار</div>
+        </div>
       </div>
       </div>
 
@@ -1259,6 +1283,13 @@
       </div>
 
       <div id="homeOrderable">
+      <div class="glass mt-14" id="secUseful" style="scroll-margin-top:12px;">
+        <div class="card-head">
+          <div class="ch-title"><span class="ic">🗓️</span><div><div class="ch-name" data-i18n="usefulTitle">مواعيد وأسعار تهمك</div><div class="ch-sub" data-i18n="usefulSub">الإجازات والمرتبات والمعاشات والوقود</div></div></div>
+        </div>
+        <div id="usefulBody"><p class="muted" style="font-size:12px;margin:6px 0;" data-i18n="podLoading">جاري التحميل…</p></div>
+      </div>
+
       <div class="glass mt-14" id="secPersonDay">
         <div class="card-head">
           <div class="ch-title"><span class="ic">🌟</span><div><div class="ch-name" data-i18n="podTitle">شخصية اليوم</div><div class="ch-sub" data-i18n="podSub">من مكتبة اليوم • بتتغير كل يوم</div></div></div>
@@ -2184,6 +2215,7 @@
       { key: 'heroCard',        tab: 'home',    elIds: ['secHero'],       ar: 'بطاقة التاريخ والطقس',       en: 'Date & weather card' },
       { key: 'homeTicker',      tab: 'home',    elIds: ['secTicker'],     ar: 'شريط آخر الأحداث',           en: 'Latest events ticker' },
       { key: 'bentoCard',       tab: 'home',    elIds: ['secBento'],      ar: 'أسعار سريعة واختصار ملاحظة صوتية',      en: 'Quick prices & voice note shortcut' },
+      { key: 'usefulCard',      tab: 'home',    elIds: ['secUseful'],    ar: 'مواعيد وأسعار تهمك',        en: 'Dates & prices' },
       { key: 'personDay',       tab: 'home',    elIds: ['secPersonDay'], ar: 'شخصية اليوم',               en: 'Person of the day' },
       { key: 'inspireOnThisDay',tab: 'home',    elIds: ['secOnThisDay'],  ar: 'حدث في مثل هذا اليوم',       en: 'On this day' },
       { key: 'inspireRiddle',   tab: 'home',    elIds: ['secRiddle'],     ar: 'فزورة اليوم',                en: 'Daily riddle' },
@@ -2818,6 +2850,107 @@
       } catch (e) {
         console.warn('Weather fetch failed, keeping last known value:', e);
       }
+    }
+
+    // --- Air quality (Open-Meteo / CAMS model, Cairo, free & keyless) ---
+    const AQ_LEVELS = [
+      { max: 50, c: '#2E9E5B', ar: 'جيد', en: 'Good', tAr: 'مناسب للخروج', tEn: 'Fine for going out' },
+      { max: 100, c: '#D9A400', ar: 'مقبول', en: 'Moderate', tAr: 'مناسب لمعظم الناس', tEn: 'OK for most people' },
+      { max: 150, c: '#E67E22', ar: 'يضايق أصحاب الحساسية', en: 'Unhealthy for sensitive groups', tAr: 'أصحاب حساسية الصدر والأطفال وكبار السن يقللوا المجهود برّه', tEn: 'Sensitive people should limit effort outdoors' },
+      { max: 200, c: '#C0392B', ar: 'غير صحي', en: 'Unhealthy', tAr: 'قلل المجهود برّه واقفل الشبابيك', tEn: 'Cut outdoor effort and close windows' },
+      { max: 300, c: '#8E44AD', ar: 'غير صحي جدًا', en: 'Very unhealthy', tAr: 'خليك جوه قدر الإمكان', tEn: 'Stay indoors if you can' },
+      { max: Infinity, c: '#7B241C', ar: 'خطير', en: 'Hazardous', tAr: 'ما تخرجش إلا للضرورة', tEn: 'Go out only if you must' }
+    ];
+    async function fetchAirQuality() {
+      try {
+        const res = await fetch('https://air-quality-api.open-meteo.com/v1/air-quality?latitude=30.0444&longitude=31.2357&current=us_aqi,pm2_5&timezone=Africa%2FCairo');
+        if (!res.ok) throw new Error('air quality ' + res.status);
+        const c = (await res.json()).current || {};
+        if (typeof c.us_aqi !== 'number') return;
+        state.airQuality = { aqi: Math.round(c.us_aqi), at: Date.now() };
+        try { localStorage.setItem('elyoum_aq', JSON.stringify(state.airQuality)); } catch {}
+        renderAirQuality();
+      } catch (e) { console.warn('Air quality fetch failed:', e); }
+    }
+    function renderAirQuality() {
+      const el = document.getElementById('aqPill');
+      if (!el) return;
+      if (!state.airQuality) { try { state.airQuality = JSON.parse(localStorage.getItem('elyoum_aq') || 'null'); } catch {} }
+      const q = state.airQuality;
+      // Never show an old reading as if it were current
+      if (!q || Date.now() - q.at > 3 * 3600000) { el.style.display = 'none'; return; }
+      const isAr = state.lang === 'ar';
+      const l = AQ_LEVELS.find((x) => q.aqi <= x.max);
+      el.style.display = '';
+      el.innerHTML = `<span class="aq-dot" style="background:${l.c}"></span><span>${isAr ? 'هواء القاهرة' : 'Cairo air'}: <b>${isAr ? l.ar : l.en}</b> (${fmtNum(q.aqi)}) • ${isAr ? l.tAr : l.tEn}</span>`;
+      document.getElementById('aqSrc').innerHTML = (isAr ? 'جودة الهواء تقديرية من نموذج CAMS عن طريق ' : 'Air quality is a CAMS model estimate via ') + '<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>';
+    }
+
+    // --- Useful dates & prices (data/useful.json: edit that file to update) ---
+    async function loadUseful() {
+      try {
+        const res = await fetch('/data/useful.json', { cache: 'no-cache' });
+        if (!res.ok) throw new Error('useful ' + res.status);
+        state.useful = await res.json();
+        renderUseful();
+      } catch (e) { console.warn('useful data load failed', e); }
+    }
+    function openUseful() {
+      navigateToResult('home');
+      setTimeout(() => document.getElementById('secUseful').scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
+    }
+    const ufUtc = (k) => Date.parse(k + 'T00:00:00Z');
+    const ufDiff = (k) => Math.round((ufUtc(k) - ufUtc(todayKeyCairo())) / 86400000);
+    function ufDate(k, wd) {
+      return new Intl.DateTimeFormat(state.lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'UTC', day: 'numeric', month: 'long', ...(wd ? { weekday: 'long' } : {}) }).format(new Date(ufUtc(k)));
+    }
+    function ufCount(n) {
+      if (state.lang !== 'ar') return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : `${n} days`;
+      if (n === 0) return 'النهارده';
+      if (n === 1) return 'بكرة';
+      if (n === 2) return 'بعد يومين';
+      const m = n % 100;
+      return `بعد ${fmtNum(n)} ${m >= 3 && m <= 10 ? 'أيام' : 'يوم'}`;
+    }
+    function renderUseful() {
+      const el = document.getElementById('usefulBody'), u = state.useful;
+      if (!el || !u) return;
+      const isAr = state.lang === 'ar', today = todayKeyCairo();
+      const wasOpen = !!el.querySelector('details[open]');
+      const box = (lbl, cnt, sub) => `<div class="uf-box"><div class="uf-lbl">${lbl}</div><div class="uf-cnt">${cnt}</div><div class="uf-sub">${sub}</div></div>`;
+      const hEnd = (h) => new Date(ufUtc(h.date) + (h.n - 1) * 86400000).toISOString().slice(0, 10);
+      const hols = u.holidays.filter((h) => hEnd(h) >= today);
+      const h = hols[0], sal = u.salaries.find((x) => x.end >= today);
+      const [y, m, d] = today.split('-').map(Number);
+      const pen = d === 1 ? today : new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 10);
+      const now = isAr ? 'دلوقتي' : 'Now', dash = isAr ? 'لسه ما اتعلنتش' : 'Not announced yet';
+      const boxes = [
+        h ? box(isAr ? 'أقرب إجازة' : 'Next holiday', h.date <= today ? now : ufCount(ufDiff(h.date)), `${isAr ? h.ar : h.en}<br>${ufDate(h.date)}`) : box(isAr ? 'أقرب إجازة' : 'Next holiday', '—', dash),
+        sal ? box(isAr ? `مرتبات ${sal.ar}` : `${sal.en} salaries`, sal.start <= today ? (isAr ? 'الصرف شغال' : 'Paying now') : ufCount(ufDiff(sal.start)), `${isAr ? 'من' : 'From'} ${ufDate(sal.start)}`) : box(isAr ? 'المرتبات' : 'Salaries', '—', dash),
+        box(isAr ? 'المعاشات' : 'Pensions', ufCount(ufDiff(pen)), ufDate(pen))
+      ].join('');
+      const money = (n) => fmtNum(n, { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+      const f = u.fuel, stale = f.validUntil < today;
+      const fuel = f.items.map((x) => box(isAr ? x.ar : x.en, `${money(x.price)} ${isAr ? 'ج' : 'EGP'}`, `<span class="muted" style="font-weight:500;font-size:11px;">${isAr ? x.uar : x.uen}${x.prev ? `<br>${isAr ? 'كان' : 'was'} ${money(x.prev)}` : ''}</span>`)).join('');
+      const fuelNote = stale
+        ? (isAr ? `⚠️ الأسعار دي من ${ufDate(f.since)}، وممكن تكون اتغيرت بعد مراجعة لجنة التسعير.` : `⚠️ These prices date from ${ufDate(f.since)} and may have changed since.`)
+        : (isAr ? `سارية من ${ufDate(f.since)}، والمراجعة الجاية متوقعة آخر ${new Intl.DateTimeFormat('ar-EG', { timeZone: 'UTC', month: 'long' }).format(new Date(ufUtc(f.validUntil)))}.` : `In force since ${ufDate(f.since)}. Next review expected around ${ufDate(f.validUntil)}.`);
+      const salRows = u.salaries.filter((x) => x.end >= today).map((x) => `<div class="uf-row"><span>${isAr ? 'مرتبات ' + x.ar : x.en + ' salaries'}</span><span>${x.days.length ? x.days.map((n) => fmtNum(n)).join(isAr ? '، ' : ', ') + ' ' + (isAr ? x.ar : x.en) : (isAr ? 'تبدأ ' : 'From ') + ufDate(x.start)}</span></div>`).join('');
+      const holRows = hols.map((x) => {
+        const n = x.moon ? (isAr ? 'فلكيًا، وممكن تفرق يوم حسب رؤية الهلال' : 'Astronomical; may shift a day with the moon sighting')
+          : x.move ? (isAr ? `ممكن تترحّل للخميس ${ufDate(x.move)} بقرار من مجلس الوزراء` : `May be moved to Thursday ${ufDate(x.move)} by cabinet decision`)
+          : x.may ? (isAr ? 'ممكن تترحّل للخميس بقرار من مجلس الوزراء' : 'May be moved to a Thursday by cabinet decision') : '';
+        const days = x.n > 1 ? ` (${isAr ? `${fmtNum(x.n)} أيام` : `${x.n} days`})` : '';
+        return `<div class="uf-row"><span>${isAr ? x.ar : x.en}${days}${n ? `<small>${n}</small>` : ''}</span><span>${ufDate(x.date, true)}</span></div>`;
+      }).join('');
+      el.innerHTML = `<div class="uf-next">${boxes}</div>
+        <div class="uf-h">⛽ ${isAr ? 'أسعار الوقود والبوتاجاز' : 'Fuel & gas prices'}</div>
+        <div class="uf-fuel">${fuel}</div><p class="uf-note">${fuelNote}</p>
+        <details class="uf-more"${wasOpen ? ' open' : ''}><summary>${isAr ? 'كل الإجازات والمرتبات' : 'All holidays & salary dates'}</summary>
+          <div class="uf-h" style="margin-top:8px;">${isAr ? 'مرتبات العاملين بالدولة' : 'Government salaries'}</div>${salRows || `<p class="uf-note">${dash}</p>`}
+          <div class="uf-h">${isAr ? 'الإجازات الرسمية' : 'Public holidays'}</div>${holRows}
+          <p class="uf-note">${isAr ? `مواعيد متوقعة لحد ما يصدر قرار مجلس الوزراء. إجازة القطاع الخاص بتحددها وزارة العمل. آخر مراجعة للبيانات ${ufDate(u.updated)}.` : `Expected dates until the cabinet decides. Private-sector holidays are set by the Labour Ministry. Data last checked ${ufDate(u.updated)}.`}</p>
+        </details>`;
     }
 
     // --- Prayer times (AlAdhan API, free & keyless, Cairo coordinates) ---
@@ -4143,7 +4276,7 @@
         remindCardSub: 'مهامك وتذكيراتك وملاحظاتك',
         ideaLogCardTitle: 'سجل أفكارك', prayerTimesCardTitle: 'مواقيت الصلاة',
         btcLabelShort: 'بيتكوين', egx30Label: 'مؤشر EGX30',
-        homeCardsHint: 'اضغط مطولًا على أي كارت لتغييره', libGroupPeople: 'شخصيات', libGroupStories: 'قصص', stocksTile: 'البورصة', stocksHeading: 'البورصة المصرية', stocksSubtitle: 'تابع المؤشر الرئيسي وأسهمك المفضلة. اختار لحد ١٠ أسهم من كل الأسهم المقيّدة.', myStocksTitle: 'أسهمي', addStockBtn: '＋ أضف سهم', resetWatchBtn: 'رجّع القائمة الافتراضية', stocksDelayNote: 'الأسعار متأخرة ٢٠ دقيقة عن التداول المباشر أثناء الجلسة، وبتتحدّث كل ٢٠ دقيقة من الساعة ١٠:٠٠ لحد ٣:٠٠ العصر بتوقيت القاهرة، ومفيش تحديث خارج الوقت ده.', stocksSourceNote: 'قائمة الشركات المقيّدة من مصدر مفتوح، والأسعار من Yahoo Finance. القائمة بتتحفظ على جهازك.', stockPickTitle: 'اختار الأسهم', stockSearchPh: 'دوّر بالاسم أو الرمز (مثلاً COMI أو التجاري)', fxMoreTitle: 'عملات أخرى معتمدة في البنك المركزي المصري', fxConvTitle: 'محوّل العملات', podTitle: 'شخصية اليوم', podSub: 'من مكتبة اليوم • بتتغير كل يوم', podLoading: 'جاري التحميل…', podMore: 'اعرض كل التفاصيل ▾', podLess: 'اخفي التفاصيل ▴', podProfile: '📖 افتح الملف الكامل', podAch: 'أبرز الإنجازات والإسهامات', podLegacy: 'الأثر التاريخي والإرث الإنساني', podLesson: 'الدرس المستفاد', podBioLbl: 'نبذة ومسيرة الحياة', fxConvAmount: 'المبلغ', fxConvFrom: 'من', fxConvTo: 'إلى', fxConvVsEgp: 'العملات مقابل الجنيه المصري', fxSourceNote: 'الأسعار بالجنيه المصري، محدّثة كل ساعة من مصادر مفتوحة (متوسط سعر السوق، وليست أسعار شراء وبيع البنوك)', qiblaTile: 'القبلة',  personTypeLbl: 'الوصف', nearbyTitleShort: 'حولك الآن', libTabTop200: 'موسوعة الشخصيات التاريخية', libTop200Desc: 'قاعدة بيانات موحّدة لأشهر الشخصيات في التاريخ: أشهر ٢٠٠ شخصية + إضافات جديدة، مصنّفة في ١٣ مسار. لكل شخصية بطاقة هوية، ونبذة، وإنجازات، وأثر تاريخي، ودرس مستفاد، ومقولة.', pdbEraLbl: 'العصر', pdbRegionLbl: 'المنطقة', pdbSortLbl: 'الترتيب', pdbClear: 'مسح الفلاتر ✕', personLessonLbl: 'الدرس المستفاد', personBioLbl: 'نبذة ومسيرة الحياة', personAchLbl: 'أبرز الإنجازات والإسهامات', personLegacyLbl: 'الأثر التاريخي والإرث الإنساني', libCatLabel: 'التصنيف', libCatAll: 'عرض الكل', libTabScience: 'اكتشافات وعلماء العصر الحديث', libScienceDesc: 'أهم الاكتشافات والاختراعات من سنة ١٨٥٠ لحد النهارده، وسير علماء العصر الحديث (الحاصلين على نوبل وجائزة تورنج وميدالية فيلدز، وعلماء عرب). المحتوى من ويكيبيديا وويكي داتا وبيتحدّث كل ١٢ ساعة من غير تكرار.', sciAll: 'الكل', sciDiscoveries: 'اكتشافات واختراعات', sciScientists: 'علماء عالميين', sciArab: 'علماء عرب', libHeroSub: 'قصص نجاح وتجارب وشخصيات ملهمة، كلها في مكان واحد', libStoriesWord: 'قصة', libFeaturedLabel: 'قصة اليوم المختارة', libSearchPh: 'دوّر على قصة أو شخصية…', libNoResults: 'مفيش قصص بالكلمة دي في القسم ده', inspireCardTitle: 'إلهام اليوم', storyKicker: 'قصة نجاح', storyRenewNote: 'تتجدد كل ١٢ ساعة', moreStoriesBtn: 'مكتبة القصص', libTabSuccess: 'قصص نجاح متجددة', libSuccessDesc: 'قصص نجاح حقيقية من مصادر مفتوحة (ويكيبيديا عربي وإنجليزي عن طريق ويكي داتا). بتتضاف قصص جديدة كل ١٢ ساعة ومفيش قصة بتتكرر.', weatherMore: 'الساعات الجاية', tickerLabel: 'آخر الأحداث', homeOrderLabel: 'ترتيب أقسام اليوم', homeOrderHint: 'اسحب القسم من ⠿ لفوق أو لتحت، أو استخدم الأسهم.', homeOrderReset: 'رجّع الترتيب الافتراضي', homeCardPickTitle: 'اختار اللي يظهر في الكارت', homeCardPickSub: 'الاختيار بيتحفظ على جهازك. لو اخترت حاجة موجودة في كارت تاني، الكارتين هيبدّلوا مكانهم.', homeCardReset: 'رجّع الكروت الافتراضية',
+        homeCardsHint: 'اضغط مطولًا على أي كارت لتغييره', libGroupPeople: 'شخصيات', libGroupStories: 'قصص', stocksTile: 'البورصة', stocksHeading: 'البورصة المصرية', stocksSubtitle: 'تابع المؤشر الرئيسي وأسهمك المفضلة. اختار لحد ١٠ أسهم من كل الأسهم المقيّدة.', myStocksTitle: 'أسهمي', addStockBtn: '＋ أضف سهم', resetWatchBtn: 'رجّع القائمة الافتراضية', stocksDelayNote: 'الأسعار متأخرة ٢٠ دقيقة عن التداول المباشر أثناء الجلسة، وبتتحدّث كل ٢٠ دقيقة من الساعة ١٠:٠٠ لحد ٣:٠٠ العصر بتوقيت القاهرة، ومفيش تحديث خارج الوقت ده.', stocksSourceNote: 'قائمة الشركات المقيّدة من مصدر مفتوح، والأسعار من Yahoo Finance. القائمة بتتحفظ على جهازك.', stockPickTitle: 'اختار الأسهم', stockSearchPh: 'دوّر بالاسم أو الرمز (مثلاً COMI أو التجاري)', fxMoreTitle: 'عملات أخرى معتمدة في البنك المركزي المصري', fxConvTitle: 'محوّل العملات', usefulTile: 'مواعيد وأسعار', usefulTitle: 'مواعيد وأسعار تهمك', usefulSub: 'الإجازات والمرتبات والمعاشات والوقود', podTitle: 'شخصية اليوم', podSub: 'من مكتبة اليوم • بتتغير كل يوم', podLoading: 'جاري التحميل…', podMore: 'اعرض كل التفاصيل ▾', podLess: 'اخفي التفاصيل ▴', podProfile: '📖 افتح الملف الكامل', podAch: 'أبرز الإنجازات والإسهامات', podLegacy: 'الأثر التاريخي والإرث الإنساني', podLesson: 'الدرس المستفاد', podBioLbl: 'نبذة ومسيرة الحياة', fxConvAmount: 'المبلغ', fxConvFrom: 'من', fxConvTo: 'إلى', fxConvVsEgp: 'العملات مقابل الجنيه المصري', fxSourceNote: 'الأسعار بالجنيه المصري، محدّثة كل ساعة من مصادر مفتوحة (متوسط سعر السوق، وليست أسعار شراء وبيع البنوك)', qiblaTile: 'القبلة',  personTypeLbl: 'الوصف', nearbyTitleShort: 'حولك الآن', libTabTop200: 'موسوعة الشخصيات التاريخية', libTop200Desc: 'قاعدة بيانات موحّدة لأشهر الشخصيات في التاريخ: أشهر ٢٠٠ شخصية + إضافات جديدة، مصنّفة في ١٣ مسار. لكل شخصية بطاقة هوية، ونبذة، وإنجازات، وأثر تاريخي، ودرس مستفاد، ومقولة.', pdbEraLbl: 'العصر', pdbRegionLbl: 'المنطقة', pdbSortLbl: 'الترتيب', pdbClear: 'مسح الفلاتر ✕', personLessonLbl: 'الدرس المستفاد', personBioLbl: 'نبذة ومسيرة الحياة', personAchLbl: 'أبرز الإنجازات والإسهامات', personLegacyLbl: 'الأثر التاريخي والإرث الإنساني', libCatLabel: 'التصنيف', libCatAll: 'عرض الكل', libTabScience: 'اكتشافات وعلماء العصر الحديث', libScienceDesc: 'أهم الاكتشافات والاختراعات من سنة ١٨٥٠ لحد النهارده، وسير علماء العصر الحديث (الحاصلين على نوبل وجائزة تورنج وميدالية فيلدز، وعلماء عرب). المحتوى من ويكيبيديا وويكي داتا وبيتحدّث كل ١٢ ساعة من غير تكرار.', sciAll: 'الكل', sciDiscoveries: 'اكتشافات واختراعات', sciScientists: 'علماء عالميين', sciArab: 'علماء عرب', libHeroSub: 'قصص نجاح وتجارب وشخصيات ملهمة، كلها في مكان واحد', libStoriesWord: 'قصة', libFeaturedLabel: 'قصة اليوم المختارة', libSearchPh: 'دوّر على قصة أو شخصية…', libNoResults: 'مفيش قصص بالكلمة دي في القسم ده', inspireCardTitle: 'إلهام اليوم', storyKicker: 'قصة نجاح', storyRenewNote: 'تتجدد كل ١٢ ساعة', moreStoriesBtn: 'مكتبة القصص', libTabSuccess: 'قصص نجاح متجددة', libSuccessDesc: 'قصص نجاح حقيقية من مصادر مفتوحة (ويكيبيديا عربي وإنجليزي عن طريق ويكي داتا). بتتضاف قصص جديدة كل ١٢ ساعة ومفيش قصة بتتكرر.', weatherMore: 'الساعات الجاية', tickerLabel: 'آخر الأحداث', homeOrderLabel: 'ترتيب أقسام اليوم', homeOrderHint: 'اسحب القسم من ⠿ لفوق أو لتحت، أو استخدم الأسهم.', homeOrderReset: 'رجّع الترتيب الافتراضي', homeCardPickTitle: 'اختار اللي يظهر في الكارت', homeCardPickSub: 'الاختيار بيتحفظ على جهازك. لو اخترت حاجة موجودة في كارت تاني، الكارتين هيبدّلوا مكانهم.', homeCardReset: 'رجّع الكروت الافتراضية',
         importantNumbersTitle: 'أرقام تهمك',
         moreNews: 'الأخبار', moreSports: 'الرياضة', moreServices: 'الخدمات', moreOpportunities: 'الفرص',
         newsEgypt: 'أخبار مصر', newsWorld: 'أخبار العالم', sportsNewsTitle: 'آخر أخبار الرياضة • الأهلي والزمالك أولاً', leagueTable: 'ترتيب الدوري المصري الممتاز',
@@ -4435,7 +4568,7 @@
         remindCardSub: 'Your tasks, reminders and notes',
         ideaLogCardTitle: 'Your Idea Log', prayerTimesCardTitle: 'Prayer Times',
         btcLabelShort: 'Bitcoin', egx30Label: 'EGX30 Index',
-        homeCardsHint: 'Press and hold any card to change it', libGroupPeople: 'People', libGroupStories: 'Stories', stocksTile: 'Stocks', stocksHeading: 'Egyptian Exchange', stocksSubtitle: 'Follow the main index and your favourite stocks. Pick up to 10 from every listed company.', myStocksTitle: 'My stocks', addStockBtn: '＋ Add a stock', resetWatchBtn: 'Restore default list', stocksDelayNote: 'Prices are delayed 20 minutes from live trading during the session, and refresh every 20 minutes from 10:00 to 15:00 Cairo time only, with no updates outside those hours.', stocksSourceNote: 'Listed companies come from an open source; prices from Yahoo Finance. Your list is saved on this device.', stockPickTitle: 'Choose stocks', stockSearchPh: 'Search by name or ticker (e.g. COMI)', fxMoreTitle: 'More currencies published by the Central Bank of Egypt', fxConvTitle: 'Currency converter', podTitle: 'Person of the day', podSub: 'From Today’s Library • new every day', podLoading: 'Loading…', podMore: 'Show all details ▾', podLess: 'Hide details ▴', podProfile: '📖 Open full profile', podAch: 'Key achievements', podLegacy: 'Historical legacy', podLesson: 'Lesson learned', podBioLbl: 'Biography', fxConvAmount: 'Amount', fxConvFrom: 'From', fxConvTo: 'To', fxConvVsEgp: 'Currencies vs the Egyptian pound', fxSourceNote: 'Prices in EGP, refreshed hourly from open sources (mid-market rates, not bank buy/sell rates)', qiblaTile: 'Qibla',  personTypeLbl: 'Type', nearbyTitleShort: 'Around you now', libTabTop200: 'Historical figures database', libTop200Desc: 'A unified database of history’s most notable people — the famous 200 plus new additions, in 13 tracks — each with an ID card, biography, achievements, legacy, lesson and a quote (Arabic text).', pdbEraLbl: 'Period', pdbRegionLbl: 'Region', pdbSortLbl: 'Sort', pdbClear: 'Clear filters ✕', personLessonLbl: 'Lesson learned', personBioLbl: 'Biography', personAchLbl: 'Key achievements', personLegacyLbl: 'Historical legacy', libCatLabel: 'Category', libCatAll: 'Show all', libTabScience: 'Modern discoveries & scientists', libScienceDesc: 'Major discoveries and inventions since 1850, plus modern scientists (Nobel, Turing and Fields laureates, and Arab scientists). From Wikipedia and Wikidata, refreshed every 12 hours with no repeats.', sciAll: 'All', sciDiscoveries: 'Discoveries & inventions', sciScientists: 'Global scientists', sciArab: 'Arab scientists', libHeroSub: 'Success stories, experiences and inspiring people in one place', libStoriesWord: 'stories', libFeaturedLabel: "Today's featured story", libSearchPh: 'Search a story or a person…', libNoResults: 'No stories match that word in this section', inspireCardTitle: 'Daily Inspiration', storyKicker: 'Success story', storyRenewNote: 'New every 12 hours', moreStoriesBtn: 'Story library', libTabSuccess: 'Fresh success stories', libSuccessDesc: 'Real success stories from open sources (Arabic and English Wikipedia via Wikidata). New stories are added every 12 hours, never repeated.', weatherMore: 'Next hours', tickerLabel: 'Latest', homeOrderLabel: 'Order of Today sections', homeOrderHint: 'Drag a section by ⠿ up or down, or use the arrows.', homeOrderReset: 'Restore default order', homeCardPickTitle: 'Choose what this card shows', homeCardPickSub: 'Saved on this device. Picking an item already on another card swaps the two.', homeCardReset: 'Restore default cards',
+        homeCardsHint: 'Press and hold any card to change it', libGroupPeople: 'People', libGroupStories: 'Stories', stocksTile: 'Stocks', stocksHeading: 'Egyptian Exchange', stocksSubtitle: 'Follow the main index and your favourite stocks. Pick up to 10 from every listed company.', myStocksTitle: 'My stocks', addStockBtn: '＋ Add a stock', resetWatchBtn: 'Restore default list', stocksDelayNote: 'Prices are delayed 20 minutes from live trading during the session, and refresh every 20 minutes from 10:00 to 15:00 Cairo time only, with no updates outside those hours.', stocksSourceNote: 'Listed companies come from an open source; prices from Yahoo Finance. Your list is saved on this device.', stockPickTitle: 'Choose stocks', stockSearchPh: 'Search by name or ticker (e.g. COMI)', fxMoreTitle: 'More currencies published by the Central Bank of Egypt', fxConvTitle: 'Currency converter', usefulTile: 'Dates & prices', usefulTitle: 'Dates & prices', usefulSub: 'Holidays, salaries, pensions and fuel', podTitle: 'Person of the day', podSub: 'From Today’s Library • new every day', podLoading: 'Loading…', podMore: 'Show all details ▾', podLess: 'Hide details ▴', podProfile: '📖 Open full profile', podAch: 'Key achievements', podLegacy: 'Historical legacy', podLesson: 'Lesson learned', podBioLbl: 'Biography', fxConvAmount: 'Amount', fxConvFrom: 'From', fxConvTo: 'To', fxConvVsEgp: 'Currencies vs the Egyptian pound', fxSourceNote: 'Prices in EGP, refreshed hourly from open sources (mid-market rates, not bank buy/sell rates)', qiblaTile: 'Qibla',  personTypeLbl: 'Type', nearbyTitleShort: 'Around you now', libTabTop200: 'Historical figures database', libTop200Desc: 'A unified database of history’s most notable people — the famous 200 plus new additions, in 13 tracks — each with an ID card, biography, achievements, legacy, lesson and a quote (Arabic text).', pdbEraLbl: 'Period', pdbRegionLbl: 'Region', pdbSortLbl: 'Sort', pdbClear: 'Clear filters ✕', personLessonLbl: 'Lesson learned', personBioLbl: 'Biography', personAchLbl: 'Key achievements', personLegacyLbl: 'Historical legacy', libCatLabel: 'Category', libCatAll: 'Show all', libTabScience: 'Modern discoveries & scientists', libScienceDesc: 'Major discoveries and inventions since 1850, plus modern scientists (Nobel, Turing and Fields laureates, and Arab scientists). From Wikipedia and Wikidata, refreshed every 12 hours with no repeats.', sciAll: 'All', sciDiscoveries: 'Discoveries & inventions', sciScientists: 'Global scientists', sciArab: 'Arab scientists', libHeroSub: 'Success stories, experiences and inspiring people in one place', libStoriesWord: 'stories', libFeaturedLabel: "Today's featured story", libSearchPh: 'Search a story or a person…', libNoResults: 'No stories match that word in this section', inspireCardTitle: 'Daily Inspiration', storyKicker: 'Success story', storyRenewNote: 'New every 12 hours', moreStoriesBtn: 'Story library', libTabSuccess: 'Fresh success stories', libSuccessDesc: 'Real success stories from open sources (Arabic and English Wikipedia via Wikidata). New stories are added every 12 hours, never repeated.', weatherMore: 'Next hours', tickerLabel: 'Latest', homeOrderLabel: 'Order of Today sections', homeOrderHint: 'Drag a section by ⠿ up or down, or use the arrows.', homeOrderReset: 'Restore default order', homeCardPickTitle: 'Choose what this card shows', homeCardPickSub: 'Saved on this device. Picking an item already on another card swaps the two.', homeCardReset: 'Restore default cards',
         importantNumbersTitle: 'Important Numbers',
         moreNews: 'News', moreSports: 'Sports', moreServices: 'Services', moreOpportunities: 'Opportunities',
         newsEgypt: 'Egypt News', newsWorld: 'World News', sportsNewsTitle: 'Latest Sports News • Al Ahly & Zamalek first', leagueTable: 'Egyptian Premier League Table',
@@ -4576,6 +4709,8 @@
       renderFxMore();
       renderFxConverter(false);
       renderPersonOfDay();
+      renderUseful();
+      renderAirQuality();
       renderStocksPage();
       renderHomeCards();
       renderGreeting(true);
@@ -5841,6 +5976,12 @@
       (t.inspireExperiences || []).forEach((s) => idx.push({ title: s.title, subtitle: isAr ? 'تجارب ملهمة' : 'Inspiring Experiences', action: 'library' }));
       (t.inspirePersonalities || []).forEach((s) => idx.push({ title: s.title, subtitle: isAr ? 'شخصيات ملهمة' : 'Inspiring Personalities', action: 'library' }));
       (t.inspireRealStories || []).forEach((s) => idx.push({ title: s.title, subtitle: isAr ? 'قصص واقعية' : 'Real Stories', action: 'library' }));
+      if (state.useful) {
+        const sub = isAr ? 'مواعيد وأسعار تهمك' : 'Dates & prices';
+        state.useful.fuel.items.forEach((f) => idx.push({ title: `${isAr ? 'سعر ' + f.ar : f.en}: ${fmtNum(f.price)}`, subtitle: sub, action: 'useful', kw: f.ar + ' ' + f.en + ' وقود بوتاجاز fuel' }));
+        state.useful.holidays.forEach((h) => idx.push({ title: isAr ? h.ar : h.en, subtitle: sub, action: 'useful', kw: h.ar + ' ' + h.en + ' إجازة اجازة holiday' }));
+        idx.push({ title: isAr ? 'مواعيد صرف المرتبات والمعاشات' : 'Salary & pension dates', subtitle: sub, action: 'useful', kw: 'مرتبات معاشات قبض salary pension' });
+      }
       if (typeof IMPORTANT_NUMBERS !== 'undefined') {
         IMPORTANT_NUMBERS.forEach((n) => idx.push({ title: (isAr ? n.ar : n.en) + ' ' + n.number, subtitle: isAr ? 'أرقام تهمك' : 'Important Numbers', action: 'numbers', kw: n.kw }));
       }
@@ -5881,6 +6022,7 @@
           if (r.url) { window.open(r.url, '_blank', 'noopener'); return; }
           closeSearchModal();
           if (r.action === 'numbers') { openNumbersModal(); return; }
+          if (r.action === 'useful') { openUseful(); return; }
           if (r.action === 'fasa7ny') { navigateToFasa7nySite(r.actionArg); return; }
           if (r.action === 'inspire') { navigateToInspireSection(); return; }
           if (r.action === 'library') { navigateToResult('library'); return; }
@@ -6507,6 +6649,11 @@
         const hh = Number(String(rain.time).slice(11, 13)); const h12 = hh % 12 || 12;
         alerts.push(isAr ? `☔ احتمال مطر ${fmtNum(rain.pop)}% حوالي الساعة ${arabicDigits(h12)} ${hh < 12 ? 'ص' : 'م'}` : `☔ ${rain.pop}% chance of rain around ${h12} ${hh < 12 ? 'AM' : 'PM'}`);
       }
+      const fog = hours.find((h) => h.code === 45 || h.code === 48);
+      if (fog) {
+        const hh = Number(String(fog.time).slice(11, 13)); const h12 = hh % 12 || 12;
+        alerts.push(isAr ? `🌫️ احتمال شبورة حوالي الساعة ${arabicDigits(h12)} ${hh < 12 ? 'ص' : 'م'}، سوق بهدوء` : `🌫️ Fog possible around ${h12} ${hh < 12 ? 'AM' : 'PM'}, drive slowly`);
+      }
       if (maxT != null && maxT >= 38) alerts.push(isAr ? `🔥 حر شديد، الحرارة توصل ${fmtNum(maxT)}°` : `🔥 Extreme heat, up to ${maxT}°`);
       const alertEl = document.getElementById('weatherAlert');
       alertEl.textContent = alerts.join(' • ');
@@ -6578,6 +6725,7 @@
 
     // ===== #7 Reorder Today sections (drag in Settings) =====
     const HOME_ORDER_ITEMS = [
+      { id: 'secUseful', ar: 'مواعيد وأسعار تهمك', en: 'Dates & prices' },
       { id: 'secPersonDay', ar: 'شخصية اليوم', en: 'Person of the day' },
       { id: 'secFunGrid', ar: 'حدث في مثل هذا اليوم + الفزورة', en: 'On this day + riddle' },
       { id: 'secPoll', ar: 'استطلاع اليوم', en: 'Daily poll' },
@@ -6588,7 +6736,7 @@
       let saved = [];
       try { saved = JSON.parse(localStorage.getItem('elyoum_home_order') || '[]'); } catch {}
       const out = (Array.isArray(saved) ? saved : []).filter((id) => ids.includes(id));
-      ids.forEach((id) => { if (!out.includes(id)) out.push(id); });
+      ids.forEach((id, i) => { if (!out.includes(id)) out.splice(Math.min(i, out.length), 0, id); });
       return out;
     }
     function applyHomeOrder() {
@@ -6863,6 +7011,8 @@
     render();
     fetchLiveData();
     fetchWeather();
+    fetchAirQuality();
+    loadUseful();
     fetchPrayerTimes();
     fetchSuccessStories();
     updateClock();
@@ -6870,6 +7020,8 @@
     setInterval(updateClock, 1000); // live HH:MM:SS clock on the "اليوم" tab
     setInterval(fetchLiveData, 5 * 60000); // re-sync prices every 5 minutes
     setInterval(fetchSuccessStories, 60 * 60000); // new open-source success stories land every 12h; re-check hourly
+    setInterval(fetchAirQuality, 60 * 60000);
+    setInterval(loadUseful, 6 * 60 * 60000);
     setInterval(fetchWeather, 20 * 60000); // re-sync weather every 20 minutes
     setInterval(fetchPrayerTimes, 60 * 60000); // re-check once an hour, only re-fetches after date rolls over
 
